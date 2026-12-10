@@ -109,6 +109,11 @@ public class JwtFilter extends OncePerRequestFilter {
 			throw new JwtException("Token sem login.");
 		}
 
+		/*O refresh token não dá acesso à API: só renova o par em /api/usuario/refresh*/
+		if (!JwtService.TIPO_ACESSO.equals(jwtService.extrairTipo(token))) {
+			throw new JwtException("Token não é de acesso.");
+		}
+
 		/*Só vale o token da sessão mais recente, gravado no usuário*/
 		userService.existsByTokenParaUser(token);
 

@@ -172,4 +172,27 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 		conferirPaginado("/api/clienteFuncionario/paginado");
 	}
 
+	@Test
+	@Order(101)
+	public void testBuscaPorEmailETelefone() throws Exception {
+		Pessoa contato = pessoaRepository.save(novaPessoa("Contato Busca", TipoPessoa.FISICA,
+				empresaRepository.findById(empresaId).orElseThrow()));
+		contato.setTelefone("(46) 91234-5678");
+		pessoaRepository.save(contato);
+		Long idNovo = id(post("/api/clienteFuncionario/salvar", clienteFuncionarioJson(null, "CLIENTE", contato.getId(), null))
+				.andExpect(status().isOk()));
+
+		get("/api/clienteFuncionario/buscaPorEmail/{email}", contato.getEmail())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(1)))
+				.andExpect(jsonPath("$[0].id").value(idNovo));
+		/* Telefone guardado com formatação; a busca usa só os dígitos */
+		get("/api/clienteFuncionario/buscaPorTelefone/{telefone}", "4691234")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].id").value(idNovo));
+		get("/api/clienteFuncionario/buscaPorTelefone/{telefone}", "--")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Informe ao menos um dígito do telefone para a busca."));
+	}
+
 }

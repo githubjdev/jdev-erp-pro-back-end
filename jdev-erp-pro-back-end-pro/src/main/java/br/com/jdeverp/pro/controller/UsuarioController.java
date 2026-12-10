@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.jdeverp.pro.dto.AlterarSenhaDTO;
 import br.com.jdeverp.pro.dto.LoginDTO;
+import br.com.jdeverp.pro.dto.RefreshTokenDTO;
 import br.com.jdeverp.pro.dto.TokenDTO;
 import br.com.jdeverp.pro.dto.UsuarioDto;
 import br.com.jdeverp.pro.service.UsuarioLogadoService;
@@ -65,8 +66,16 @@ public class UsuarioController {
 	public ResponseEntity<TokenDTO> login(@RequestBody  @Valid LoginDTO login){
 		
 		TokenDTO tokebDto = usuarioService.login(login);
-		
+
 		return ResponseEntity.ok(tokebDto);
+	}
+
+	/*Renova o par de tokens com o refresh token. Público: o token de acesso pode já ter vencido.*/
+	/*Recusa com 401 se o refresh token não vale, foi trocado por outro, ou a sessão foi substituída.*/
+	@PreAuthorize("permitAll()")
+	@PostMapping("/refresh")
+	public ResponseEntity<TokenDTO> refresh(@RequestBody @Valid RefreshTokenDTO dto) {
+		return ResponseEntity.ok(usuarioService.renovarToken(dto.getRefreshToken()));
 	}
 	
 	

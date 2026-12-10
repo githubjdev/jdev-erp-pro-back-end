@@ -39,6 +39,7 @@ import com.jayway.jsonpath.JsonPath;
 import br.com.jdeverp.pro.app.JDevERPPROApplication;
 import br.com.jdeverp.pro.enums.TipoClienteFuncionario;
 import br.com.jdeverp.pro.enums.TipoPessoa;
+import br.com.jdeverp.pro.enums.TipoPlano;
 import br.com.jdeverp.pro.model.ClienteFuncionario;
 import br.com.jdeverp.pro.model.Empresa;
 import br.com.jdeverp.pro.model.Pessoa;
@@ -110,6 +111,7 @@ public abstract class TestContextoApi {
 
 	/** Empresas criadas pela classe (a principal e as "outras", dos testes de isolamento), apagadas no final. */
 	private final Map<Long, Long> empresasCriadas = new LinkedHashMap<>();
+	private final java.util.List<Long> planosCriados = new java.util.ArrayList<>();
 
 	protected record UsuarioTeste(Long usuarioId, Long clienteFuncionarioId, Long pessoaId, String login, String nome) {
 	}
@@ -132,7 +134,7 @@ public abstract class TestContextoApi {
 	 */
 	protected Long criarEmpresa() {
 		Empresa empresaPrincipal = empresaRepository.findById(1L).orElseThrow();
-		Plano plano = planoRepository.findAll().get(0);
+		Plano plano = novoPlanoDeTeste();
 
 		/* Empresa e pessoa apontam uma para a outra: a pessoa nasce na empresa 1 e depois passa para a empresa de teste */
 		Pessoa pessoaEmpresa = pessoaRepository.save(novaPessoa("Empresa Teste API", TipoPessoa.JURIDICA, empresaPrincipal));
@@ -151,9 +153,28 @@ public abstract class TestContextoApi {
 		return empresa.getId();
 	}
 
+	/*
+	 * Plano próprio da empresa de teste, com limites altos: o primeiro plano do banco dev tem
+	 * limite baixo (2 clientes) e não pode ser alterado pelos testes. Apagado no final.
+	 */
+	private Plano novoPlanoDeTeste() {
+		Plano plano = new Plano();
+		plano.setNome("Teste API " + (System.nanoTime() % 1000000));
+		plano.setDescricao("Plano da empresa de teste");
+		plano.setAtivo(true);
+		plano.setValorMensal(99.0);
+		plano.setLimiteUsuario(150);
+		plano.setLimiteCliente(150);
+		plano.setTipoPlano(TipoPlano.ENTERPRISE);
+		plano = planoRepository.saveAndFlush(plano);
+		planosCriados.add(plano.getId());
+		return plano;
+	}
+
 	@AfterAll
 	void apagarEmpresasDeTeste() {
 		empresasCriadas.forEach(this::apagarEmpresa);
+		planosCriados.forEach(id -> executarSql("delete from plano where id = ?", id));
 	}
 
 	private void apagarEmpresa(Long e, Long pessoaEmpresaId) {
@@ -233,6 +254,14 @@ public abstract class TestContextoApi {
 	protected Role role(String acesso) {
 		return roleRepository.buscaPorAcesso(acesso).stream().filter(r -> r.getAcesso().equals(acesso)).findFirst()
 				.orElseThrow();
+	}
+
+	/** Login com o JSON inteiro da resposta: token de acesso e refreshToken. */
+	protected String loginCompleto(String login, String senha) throws Exception {
+		return mockMvc
+				.perform(MockMvcRequestBuilders.post("/api/usuario/login").contentType(MediaType.APPLICATION_JSON)
+						.content(json(mapa("login", login, "senha", senha))))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 	}
 
 	protected String logar(String login, String senha) throws Exception {
@@ -338,6 +367,25 @@ public abstract class TestContextoApi {
 
 	protected ResultActions delete(String url, Object corpo) throws Exception {
 		return executar(MockMvcRequestBuilders.delete(url), corpo);
+	}
+
+	/** Requisições com o token de outro usuário (ex.: um atendente), pelo mesmo caminho do comToken. */
+	protected ResultActions getComo(String outroToken, String url, Object... variaveis) throws Exception {
+		return comToken(outroToken, MockMvcRequestBuilders.get(url, variaveis), null);
+	}
+
+	protected ResultActions postComo(String outroToken, String url, Object corpo) throws Exception {
+		return comToken(outroToken, MockMvcRequestBuilders.post(url), corpo);
+	}
+
+	protected ResultActions deleteComo(String outroToken, String url, Object... variaveis) throws Exception {
+		return comToken(outroToken, MockMvcRequestBuilders.delete(url, variaveis), null);
+	}
+
+	/** Dá um acesso extra ao usuário de teste (ex.: ROLE_ATENDENTE). O login seguinte já o enxerga. */
+	protected void darAcesso(UsuarioTeste usuario, String acesso) {
+		Usuario entidade = usuarioRepository.buscarPorId(usuario.usuarioId(), empresaId).orElseThrow();
+		associarRole(entidade, acesso);
 	}
 
 	protected ResultActions patch(String url) throws Exception {

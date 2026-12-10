@@ -13,8 +13,11 @@ public class ProdutoDTO {
 	private String descricao;
 	private String imagem;
 	private Double preco;
+	private Double precoCusto;
 	private Double estoque;
 	private Double estoqueMinimo;
+	/* Calculado no service: estoque <= estoque mínimo. Só leitura. */
+	private Boolean estoqueBaixo;
 	private String sku;
 	private String codigoBarra;
 	private UnidadeMedida unidadeMedida;

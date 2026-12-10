@@ -1,6 +1,7 @@
 package br.com.jdeverp.pro.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,7 +35,40 @@ public class TestJwtService {
 	public void configurar() {
 		jwtService = new JwtService();
 		ReflectionTestUtils.setField(jwtService, "secret", SEGREDO);
-		ReflectionTestUtils.setField(jwtService, "expiration", 60_000L);
+		ReflectionTestUtils.setField(jwtService, "accessExpiration", 60_000L);
+		ReflectionTestUtils.setField(jwtService, "refreshExpiration", 120_000L);
+	}
+
+	@Test
+	public void testGerarRefreshTokenTemTipoERecusaComoAcesso() {
+		String refresh = jwtService.gerarRefreshToken(usuario());
+
+		assertEquals(JwtService.TIPO_REFRESH, jwtService.extrairTipo(refresh));
+		assertEquals(JwtService.TIPO_ACESSO, jwtService.extrairTipo(jwtService.gerarToken(usuario())));
+		/* Expira em jwt.refresh-expiration, mais tarde que o de acesso */
+		Claims claims = jwtService.extrairClaims(refresh);
+		long validade = claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
+		assertTrue(validade >= 119_000 && validade <= 121_000, "validade: " + validade);
+	}
+
+	@Test
+	public void testTokenSemClaimTypeEhDeAcesso() {
+		/* Token emitido antes do refresh token: não tem a claim type */
+		String antigo = Jwts.builder()
+				.subject("maria@teste.com.br")
+				.issuedAt(new Date())
+				.expiration(new Date(System.currentTimeMillis() + 60_000))
+				.signWith(Keys.hmacShaKeyFor(SEGREDO.getBytes(StandardCharsets.ISO_8859_1)))
+				.compact();
+
+		assertEquals(JwtService.TIPO_ACESSO, jwtService.extrairTipo(antigo));
+	}
+
+	@Test
+	public void testTokensDaMesmaSessaoSaoDistintos() {
+		/* jti: dois tokens emitidos no mesmo segundo não ficam iguais */
+		assertFalse(jwtService.gerarToken(usuario()).equals(jwtService.gerarToken(usuario())));
+		assertFalse(jwtService.gerarRefreshToken(usuario()).equals(jwtService.gerarRefreshToken(usuario())));
 	}
 
 	@AfterEach
@@ -94,7 +128,7 @@ public class TestJwtService {
 
 	@Test
 	public void testExtrairClaimsTokenExpirado() {
-		ReflectionTestUtils.setField(jwtService, "expiration", -1_000L);
+		ReflectionTestUtils.setField(jwtService, "accessExpiration", -1_000L);
 		String expirado = jwtService.gerarToken(usuario());
 
 		assertThrows(ExpiredJwtException.class, () -> jwtService.extrairClaims(expirado));

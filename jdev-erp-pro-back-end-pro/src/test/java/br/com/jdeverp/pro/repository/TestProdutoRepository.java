@@ -55,4 +55,14 @@ public class TestProdutoRepository extends TestContextoRepository {
 		assertFalse(produtoRepository.existsById(produto.getId(), EMPRESA_ID));
 	}
 
+	@Test
+	public void testBuscaPorCategoria() {
+		Produto produto = novoProduto(unico("Produto Da Categoria"));
+		Long idCategoria = produto.getCategoria().getId();
+
+		assertTrue(produtoRepository.buscaPorCategoria(idCategoria, EMPRESA_ID).stream()
+				.anyMatch(p -> p.getId().equals(produto.getId())));
+		assertTrue(produtoRepository.buscaPorCategoria(idCategoria, EMPRESA_INEXISTENTE).isEmpty());
+	}
+
 }

@@ -51,9 +51,22 @@ public class ProdutoController {
                                 usuarioLogadoService.getEmpresaIdLogada()));
         }
 
+        /*Produtos com estoque igual ou abaixo do mínimo*/
+        @GetMapping("/estoqueBaixo")
+        public ResponseEntity<List<ProdutoDTO>> estoqueBaixo() {
+                return ResponseEntity.ok(produtoService.estoqueBaixo(
+                                usuarioLogadoService.getEmpresaIdLogada()));
+        }
+
         @GetMapping("/buscaPorNome/{nome}")
         public ResponseEntity<List<ProdutoDTO>> buscaPorNome(@PathVariable String nome) {
                 return ResponseEntity.ok(produtoService.buscaPorNome(nome,
+                                usuarioLogadoService.getEmpresaIdLogada()));
+        }
+
+        @GetMapping("/buscaPorCategoria/{idCategoria}")
+        public ResponseEntity<List<ProdutoDTO>> buscaPorCategoria(@PathVariable Long idCategoria) {
+                return ResponseEntity.ok(produtoService.buscaPorCategoria(idCategoria,
                                 usuarioLogadoService.getEmpresaIdLogada()));
         }
 

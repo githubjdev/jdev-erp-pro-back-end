@@ -29,6 +29,22 @@ public interface ClienteFuncionarioRepository extends JpaJdevRepository<ClienteF
                                 + " and unaccent(upper(trim(c.pessoa.nome))) "
                                 + " like unaccent(upper(concat('%', trim(:nome) ,'%')))" )
     List<ClienteFuncionario> buscaPorNome(@Param("nome") String nome, @Param("idEmpresa") Long idEmpresa);
+
+
+    /*Busca por partes do e-mail da pessoa relacionada, sem diferenciar maiúsculas, da empresa passada por parametro*/
+    @Query("select c from ClienteFuncionario c where c.empresa.id = :idEmpresa "
+                                + " and upper(trim(c.pessoa.email)) "
+                                + " like upper(concat('%', trim(:email) ,'%')) "
+                                + " order by c.pessoa.nome" )
+    List<ClienteFuncionario> buscaPorEmail(@Param("email") String email, @Param("idEmpresa") Long idEmpresa);
+
+
+    /*Busca pelo telefone da pessoa relacionada comparando só os dígitos (sem espaço, hífen ou parênteses), da empresa passada por parametro*/
+    @Query("select c from ClienteFuncionario c where c.empresa.id = :idEmpresa "
+                                + " and replace(replace(replace(replace(trim(c.pessoa.telefone), ' ', ''), '-', ''), '(', ''), ')', '') "
+                                + " like concat('%', :digitos ,'%') "
+                                + " order by c.pessoa.nome" )
+    List<ClienteFuncionario> buscaPorTelefone(@Param("digitos") String digitos, @Param("idEmpresa") Long idEmpresa);
     
     
     /*Retorna true se já existir relacionamento com a mesma pessoa para a mesma empresa, no caso não podemos deixar salvar para não ficar repetido no banco de dados*/

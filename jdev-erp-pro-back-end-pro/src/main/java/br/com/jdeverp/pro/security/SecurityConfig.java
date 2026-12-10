@@ -46,7 +46,9 @@ public class SecurityConfig {
 		                                          .accessDeniedHandler(jwtAccessDeniedHandler))
 		                      .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 		                      .authorizeHttpRequests(auth -> 
-		                                        auth.requestMatchers("/api/usuario/login").permitAll()
+		                                        auth.requestMatchers("/api/usuario/login", "/api/usuario/refresh").permitAll()
+		                                        /*Handshake do WebSocket: quem autentica é o CONNECT (AutenticacaoWebSocket)*/
+		                                        .requestMatchers("/ws", "/ws/**").permitAll()
 		                                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
 		                                        .anyRequest().authenticated())
 		                      

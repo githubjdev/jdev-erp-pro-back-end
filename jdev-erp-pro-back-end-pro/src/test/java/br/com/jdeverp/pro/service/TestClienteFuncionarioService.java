@@ -109,6 +109,20 @@ public class TestClienteFuncionarioService {
 	}
 
 	@Test
+	public void testSalvarRecusaAcimaDoLimiteDoPlano() {
+		when(usuarioLogadoService.limiteClienteDoPlano(EMPRESA_ID)).thenReturn(java.util.Optional.of(1));
+		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
+		when(clienteFuncionarioRepository.existeParaPessoa(3L, EMPRESA_ID)).thenReturn(false);
+		when(clienteFuncionarioRepository.total(EMPRESA_ID)).thenReturn(1L);
+
+		MsgApiException erro = assertThrows(MsgApiException.class,
+				() -> clienteFuncionarioService.salvar(doRequest(3L, null)));
+
+		assertTrue(erro.getMessage().contains("limite já foi atingido"));
+		verify(clienteFuncionarioRepository, never()).saveAndFlush(any(ClienteFuncionario.class));
+	}
+
+	@Test
 	public void testSalvar() {
 		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
 		when(clienteFuncionarioRepository.existeParaPessoa(3L, EMPRESA_ID)).thenReturn(false);
@@ -319,6 +333,38 @@ public class TestClienteFuncionarioService {
 		when(clienteFuncionarioRepository.buscaPorNome("maria", EMPRESA_ID)).thenReturn(List.of(salvo(1L)));
 
 		assertEquals("Maria da Silva", clienteFuncionarioService.buscaPorNome("maria", EMPRESA_ID).get(0).getNomePessoa());
+	}
+
+	@Test
+	public void testBuscaPorEmail() {
+		when(clienteFuncionarioRepository.buscaPorEmail("maria@", EMPRESA_ID)).thenReturn(List.of(salvo(1L)));
+
+		assertEquals("Maria da Silva", clienteFuncionarioService.buscaPorEmail("maria@", EMPRESA_ID).get(0).getNomePessoa());
+	}
+
+	@Test
+	public void testBuscaPorEmailVazio() {
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> clienteFuncionarioService.buscaPorEmail("  ", EMPRESA_ID));
+
+		assertEquals("Informe o e-mail para a busca.", erro.getMessage());
+		assertThrows(MsgApiException.class, () -> clienteFuncionarioService.buscaPorEmail(null, EMPRESA_ID));
+		verifyNoInteractions(clienteFuncionarioRepository);
+	}
+
+	@Test
+	public void testBuscaPorTelefoneTiraFormatacao() {
+		when(clienteFuncionarioRepository.buscaPorTelefone("4598765", EMPRESA_ID)).thenReturn(List.of(salvo(1L)));
+
+		assertEquals(1, clienteFuncionarioService.buscaPorTelefone("(45) 98765", EMPRESA_ID).size());
+	}
+
+	@Test
+	public void testBuscaPorTelefoneSemDigitos() {
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> clienteFuncionarioService.buscaPorTelefone("(  )-", EMPRESA_ID));
+
+		assertEquals("Informe ao menos um dígito do telefone para a busca.", erro.getMessage());
+		assertThrows(MsgApiException.class, () -> clienteFuncionarioService.buscaPorTelefone(null, EMPRESA_ID));
+		verifyNoInteractions(clienteFuncionarioRepository);
 	}
 
 	@Test

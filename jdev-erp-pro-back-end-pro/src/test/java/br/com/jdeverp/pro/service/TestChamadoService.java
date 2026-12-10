@@ -212,6 +212,8 @@ public class TestChamadoService {
 	public void testAtualizar() {
 		usuariosDaEmpresa();
 		Chamado existente = salvo(5L, "Antigo");
+		/* RESOLVIDO -> FECHADO é transição permitida pela matriz */
+		existente.setStatusChamado(StatusChamado.RESOLVIDO);
 		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
 		when(chamadoRepository.existePorTituloDiferenteId(5L, "Novo", EMPRESA_ID)).thenReturn(false);
 		when(chamadoRepository.saveAndFlush(existente)).thenReturn(existente);
@@ -238,6 +240,76 @@ public class TestChamadoService {
 		assertEquals(LocalDate.of(2026, 11, 12), dto.getDataFechamento());
 		assertEquals(LocalDate.of(2026, 11, 1), dto.getDataAbertura());
 		verify(chamadoRepository).saveAndFlush(existente);
+	}
+
+	@Test
+	public void testAtualizarTransicaoNaoPermitidaLancaErro() {
+		usuariosDaEmpresa();
+		Chamado existente = salvo(5L, "Antigo"); /* ABERTO não vai direto para FECHADO */
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(chamadoRepository.existePorTituloDiferenteId(5L, "Antigo", EMPRESA_ID)).thenReturn(false);
+
+		Chamado alteracao = chamado(5L, "Antigo");
+		alteracao.setStatusChamado(StatusChamado.FECHADO);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> chamadoService.atualizar(alteracao));
+		assertTrue(erro.getMessage().contains("Mudança de status não permitida"));
+		assertEquals(StatusChamado.ABERTO, existente.getStatusChamado());
+		verify(chamadoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testMatrizDeTransicoesDoChamado() {
+		assertTrue(StatusChamado.ABERTO.podeIrPara(StatusChamado.EM_ATENDIMENTO));
+		assertTrue(StatusChamado.ABERTO.podeIrPara(StatusChamado.ABERTO));
+		assertFalse(StatusChamado.ABERTO.podeIrPara(StatusChamado.RESOLVIDO));
+		assertTrue(StatusChamado.RESOLVIDO.podeIrPara(StatusChamado.EM_ATENDIMENTO)); /* reabertura */
+		assertFalse(StatusChamado.FECHADO.podeIrPara(StatusChamado.EM_ATENDIMENTO));
+		assertFalse(StatusChamado.CANCELADO.podeIrPara(StatusChamado.ABERTO));
+	}
+
+	@Test
+	public void testAtendenteVeSoOsChamadosAtribuidosAele() {
+		when(usuarioLogadoService.possuiAlgumAcesso("ROLE_ATENDENTE")).thenReturn(true);
+		when(usuarioLogadoService.isAdmin()).thenReturn(false);
+		when(usuarioLogadoService.isUsuarioLogado(1L)).thenReturn(true);
+		when(usuarioLogadoService.isUsuarioLogado(3L)).thenReturn(false);
+		Chamado meu = salvo(5L, "Meu");
+		Chamado deOutro = salvo(6L, "De outro");
+		deOutro.setAtendente(usuario(3L, "Fábio Fechou"));
+		when(chamadoRepository.findAll(EMPRESA_ID)).thenReturn(List.of(meu, deOutro));
+
+		List<ChamadoDTO> visiveis = chamadoService.findAll(EMPRESA_ID);
+
+		assertEquals(1, visiveis.size());
+		assertEquals(5L, visiveis.get(0).getId());
+	}
+
+	@Test
+	public void testAtendenteNaoPassaChamadoParaOutroAtendente() {
+		when(usuarioLogadoService.possuiAlgumAcesso("ROLE_ATENDENTE")).thenReturn(true);
+		when(usuarioLogadoService.isAdmin()).thenReturn(false);
+		when(usuarioLogadoService.isUsuarioLogado(1L)).thenReturn(true);
+		when(usuarioLogadoService.isUsuarioLogado(3L)).thenReturn(false);
+		Chamado existente = salvo(5L, "Meu");
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+
+		Chamado alteracao = chamado(5L, "Meu");
+		alteracao.setAtendente(referencia(3L));
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> chamadoService.atualizar(alteracao));
+		assertTrue(erro.getMessage().contains("atribuídos a ele mesmo"));
+		verify(chamadoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testAtendenteNaoExcluiChamado() {
+		when(usuarioLogadoService.possuiAlgumAcesso("ROLE_ATENDENTE")).thenReturn(true);
+		when(usuarioLogadoService.isAdmin()).thenReturn(false);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> chamadoService.deleteById(5L, EMPRESA_ID));
+		assertTrue(erro.getMessage().contains("não pode excluir"));
+		verify(chamadoRepository, never()).deleteById(anyLong(), anyLong());
 	}
 
 	@Test

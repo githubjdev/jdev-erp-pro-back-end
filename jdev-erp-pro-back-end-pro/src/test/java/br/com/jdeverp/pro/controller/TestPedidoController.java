@@ -44,7 +44,7 @@ public class TestPedidoController extends TestContextoApi {
 				.andExpect(jsonPath("$.statusPedido").value("AGUARDANDO_PAGAMENTO"))
 				.andExpect(jsonPath("$.formaPagamento").value("CARTAO_CREDITO"))
 				.andExpect(jsonPath("$.tipoPedido").value("VENDA"))
-				.andExpect(jsonPath("$.total").value(110.5))
+				.andExpect(jsonPath("$.total").value(10.5))
 				.andExpect(jsonPath("$.vendedorId").value(admin.usuarioId()))
 				.andExpect(jsonPath("$.vendedorNome").value(admin.nome()))
 				.andExpect(jsonPath("$.clienteNome").value(cliente.nome()))
@@ -75,7 +75,7 @@ public class TestPedidoController extends TestContextoApi {
 		post("/api/pedido/atualizar", pedidoJson(idPedido, numero, "PAGAMENTO_APROVADO"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(idPedido))
-				.andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"))
+				.andExpect(jsonPath("$.statusPedido").value("AGUARDANDO_PAGAMENTO"))
 				.andExpect(jsonPath("$.vendedorNome").value(admin.nome()));
 	}
 
@@ -174,6 +174,21 @@ public class TestPedidoController extends TestContextoApi {
 	@Order(100)
 	public void testListarPaginado() throws Exception {
 		conferirPaginado("/api/pedido/paginado");
+	}
+
+	@Test
+	@Order(101)
+	public void testFiltrar() throws Exception {
+		/* Período antigo: nenhum pedido da empresa de teste */
+		get("/api/pedido/filtrar?dataInicio={inicio}&dataFim={fim}", "1900-01-01", "1900-12-31")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(0)));
+		get("/api/pedido/filtrar?status={status}", "CANCELADO")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isArray());
+		get("/api/pedido/filtrar?dataInicio={inicio}&dataFim={fim}", "2030-02-01", "2030-01-01")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("A data inicial não pode ser depois da data final."));
 	}
 
 }

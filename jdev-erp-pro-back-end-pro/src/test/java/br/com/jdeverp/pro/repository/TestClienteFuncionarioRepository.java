@@ -87,6 +87,33 @@ public class TestClienteFuncionarioRepository extends TestContextoRepository {
 	}
 
 	@Test
+	public void testBuscaPorEmail() {
+		ClienteFuncionario clienteFuncionario = novo("Cliente Busca Email");
+		String email = clienteFuncionario.getPessoa().getEmail();
+		String parteLocal = email.substring(0, email.indexOf('@'));
+
+		/* Sem diferenciar maiúsculas */
+		assertEquals(clienteFuncionario.getId(), clienteFuncionarioRepository.buscaPorEmail(email.toUpperCase(), EMPRESA_ID).get(0).getId());
+		/* Parte do e-mail também casa */
+		assertTrue(clienteFuncionarioRepository.buscaPorEmail(parteLocal, EMPRESA_ID).stream()
+				.anyMatch(c -> c.getId().equals(clienteFuncionario.getId())));
+		assertTrue(clienteFuncionarioRepository.buscaPorEmail(email, EMPRESA_INEXISTENTE).isEmpty());
+	}
+
+	@Test
+	public void testBuscaPorTelefone() {
+		Pessoa pessoa = novaPessoa(unico("Cliente Busca Telefone"));
+		pessoa.setTelefone("(45) 98765-4321");
+		pessoaRepository.saveAndFlush(pessoa);
+		ClienteFuncionario clienteFuncionario = novoClienteFuncionario(pessoa);
+
+		/* Telefone guardado com formatação; a busca casa com os dígitos */
+		assertTrue(clienteFuncionarioRepository.buscaPorTelefone("4598765", EMPRESA_ID).stream()
+				.anyMatch(c -> c.getId().equals(clienteFuncionario.getId())));
+		assertTrue(clienteFuncionarioRepository.buscaPorTelefone("4598765", EMPRESA_INEXISTENTE).isEmpty());
+	}
+
+	@Test
 	public void testRemoveUserClienteFuncionarioId() {
 		Usuario usuario = novoUsuario(unico("Usuário Desvincular"));
 		Long clienteFuncionarioId = usuario.getClienteFuncionario().getId();

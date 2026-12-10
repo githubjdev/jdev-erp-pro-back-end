@@ -58,6 +58,18 @@ public class ClienteFuncionarioController {
                                 usuarioLogadoService.getEmpresaIdLogada()));
         }
 
+        @GetMapping("/buscaPorEmail/{email}")
+        public ResponseEntity<List<ClienteFuncionarioDTO>> buscaPorEmail(@PathVariable String email) {
+                return ResponseEntity.ok(clienteFuncionarioService.buscaPorEmail(email,
+                                usuarioLogadoService.getEmpresaIdLogada()));
+        }
+
+        @GetMapping("/buscaPorTelefone/{telefone}")
+        public ResponseEntity<List<ClienteFuncionarioDTO>> buscaPorTelefone(@PathVariable String telefone) {
+                return ResponseEntity.ok(clienteFuncionarioService.buscaPorTelefone(telefone,
+                                usuarioLogadoService.getEmpresaIdLogada()));
+        }
+
         @GetMapping("/existePorNome/{nome}")
         public ResponseEntity<Boolean> existePorNome(@PathVariable String nome) {
                 return ResponseEntity.ok(clienteFuncionarioService.existePorNome(nome,
