@@ -1,6 +1,6 @@
 # Pendências — decisões em aberto
 
-Esta é a lista única de dúvidas do projeto. Os outros documentos citam cada item pelo número (P1 a P25).
+Esta é a lista única de dúvidas do projeto. Os outros documentos citam cada item pelo número (P1 a P33).
 Quando uma pendência for respondida, registre a decisão aqui, atualize os arquivos afetados e marque o item como resolvido.
 
 O relatório da sessão de 2026-11-11 (DTOs, open-in-view, testes, JwtFilter, área admin e regras alinhadas ao banco) está em `docs/relatorios/relatorio-sessao-2026-11-11.pdf`.
@@ -139,7 +139,36 @@ Para o `Chamado`, todos os status da proposta existem. O `StatusChamado` tem mai
   - O motivo é obrigatório no cancelamento e na reabertura?
 - Quem pode mudar o status: qualquer usuário da empresa ou só alguns?
 
+## Em aberto em 2026-12-09 (sem decisão)
+Pendências do trabalho de 2026-12-09 (atendente, limites, dashboard, refresh token e WebSocket). Nenhuma foi decidida. Elas ficam aqui até você responder.
+
+- **P26 — unicidade do título do chamado:** a regra continua por empresa, então o atendente consegue saber que um título já existe, mesmo sem ver o chamado. Se isso não puder vazar, a alternativa é tirar a unicidade para o atendente. Afeta a regra 99.
+- **P27 — autor da mensagem:** `Mensagem` guarda só o atendente e o cliente do chamado, não quem escreveu. Vale para REST e WebSocket. Registrar o autor exige decisão e migração. Afeta a regra 105.
+- **P28 — reuso de refresh token:** hoje o reuso só é recusado, e a sessão atual continua valendo. A alternativa é zerar `token_sessao` ao detectar reuso, o que derruba a sessão. Afeta a regra 6a e `UsuarioService.renovarToken()`.
+- **P29 — origens do WebSocket:** o endpoint aceita qualquer origem (`allowedOriginPatterns("*")`), pelo mesmo critério do CORS atual. Quais origens liberar em dev e em prod? Afeta `ConfiguracaoWebSocket`.
+- **P30 — escala do WebSocket:** o broker é simples e em memória (`/topic`), então serve a uma instância só. Com mais de uma instância, é preciso um broker externo (ex.: RabbitMQ ou Redis). Afeta `ConfiguracaoWebSocket`.
+- **P31 — autorização do `ChatController`:** não tem `@PreAuthorize`, que a P9 pede para endpoint novo. Hoje a autorização fica no interceptor e no `ChatService`. Aceitar assim, ou criar uma checagem de role equivalente no interceptor? Afeta `ChatController` e a P9.
+- **P32 — validade dos tokens:** o código usa 15 min para o acesso e 7 dias para o refresh, como padrão. Confirmar esses valores e definir `jwt.access-expiration` e `jwt.refresh-expiration` nos perfis dev e prod (por variável de ambiente, se preciso). O `application-prod.properties` ainda tem `jwt.expiration`, sem efeito. Afeta `JwtService`.
+- **P33 — premissas do dashboard e do histórico:** foram assumidas em 2026-12-09 e precisam de confirmação. Cliente ativo é o que tem venda no período. Venda é pagamento aprovado em diante (`StatusPedido.STATUS_DE_VENDA`). O limite do plano conta todos os registros da empresa, bloqueados inclusive. Chamado aberto é o que está fora de RESOLVIDO, FECHADO e CANCELADO. Afeta as regras 95, 100 e 101.
+- **P19 — matriz do `Pedido`:** segue sem confirmação explícita (ver P19 acima).
+
+**Integração e tarefas (não são decisões):**
+- **Front:** ao receber 401 por token expirado, chamar `/api/usuario/refresh` e reconectar o WebSocket com o token novo. Não verificado, porque o front não está neste repositório.
+- **`-pro` não sincronizado (P2, P23):** falta levar para o `-pro` o refresh token, o WebSocket, o perfil atendente (`V20261209_100000`), os limites do plano, o dashboard, o histórico, o estoque baixo e as migrações `V20261125_*`. Só fazer quando você pedir, conforme o `CLAUDE.md`.
+- **Teste de protocolo do WebSocket:** falta um teste com cliente STOMP real (`RANDOM_PORT`), conferindo que CONNECT sem token é recusado. Os 10 testes de `TestAutenticacaoWebSocket` e os 9 de `TestChatService` cobrem só a lógica, não o transporte.
+
 ## Resolvidas
+- **Decisões de 2026-12-09 (implementadas no `-dev`, sem commit):**
+  - **P19 — matriz do `Chamado`:** confirmada e implementada em `StatusChamado.proximosPermitidos()`. A matriz do `Pedido` continua sem confirmação explícita: ela está em `StatusPedido` e é a proposta da P19.
+  - **Limites do plano (P16):** cadastro de usuário e de cliente recusado acima do limite. Implementado. Plano ativo e vigência continuam em aberto.
+  - **Venda realizada:** pagamento aprovado em diante. Vale para histórico do cliente e dashboard. Implementado.
+  - **Chamados abertos (dashboard):** qualquer status fora de RESOLVIDO, FECHADO e CANCELADO. Dado do estado atual, não do período.
+  - **Estoque baixo:** campo `estoqueBaixo` no produto, mais a consulta `estoqueBaixo`. Implementado.
+  - **Login:** continua pelo `login` do usuário. A decisão anterior "só e-mail" foi revertida; nada a implementar.
+  - **Pagamento simulado:** usa o enum de pagamento que já existe. Nada a implementar.
+  - **Atendente (1.4 a 1.6, parte do atendente):** `ROLE_ATENDENTE` pela migração `V20261209_100000`. Atendente só vê, altera e abre os próprios chamados, não exclui e não passa chamado para outro. Implementado, com teste de API.
+  - **Refresh token (1.3):** implementado. Acesso curto (15 min) e refresh (7 dias), com rotação e sessão única pelo `token_sessao`. Ver regras 6 e 6a. O `jwt.expiration` saiu do código: a validade vem de `jwt.access-expiration` e `jwt.refresh-expiration` (com padrão no código). O `application-prod.properties` ainda tem `jwt.expiration`, sem efeito, até o `-pro` ser sincronizado.
+  - **WebSocket para o chat (5.9): feito**, em STOMP sobre `/ws` (regras 103 a 105). Broker simples em memória (`/topic`), origens `*` (mesmo critério do CORS) e `ChatController` sem `@PreAuthorize`: a autorização fica no interceptor e no `ChatService`. Depois que o token de acesso vence (15 min), SUBSCRIBE e SEND são recusados: o front renova com `/api/usuario/refresh` e reconecta com o token novo.
 - **Token gravado no usuário:** confirmado. `existsByTokenParaUser` confere `usuario.token_sessao`.
 - **`mvn package` / `spring-boot:run` (2026-11-12):** falhavam com "Unable to find main class" por causa da main de instância (`void main`).
   - A main passou a `public static void main`, porque o `JarLauncher` do Spring Boot 4.0.6 também só chama main estática.

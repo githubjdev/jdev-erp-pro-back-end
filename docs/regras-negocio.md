@@ -23,7 +23,13 @@ Formato: regra — onde está implementada. As classes ficam em `br.com.jdeverp.
 3. Usuário com `liberado=false` não entra (401) — `UsuarioService.login()`, `UsuarioDetailsService.loadUserByUsername()`. `liberado` nulo conta como bloqueado — `Usuario.isEnabled()` (antes dava `NullPointerException`).
 4. Empresa com `bloqueio=true` impede o login de todos os seus usuários (401) — `UsuarioService.login()`, `UsuarioDetailsService.loadUserByUsername()`.
 5. Senha errada é recusada (401). A conferência usa BCrypt — `UsuarioService.login()`.
-6. O token JWT vale `jwt.expiration` (24h) e carrega `usuarioId`, `empresaId` e `login` — `JwtService.gerarToken()`.
+6. O login devolve dois tokens, ambos com `usuarioId`, `empresaId`, `login`, `type` e `jti` (id único) — `JwtService.gerarToken()`, `JwtService.gerarRefreshToken()`:
+   - **acesso**: vai no header `Authorization`. Vale `jwt.access-expiration` (padrão 15 min). Tokens antigos, sem `type`, valem como de acesso;
+   - **refresh**: só renova o par em `POST /api/usuario/refresh`. Vale `jwt.refresh-expiration` (padrão 7 dias). `JwtFilter` recusa o refresh como acesso (401).
+6a. **Renovação com rotação** — `UsuarioService.renovarToken()`, `POST /api/usuario/refresh` (público, `SecurityConfig`):
+   - o refresh tem de ser o gravado em `usuario.refresh_token` da sessão atual. Um já usado, ou de um login mais antigo, responde 401 "Sessão encerrada ou substituída por um novo login";
+   - renovar grava um par novo; o acesso anterior deixa de valer no mesmo instante, porque `token_sessao` muda;
+   - usuário ou empresa bloqueados, ou refresh inválido/expirado, respondem 401.
 7. **Uma sessão ativa por usuário:**
    - o login grava o token em `usuario.token_sessao` — `UsuarioService.login()` / `UsuarioRepository.updateTokenSessaoLogin()`;
    - cada requisição só é aceita se o token for o gravado — `UsuarioDetailsService.existsByTokenParaUser()`.
@@ -217,6 +223,17 @@ Formato: regra — onde está implementada. As classes ficam em `br.com.jdeverp.
 92. Conteúdo e arquivo são obrigatórios (o arquivo, como a coluna `NOT NULL`, P20). Uma mensagem nova nasce com `lida=false` — `Mensagem`.
 93. Para excluir uma mensagem por chamado, ela precisa pertencer ao chamado informado — `MensagemService.deleteByIdAndChamado()`.
 94. Para apagar as mensagens de um chamado, o chamado precisa ter pelo menos uma — `MensagemService.deleteAllByChamado()`.
+95. A mudança de status do chamado segue a matriz da P19. Mesmo status não é transição, e status final (`FECHADO`, `CANCELADO`) não muda mais — `StatusChamado.podeIrPara()`, `ChamadoService.atualizar()`.
+96. Atendente (`ROLE_ATENDENTE`, sem `ROLE_ADMIN`) só lista, busca, altera e cria chamados em que ele é o atendente. Chamado de outro atendente responde "não encontrado" — `ChamadoService.podeVer()`, `atendenteRestrito()`.
+97. Atendente não passa chamado para outro atendente, nem abre chamado atribuído a outro — `ChamadoService.exigirAtendenteProprioSeRestrito()`.
+98. Atendente não exclui chamado (403) — `ChamadoService.deleteById()`.
+99. A unicidade do título do chamado continua por empresa, também contra chamados que o atendente não vê. Por isso o atendente consegue saber que um título já existe (ver P26).
+100. Cadastro de cliente/funcionário e de usuário é recusado quando a empresa atinge `limiteCliente` ou `limiteUsuario` do plano. Conta todos os registros da empresa, bloqueados inclusive; plano sem limite não restringe — `ClienteFuncionarioService.salvar()`, `UsuarioService.salvar()`.
+101. Venda realizada é pedido com status de `StatusPedido.STATUS_DE_VENDA` (pagamento aprovado em diante). Histórico de compras do cliente e dashboard só contam venda — `PedidoService.historicoDoCliente()`, `DashboardService.resumo()`.
+102. Alerta de estoque baixo: `ProdutoDTO.estoqueBaixo` é `true` quando `estoque <= estoqueMinimo` — `ProdutoService.converterParaDto()`.
+103. O chat do chamado usa STOMP sobre `/ws`. A conexão exige `Authorization: Bearer` com o token de acesso no CONNECT; sem token válido ela é recusada — `AutenticacaoWebSocket.preSend()`, `ChatService.autenticar()`.
+104. Em cada SUBSCRIBE e SEND o token da sessão é revalidado: sessão substituída, usuário ou empresa bloqueados valem na hora. Só `/topic/chamado/{id}` pode ser assinado, e só por quem vê o chamado (mesma regra do REST) — `AutenticacaoWebSocket`, `ChatService.exigirAcessoAoChamado()`.
+105. Mensagem enviada em `/app/chamado/{id}/mensagens` só é gravada se quem envia for o atendente ou o cliente do chamado; outros são recusados. Ela passa por `MensagemService.salvar()` e é publicada em `/topic/chamado/{id}`. O autor não fica registrado (P27) — `ChatService.enviar()`, `ChatController`.
 
 ## Pontos de atenção (duplicidades, contradições e lacunas)
 
@@ -248,12 +265,11 @@ Formato: regra — onde está implementada. As classes ficam em `br.com.jdeverp.
 - `MensagemService.updateLida()` confere se a mensagem existe na empresa logada.
 - `/api/usuario/buscar-por-login/{login}` devolvia usuário de qualquer empresa (o `buscaPorLogin` não filtra empresa, por ser a consulta do login). Agora devolve 404 para login de outra empresa.
 
-**Regras que o modelo sugere, mas não existem no código** (P16–P19)
-- **Limites do plano não aplicados.** `limiteUsuario` e `limiteCliente` não são verificados ao cadastrar usuário ou cliente. `totalUsuario` e `totalCliente` da empresa vêm do request, não são calculados. (P16)
+**Regras que o modelo sugere e ainda não existem no código** (P16)
 - **Plano ativo e vigência não verificados.** `planoAtivo` e `vigenciaPlano` não são checados no login nem em outro ponto. Só `bloqueio` bloqueia. (P16)
-- **Estoque não atualizado.** `MovimentacaoProduto` e `ItemPedido` não alteram `Produto.estoque`, e nada impede vender sem estoque. (P17)
-- **Totais não calculados.** Os totais de `Pedido` e `ItemPedido` não são calculados nem conferidos, e não há relação entre os itens e o total do pedido. (P18)
-- **Sem transição de status.** Não há regra de mudança de status em `Pedido` nem em `Chamado`. `dataCancelamento`, `dataPagamento`, `dataFechamento` e `fechadoUser` não dependem do status (ex.: `FECHADO` sem `fechadoUser`). (P19)
+- **`totalUsuario` e `totalCliente` da empresa vêm do request**, não são calculados. Os limites usam a contagem ao vivo, não esses campos.
+
+**Implementadas em 2026-12-09** (não commitadas): limites do plano (regra 100), transição do chamado (95), atendente (96 a 99), venda realizada, histórico e dashboard (101), estoque baixo (102), chat por WebSocket (103 a 105). Estoque (P17) e totais (P18) já estavam no código, em `EstoquePedidoService` e `PedidoCalculoService`. A matriz de transição do `Pedido` está em `StatusPedido.proximosPermitidos()`, mas ainda não foi confirmada (P19).
 
 **Defeitos pontuais encontrados ao levantar as regras**
 - **Ordem das verificações em `EmpresaService.salvar()`:** corrigida em 2026-11-11. Agora confere admin, depois pessoa nula, depois duplicidade; a mensagem só traz o nome se a pessoa for da empresa logada.
