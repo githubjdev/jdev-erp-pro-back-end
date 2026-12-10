@@ -5,25 +5,6 @@ Quando uma pendência for respondida, registre a decisão aqui, atualize os arqu
 
 O relatório da sessão de 2026-11-11 (DTOs, open-in-view, testes, JwtFilter, área admin e regras alinhadas ao banco) está em `docs/relatorios/relatorio-sessao-2026-11-11.pdf`.
 
-## Projeto e ambiente
-| # | Pergunta | Afeta |
-|---|---|---|
-| P1 | A IDE usada é o Eclipse? | `analise-projeto.md` §1 |
-| P2 | Qual é o papel do módulo `-pro` (deploy, produção, cópia)? O trabalho continua só no `-dev`? Em 2026-11-12, a pedido, o `-pro` recebeu de novo todas as mudanças do `-dev`, inclusive o Flyway; hoje diferem só os nomes do projeto: o `.project`, o `pom.xml` (groupId, artifactId, nome e descrição), nos properties o banco, o context-path e o arquivo de log, e o caminho com o context-path em `TestGlobalExceptionHandler` e `TestJwtAccessDeniedHandler`. | `CLAUDE.md` (Repositório) |
-| P3 | Que nome de banco, context-path e arquivo de log o perfil `prod` deve ter? No `-dev`, ele é cópia do dev. No `-pro`, os dois perfis (inclusive o `dev`) apontam para o banco `jdev-erp-pro-prod`. | `application-prod.properties` |
-| P5 | O serviço `postgresql-9.5` serve a outro sistema ou pode ser ignorado? | `CLAUDE.md` (Comandos) |
-| P6 | O usuário de `spring.security.user.*` é usado em algum lugar? | `analise-projeto.md` §6 |
-| P8 | Há motivo para manter o `jackson-datatype-jsr310` 2.13.5 fixo no `pom.xml`? | `analise-projeto.md` §2 |
-
-## Flyway (implantado em 2026-11-12 no `-dev`)
-Detalhes em `docs/Flyway.md`.
-
-| # | Pergunta | Afeta |
-|---|---|---|
-| P22 | Trocar `spring.jpa.hibernate.ddl-auto=update` por `validate` nos dois perfis? O Flyway cria toda a estrutura e o teste `TestJDevERPPROApplication.testMainBancoVazio` mostra que o `update` não muda nada depois dele. Mas o `update` ainda pode criar coluna ou tabela fora das migrações quando uma entidade muda. Não mudado: a regra do `CLAUDE.md` pede decisão. | `application-*.properties`, `CLAUDE.md` |
-| P23 | O código do `-pro` já tem o Flyway (copiado do `-dev` em 2026-11-12), mas o banco `jdev-erp-pro-prod` ainda não foi adotado: o `-pro` nunca subiu nele com o Flyway. Quando e como fazer essa primeira subida? O banco está sem o V2 (P13), então ela precisa de `SPRING_FLYWAY_BASELINE_VERSION=20261112.161000`, e o Flyway aplica o V2 e as migrações `220600` e `220700`. Sem essa variável, a subida é recusada e nada é gravado. Com o baseline padrão, uma cópia do prod foi recusada, como esperado. O prod também tem duas uniques que o dev não tem, sobras de versões antigas das entidades: `unique_sku` (SKU único no banco inteiro, contra o `unique_sku_empresa` por empresa) e `unique_inscricao_estadual` (duplicata de `unique_incricao_estadual`). Elas saem por migração? | `-pro`, `docs/Flyway.md` §8 |
-| P24 | A carga inicial cria o admin `alex.fernando.egidio@gmail.com` com a senha de teste escrita no próprio script. Num banco novo de produção, essa senha precisa ser trocada logo depois da primeira subida. Manter assim, ou mudar a carga para um admin sem senha conhecida (com uma migração nova)? | `V20261112_161000__carga_inicial.sql` |
-
 ## Decididas em 2026-11-11, a implementar
 Decisão tomada; falta implementar. As perguntas que sobraram estão em **A confirmar**.
 
@@ -154,10 +135,13 @@ Pendências do trabalho de 2026-12-09 (atendente, limites, dashboard, refresh to
 
 **Integração e tarefas (não são decisões):**
 - **Front:** ao receber 401 por token expirado, chamar `/api/usuario/refresh` e reconectar o WebSocket com o token novo. Não verificado, porque o front não está neste repositório.
-- **`-pro` não sincronizado (P2, P23):** falta levar para o `-pro` o refresh token, o WebSocket, o perfil atendente (`V20261209_100000`), os limites do plano, o dashboard, o histórico, o estoque baixo e as migrações `V20261125_*`. Só fazer quando você pedir, conforme o `CLAUDE.md`.
+- **`-pro` não sincronizado (P2):** falta levar para o `-pro` o refresh token, o WebSocket, o perfil atendente (`V20261209_100000`), os limites do plano, o dashboard, o histórico, o estoque baixo e as migrações `V20261125_*`. Só fazer quando você pedir, conforme o `CLAUDE.md`.
 - **Teste de protocolo do WebSocket:** falta um teste com cliente STOMP real (`RANDOM_PORT`), conferindo que CONNECT sem token é recusado. Os 10 testes de `TestAutenticacaoWebSocket` e os 9 de `TestChatService` cobrem só a lógica, não o transporte.
 
 ## Resolvidas
+- **Papel dos projetos (2026-12-10), resolve P2:** o `-pro` é o projeto de produção. O trabalho continua no `-dev`, e o `-pro` recebe as mudanças por cópia, mantendo só os nomes próprios (banco, context-path, log e nome do projeto).
+- **P3, P22, P23 e P24 (2026-12-10):** descartadas pelo usuário. Não há ação.
+- **P1, P5, P6 e P8 (2026-12-10):** descartadas pelo usuário, fora do escopo do projeto. Não há ação.
 - **Decisões de 2026-12-09 (implementadas no `-dev`, sem commit):**
   - **P19 — matriz do `Chamado`:** confirmada e implementada em `StatusChamado.proximosPermitidos()`. A matriz do `Pedido` continua sem confirmação explícita: ela está em `StatusPedido` e é a proposta da P19.
   - **Limites do plano (P16):** cadastro de usuário e de cliente recusado acima do limite. Implementado. Plano ativo e vigência continuam em aberto.
