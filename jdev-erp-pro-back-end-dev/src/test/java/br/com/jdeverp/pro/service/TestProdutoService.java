@@ -230,6 +230,30 @@ public class TestProdutoService {
 	}
 
 	@Test
+	public void testBuscaPorCategoria() {
+		when(categoriaRepository.buscarPorId(4L, EMPRESA_ID)).thenReturn(Optional.of(new Categoria()));
+		when(produtoRepository.buscaPorCategoria(4L, EMPRESA_ID)).thenReturn(List.of(salvo(1L, "Mouse")));
+
+		assertEquals(1L, produtoService.buscaPorCategoria(4L, EMPRESA_ID).get(0).getId());
+	}
+
+	@Test
+	public void testBuscaPorCategoriaInexistente() {
+		when(categoriaRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> produtoService.buscaPorCategoria(99L, EMPRESA_ID));
+
+		assertEquals("Categoria não encontrada para a empresa logada.", erro.getMessage());
+		verify(produtoRepository, never()).buscaPorCategoria(anyLong(), anyLong());
+	}
+
+	@Test
+	public void testBuscaPorCategoriaNula() {
+		assertThrows(MsgApiException.class, () -> produtoService.buscaPorCategoria(null, EMPRESA_ID));
+		verifyNoInteractions(produtoRepository);
+	}
+
+	@Test
 	public void testExistePorNome() {
 		when(produtoRepository.existePorNome("Mouse", EMPRESA_ID)).thenReturn(true);
 

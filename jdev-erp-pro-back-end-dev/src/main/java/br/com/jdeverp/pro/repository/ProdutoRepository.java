@@ -49,6 +49,12 @@ public interface ProdutoRepository extends JpaJdevRepository<Produto, Long> {
 								+ " and unaccent(upper(trim(p.nome))) "
 								+ " like unaccent(upper(concat('%', trim(:nome) ,'%')))")
 	List<Produto> buscaPorNome(@Param("nome") String nome, @Param("idEmpresa") Long idEmpresa);
+
+	/*Produtos da categoria passada por parametro, da empresa passada por parametro, em ordem de nome*/
+	@Query("select p from Produto p where p.empresa.id = :idEmpresa "
+								+ " and p.categoria.id = :idCategoria "
+								+ " order by p.nome")
+	List<Produto> buscaPorCategoria(@Param("idCategoria") Long idCategoria, @Param("idEmpresa") Long idEmpresa);
 	
 	
 	/*Retorna true se já existir produto com o mesmo nome para a mesma empresa, no caso não podemos deixar salvar para não ficar repetido no banco de dados*/

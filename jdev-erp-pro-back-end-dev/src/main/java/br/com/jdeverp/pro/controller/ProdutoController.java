@@ -64,6 +64,12 @@ public class ProdutoController {
                                 usuarioLogadoService.getEmpresaIdLogada()));
         }
 
+        @GetMapping("/buscaPorCategoria/{idCategoria}")
+        public ResponseEntity<List<ProdutoDTO>> buscaPorCategoria(@PathVariable Long idCategoria) {
+                return ResponseEntity.ok(produtoService.buscaPorCategoria(idCategoria,
+                                usuarioLogadoService.getEmpresaIdLogada()));
+        }
+
         @GetMapping("/existePorNome/{nome}")
         public ResponseEntity<Boolean> existePorNome(@PathVariable String nome) {
                 return ResponseEntity.ok(produtoService.existePorNome(nome,

@@ -4,9 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 
 import br.com.jdeverp.pro.contexto.TestContextoRepository;
+import br.com.jdeverp.pro.enums.StatusPedido;
 import br.com.jdeverp.pro.model.Pedido;
 
 public class TestPedidoRepository extends TestContextoRepository {
@@ -59,6 +62,33 @@ public class TestPedidoRepository extends TestContextoRepository {
 
 		pedidoRepository.deleteById(pedido.getId(), EMPRESA_ID);
 		assertFalse(pedidoRepository.existsById(pedido.getId(), EMPRESA_ID));
+	}
+
+	@Test
+	public void testFiltrarPorPeriodo() {
+		Pedido pedido = novoPedido(numero());
+		LocalDate hoje = LocalDate.now();
+
+		assertTrue(pedidoRepository.filtrarPorPeriodo(hoje, hoje, EMPRESA_ID).stream()
+				.anyMatch(p -> p.getId().equals(pedido.getId())));
+		/* Período que não inclui hoje */
+		assertFalse(pedidoRepository.filtrarPorPeriodo(hoje.minusYears(10), hoje.minusYears(9), EMPRESA_ID).stream()
+				.anyMatch(p -> p.getId().equals(pedido.getId())));
+		assertFalse(pedidoRepository.filtrarPorPeriodo(hoje, hoje, EMPRESA_INEXISTENTE).stream()
+				.anyMatch(p -> p.getId().equals(pedido.getId())));
+	}
+
+	@Test
+	public void testFiltrarPorPeriodoEStatus() {
+		Pedido pedido = novoPedido(numero());
+		LocalDate hoje = LocalDate.now();
+
+		assertTrue(pedidoRepository.filtrarPorPeriodoEStatus(hoje, hoje, StatusPedido.AGUARDANDO_PAGAMENTO, EMPRESA_ID).stream()
+				.anyMatch(p -> p.getId().equals(pedido.getId())));
+		assertFalse(pedidoRepository.filtrarPorPeriodoEStatus(hoje, hoje, StatusPedido.CANCELADO, EMPRESA_ID).stream()
+				.anyMatch(p -> p.getId().equals(pedido.getId())));
+		assertFalse(pedidoRepository.filtrarPorPeriodoEStatus(hoje, hoje, StatusPedido.AGUARDANDO_PAGAMENTO, EMPRESA_INEXISTENTE).stream()
+				.anyMatch(p -> p.getId().equals(pedido.getId())));
 	}
 
 }

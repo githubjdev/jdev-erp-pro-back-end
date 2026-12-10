@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.jdeverp.pro.dto.ItemPedidoDTO;
+import br.com.jdeverp.pro.dto.HistoricoComprasDTO;
 import br.com.jdeverp.pro.dto.ItemPedidoEntradaDTO;
 import br.com.jdeverp.pro.dto.PedidoComItensDTO;
 import br.com.jdeverp.pro.dto.PedidoDTO;
@@ -325,6 +327,38 @@ public class PedidoService {
 
 	public List<PedidoDTO> buscaPorNumeroPedido(String numeroPedido, Long idEmpresa) {
 		return converterListaParaDto(pedidoRepository.buscaPorNumeroPedido(numeroPedido, idEmpresa));
+	}
+
+	/*Filtro por período e status. Sem data, a busca cobre qualquer data; sem status, traz todos os status.*/
+	public List<PedidoDTO> filtrar(LocalDate dataInicio, LocalDate dataFim, StatusPedido status, Long idEmpresa) {
+		LocalDate inicio = dataInicio != null ? dataInicio : LocalDate.of(1900, 1, 1);
+		LocalDate fim = dataFim != null ? dataFim : LocalDate.of(9999, 12, 31);
+		if (inicio.isAfter(fim)) {
+			throw new MsgApiException("A data inicial não pode ser depois da data final.");
+		}
+		List<Pedido> pedidos = status == null
+				? pedidoRepository.filtrarPorPeriodo(inicio, fim, idEmpresa)
+				: pedidoRepository.filtrarPorPeriodoEStatus(inicio, fim, status, idEmpresa);
+		return converterListaParaDto(pedidos);
+	}
+
+	/*Histórico de compras do cliente (cadastro cliente/funcionário): conta só vendas realizadas.*/
+	public HistoricoComprasDTO historicoDoCliente(Long idCliente, Long idEmpresa) {
+		List<Pedido> vendas = pedidoRepository.vendasDoCliente(idCliente, StatusPedido.STATUS_DE_VENDA, idEmpresa);
+
+		HistoricoComprasDTO historico = new HistoricoComprasDTO();
+		historico.setClienteId(idCliente);
+		historico.setQuantidadeCompras(vendas.size());
+		historico.setTotalGasto(vendas.stream()
+				.map(Pedido::getTotal)
+				.reduce(BigDecimal.ZERO, BigDecimal::add));
+		historico.setUltimaCompra(vendas.stream()
+				.map(Pedido::getDataPedido)
+				.filter(java.util.Objects::nonNull)
+				.max(LocalDate::compareTo)
+				.orElse(null));
+		historico.setCompras(converterListaParaDto(vendas));
+		return historico;
 	}
 
 	public boolean existePorNumeroPedido(String numeroPedido, Long idEmpresa) {

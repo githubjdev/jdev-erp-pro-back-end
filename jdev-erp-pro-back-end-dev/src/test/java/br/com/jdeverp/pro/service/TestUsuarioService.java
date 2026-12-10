@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -23,6 +24,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -146,6 +149,15 @@ public class TestUsuarioService {
 		return dto;
 	}
 
+	/* Claims de um refresh (ou acesso) já lidas: o JwtService é mockado */
+	private Claims claims(String login, String tipo, Long usuarioId) {
+		Claims claims = mock(Claims.class);
+		lenient().when(claims.getSubject()).thenReturn(login);
+		lenient().when(claims.get("type", String.class)).thenReturn(tipo);
+		lenient().when(claims.get("usuarioId", Long.class)).thenReturn(usuarioId);
+		return claims;
+	}
+
 	// ==================== login ====================
 
 	@Test
@@ -154,13 +166,70 @@ public class TestUsuarioService {
 		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
 		when(passwordEncoder.matches("Senha@123", HASH_ATUAL)).thenReturn(true);
 		when(jwtService.gerarToken(usuario)).thenReturn("token-novo");
+		when(jwtService.gerarRefreshToken(usuario)).thenReturn("refresh-novo");
 
 		TokenDTO token = usuarioService.login(login("maria", "Senha@123"));
 
 		assertEquals("token-novo", token.getToken());
+		assertEquals("refresh-novo", token.getRefreshToken());
 		verify(authenticationManager).authenticate(new UsernamePasswordAuthenticationToken("maria", "Senha@123"));
 		/* O token fica gravado no usuário: um login novo derruba o anterior */
-		verify(usuarioRepository).updateTokenSessaoLogin(9L, "token-novo", EMPRESA_ID);
+		verify(usuarioRepository).updateSessaoLogin(9L, "token-novo", "refresh-novo", EMPRESA_ID);
+	}
+
+	@Test
+	public void testRenovarTokenGiraOParEGravaNaSessao() {
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setRefreshToken("refresh-atual");
+		Claims atual = claims("maria", JwtService.TIPO_REFRESH, 9L);
+		when(jwtService.extrairClaims("refresh-atual")).thenReturn(atual);
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+		when(jwtService.gerarToken(usuario)).thenReturn("token-2");
+		when(jwtService.gerarRefreshToken(usuario)).thenReturn("refresh-2");
+
+		TokenDTO par = usuarioService.renovarToken("refresh-atual");
+
+		assertEquals("token-2", par.getToken());
+		assertEquals("refresh-2", par.getRefreshToken());
+		verify(usuarioRepository).updateSessaoLogin(9L, "token-2", "refresh-2", EMPRESA_ID);
+	}
+
+	@Test
+	public void testRenovarTokenRecusaTokenDeAcesso() {
+		Claims deAcesso = claims("maria", JwtService.TIPO_ACESSO, 9L);
+		when(jwtService.extrairClaims("token-acesso")).thenReturn(deAcesso);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.renovarToken("token-acesso"));
+
+		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
+		verify(usuarioRepository, never()).updateSessaoLogin(anyLong(), anyString(), anyString(), anyLong());
+	}
+
+	@Test
+	public void testRenovarTokenJaTrocadoEhRecusado() {
+		/* A sessão tem outro refresh: o usado antes já foi trocado, ou houve login novo */
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setRefreshToken("refresh-atual");
+		Claims velho = claims("maria", JwtService.TIPO_REFRESH, 9L);
+		when(jwtService.extrairClaims("refresh-velho")).thenReturn(velho);
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.renovarToken("refresh-velho"));
+
+		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
+		assertTrue(erro.getMessage().contains("substituída"));
+		verify(usuarioRepository, never()).updateSessaoLogin(anyLong(), anyString(), anyString(), anyLong());
+	}
+
+	@Test
+	public void testRenovarTokenInvalidoOuVazio() {
+		when(jwtService.extrairClaims("lixo")).thenThrow(new JwtException("assinatura"));
+
+		assertEquals(HttpStatus.UNAUTHORIZED,
+				assertThrows(MsgApiException.class, () -> usuarioService.renovarToken("lixo")).getStatus());
+		assertEquals(HttpStatus.UNAUTHORIZED,
+				assertThrows(MsgApiException.class, () -> usuarioService.renovarToken("  ")).getStatus());
+		verifyNoInteractions(usuarioRepository);
 	}
 
 	@Test

@@ -25,6 +25,11 @@ public enum StatusPedido {
         return descricao;
     }
 
+    /*Status em que a venda conta como realizada: pagamento aprovado em diante (decisão de 2026-12-09).
+     * Ficam de fora: AGUARDANDO_PAGAMENTO, PAGAMENTO_RECUSADO, CANCELADO, DEVOLVIDO e REEMBOLSADO.*/
+    public static final java.util.List<StatusPedido> STATUS_DE_VENDA = java.util.List.of(
+            PAGAMENTO_APROVADO, EM_SEPARACAO, SEPARADO, FATURADO, AGUARDANDO_ENVIO, ENVIADO, EM_TRANSPORTE, ENTREGUE);
+
     /*Estados em que itens, desconto, frete e taxas ainda podem ser alterados*/
     public boolean isEditavel() {
         return this == AGUARDANDO_PAGAMENTO || this == PAGAMENTO_RECUSADO;

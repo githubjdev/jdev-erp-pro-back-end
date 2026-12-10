@@ -41,6 +41,12 @@ public interface ChamadoRepository extends JpaJdevRepository<Chamado, Long> {
     
     /*Delete de um chamado de uma determinada empresa*/
     @Transactional
+    /*Chamados ainda em aberto: todos, exceto os status finais informados*/
+    @Query("select count(c.id) from Chamado c where c.empresa.id = :idEmpresa "
+            + " and c.statusChamado not in :finalizados")
+    long contarNaoFinalizados(@Param("finalizados") java.util.Collection<br.com.jdeverp.pro.enums.StatusChamado> finalizados,
+            @Param("idEmpresa") Long idEmpresa);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Chamado c where c.empresa.id = :idEmpresa and c.id = :id")
     void deleteById(@Param("id") Long id, @Param("idEmpresa") Long idEmpresa);

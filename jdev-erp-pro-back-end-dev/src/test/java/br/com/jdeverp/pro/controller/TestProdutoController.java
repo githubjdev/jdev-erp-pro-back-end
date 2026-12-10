@@ -204,4 +204,21 @@ public class TestProdutoController extends TestContextoApi {
 		conferirPaginado("/api/produto/paginado");
 	}
 
+	@Test
+	@Order(101)
+	public void testBuscaPorCategoria() throws Exception {
+		Long idCategoriaNova = id(post("/api/categoria/salvar", mapa("nome", "Categoria Busca " + sufixo))
+				.andExpect(status().isOk()));
+		Long idNovo = id(post("/api/produto/salvar", produtoJson(null, "Produto Busca " + sufixo, "SKU-BUSCA-" + sufixo, idCategoriaNova))
+				.andExpect(status().isOk()));
+
+		get("/api/produto/buscaPorCategoria/{idCategoria}", idCategoriaNova)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(1)))
+				.andExpect(jsonPath("$[0].id").value(idNovo));
+		get("/api/produto/buscaPorCategoria/{idCategoria}", 999999999L)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Categoria não encontrada para a empresa logada."));
+	}
+
 }

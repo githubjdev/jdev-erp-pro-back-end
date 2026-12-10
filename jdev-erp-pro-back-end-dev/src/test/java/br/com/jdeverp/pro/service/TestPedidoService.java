@@ -275,6 +275,34 @@ public class TestPedidoService {
 	}
 
 	@Test
+	public void testFiltrarSemFiltrosCobreQualquerData() {
+		when(pedidoRepository.filtrarPorPeriodo(LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31), EMPRESA_ID))
+				.thenReturn(List.of(salvo(1L, "PED-1")));
+
+		assertEquals(1, pedidoService.filtrar(null, null, null, EMPRESA_ID).size());
+	}
+
+	@Test
+	public void testFiltrarComStatusUsaConsultaComStatus() {
+		LocalDate inicio = LocalDate.of(2026, 1, 1);
+		LocalDate fim = LocalDate.of(2026, 12, 31);
+		when(pedidoRepository.filtrarPorPeriodoEStatus(inicio, fim, StatusPedido.PAGAMENTO_APROVADO, EMPRESA_ID))
+				.thenReturn(List.of(salvo(1L, "PED-1")));
+
+		assertEquals("PED-1", pedidoService.filtrar(inicio, fim, StatusPedido.PAGAMENTO_APROVADO, EMPRESA_ID).get(0).getNumeroPedido());
+		verify(pedidoRepository, never()).filtrarPorPeriodo(any(), any(), anyLong());
+	}
+
+	@Test
+	public void testFiltrarPeriodoInvertido() {
+		MsgApiException erro = assertThrows(MsgApiException.class,
+				() -> pedidoService.filtrar(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 1, 1), null, EMPRESA_ID));
+
+		assertEquals("A data inicial não pode ser depois da data final.", erro.getMessage());
+		verifyNoInteractions(pedidoRepository);
+	}
+
+	@Test
 	public void testExistePorNumeroPedido() {
 		when(pedidoRepository.existePorNumeroPedido("PED-1", EMPRESA_ID)).thenReturn(true);
 

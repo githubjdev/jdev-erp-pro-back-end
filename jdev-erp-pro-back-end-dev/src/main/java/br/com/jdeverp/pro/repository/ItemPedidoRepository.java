@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.repository;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -7,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import br.com.jdeverp.pro.enums.StatusPedido;
 import br.com.jdeverp.pro.model.ItemPedido;
 import jakarta.transaction.Transactional;
 
@@ -75,5 +78,13 @@ public interface ItemPedidoRepository extends JpaJdevRepository<ItemPedido, Long
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from ItemPedido c where c.empresa.id = :idEmpresa and c.pedido.id = :idPedido and c.id = :id")
     void deleteByIdAndPedido(@Param("id") Long id, @Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
+
+    /*Ranking de produtos por quantidade vendida: linha = [produtoId, produtoNome, quantidade, total]*/
+    @Query("select i.produto.id, i.produto.nome, sum(i.quantidade), sum(i.total) from ItemPedido i join i.pedido p "
+            + " where i.empresa.id = :idEmpresa and p.dataPedido between :inicio and :fim "
+            + " and p.statusPedido in :status "
+            + " group by i.produto.id, i.produto.nome order by sum(i.quantidade) desc, i.produto.nome")
+    List<Object[]> produtosMaisVendidos(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim,
+            @Param("status") Collection<StatusPedido> status, @Param("idEmpresa") Long idEmpresa);
 
 }

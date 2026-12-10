@@ -73,7 +73,14 @@ public interface UsuarioRepository extends JpaJdevRepository<Usuario, Long> {
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("update Usuario set tokenSessao = :token where id = :id and empresa.id = :idEmpresa")
 	void updateTokenSessaoLogin(@Param("id") Long id, @Param("token") String token, @Param("idEmpresa") Long idEmpresa);
-	
+
+	/* Grava o par da sessão (acesso e refresh) de uma vez: login e renovação */
+	@Transactional
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update Usuario set tokenSessao = :token, refreshToken = :refresh where id = :id and empresa.id = :idEmpresa")
+	void updateSessaoLogin(@Param("id") Long id, @Param("token") String token, @Param("refresh") String refresh,
+			@Param("idEmpresa") Long idEmpresa);
+
 	@Query(value ="""
 			SELECT CASE
 	           WHEN COUNT(*) > 0 THEN TRUE

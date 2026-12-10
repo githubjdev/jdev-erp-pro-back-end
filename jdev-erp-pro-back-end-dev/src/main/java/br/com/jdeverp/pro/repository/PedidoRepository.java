@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -7,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import br.com.jdeverp.pro.enums.StatusPedido;
 import br.com.jdeverp.pro.model.Pedido;
 import jakarta.transaction.Transactional;
 
@@ -18,6 +20,37 @@ public interface PedidoRepository extends JpaJdevRepository<Pedido, Long> {
      */
     @Query("select p from Pedido p where p.empresa.id = :idEmpresa")
     List<Pedido> findAll(@Param("idEmpresa") Long idEmpresa);
+
+    /*Pedidos da empresa com data entre inicio e fim (inclusive), do mais recente para o mais antigo*/
+    @Query("select p from Pedido p where p.empresa.id = :idEmpresa "
+            + " and p.dataPedido between :inicio and :fim "
+            + " order by p.dataPedido desc, p.id desc")
+    List<Pedido> filtrarPorPeriodo(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim,
+            @Param("idEmpresa") Long idEmpresa);
+
+    /*Como filtrarPorPeriodo, mas só do status informado*/
+    @Query("select p from Pedido p where p.empresa.id = :idEmpresa "
+            + " and p.dataPedido between :inicio and :fim "
+            + " and p.statusPedido = :status "
+            + " order by p.dataPedido desc, p.id desc")
+    List<Pedido> filtrarPorPeriodoEStatus(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim,
+            @Param("status") StatusPedido status, @Param("idEmpresa") Long idEmpresa);
+
+    /*Vendas realizadas (status informados) no período, do mais recente para o mais antigo*/
+    @Query("select p from Pedido p where p.empresa.id = :idEmpresa "
+            + " and p.dataPedido between :inicio and :fim "
+            + " and p.statusPedido in :status "
+            + " order by p.dataPedido desc, p.id desc")
+    List<Pedido> vendasNoPeriodo(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim,
+            @Param("status") java.util.Collection<StatusPedido> status, @Param("idEmpresa") Long idEmpresa);
+
+    /*Vendas realizadas (status informados) de um cliente, pelo cadastro de cliente/funcionário dele*/
+    @Query("select p from Pedido p join p.cliente u where p.empresa.id = :idEmpresa "
+            + " and u.clienteFuncionario.id = :idCliente "
+            + " and p.statusPedido in :status "
+            + " order by p.dataPedido desc, p.id desc")
+    List<Pedido> vendasDoCliente(@Param("idCliente") Long idCliente,
+            @Param("status") java.util.Collection<StatusPedido> status, @Param("idEmpresa") Long idEmpresa);
 
 
     /*Busca os pedidos por partes ou numero do pedido completo passado por parametro e da empresa passada por parametro*/

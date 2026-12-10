@@ -27,6 +27,43 @@ public class TestChamadoController extends TestContextoApi {
 		titulo = "Chamado API " + sufixo;
 	}
 
+	/*Atendente (ROLE_ATENDENTE): só vê, altera e cria o que está atribuído a ele; não exclui*/
+	@Test
+	@Order(110)
+	public void testAtendenteVeSoOsProprios() throws Exception {
+		UsuarioTeste atendente = criarUsuario("Atendente", false);
+		darAcesso(atendente, "ROLE_ATENDENTE");
+		String tokenAtendente = logar(atendente.login(), SENHA);
+
+		/* Um chamado atribuído ao atendente e outro atribuído ao admin */
+		Map<String, Object> proprio = chamadoJson(null, "Atendente " + titulo, "ABERTO", cliente.usuarioId());
+		proprio.put("atendente", ref(atendente.usuarioId()));
+		Long meu = id(post("/api/chamado/salvar", proprio).andExpect(status().isOk()));
+		Long doAdmin = id(post("/api/chamado/salvar", chamadoJson(null, "Do admin " + titulo, "ABERTO",
+				cliente.usuarioId())).andExpect(status().isOk()));
+
+		getComo(tokenAtendente, "/api/chamado/listar")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].id").value(meu));
+		getComo(tokenAtendente, "/api/chamado/buscarPorId/{id}", doAdmin)
+				.andExpect(status().isNotFound());
+		postComo(tokenAtendente, "/api/chamado/atualizar",
+				chamadoJson(doAdmin, "Do admin " + titulo, "EM_ATENDIMENTO", cliente.usuarioId()))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Chamado não encontrado para a empresa logada."));
+		postComo(tokenAtendente, "/api/chamado/salvar",
+				chamadoJson(null, "Outro " + titulo, "ABERTO", cliente.usuarioId()))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value(
+						"Atendente só pode abrir ou manter chamados atribuídos a ele mesmo."));
+		deleteComo(tokenAtendente, "/api/chamado/deletar/{id}", meu)
+				.andExpect(status().isForbidden());
+
+		/* Nada foi apagado: o chamado do admin continua visível para o admin */
+		get("/api/chamado/buscarPorId/{id}", doAdmin).andExpect(status().isOk());
+	}
+
 	private Map<String, Object> chamadoJson(Long id, String titulo, String status, Long clienteId) {
 		return mapa("id", id, "titulo", titulo, "descricao", "Descrição do chamado de teste",
 				"tipoChamado", "DUVIDA", "prioridadeChamado", "ALTA", "statusChamado", status,
@@ -72,6 +109,11 @@ public class TestChamadoController extends TestContextoApi {
 	@Test
 	@Order(4)
 	public void testAtualizar() throws Exception {
+		/* ABERTO -> EM_ATENDIMENTO -> RESOLVIDO -> FECHADO, pela matriz de transições (P19) */
+		for (String passo : new String[] { "EM_ATENDIMENTO", "RESOLVIDO" }) {
+			post("/api/chamado/atualizar", chamadoJson(idChamado, titulo, passo, cliente.usuarioId()))
+					.andExpect(status().isOk());
+		}
 		Map<String, Object> json = chamadoJson(idChamado, titulo, "FECHADO", cliente.usuarioId());
 		json.put("fechadoUser", ref(admin.usuarioId()));
 		json.put("dataFechamento", LocalDate.now().toString());

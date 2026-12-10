@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -67,6 +68,8 @@ public class TestJwtFilterUnitario {
 	public void configurar() {
 		request = new MockHttpServletRequest("GET", "/api/categoria/total");
 		response = new MockHttpServletResponse();
+		/* Token de acesso (não refresh): o filtro recusa o refresh antes de validar a sessão */
+		lenient().when(jwtService.extrairTipo(TOKEN)).thenReturn(JwtService.TIPO_ACESSO);
 	}
 
 	@AfterEach

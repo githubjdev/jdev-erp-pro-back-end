@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.jdeverp.pro.dto.HistoricoComprasDTO;
 import br.com.jdeverp.pro.dto.PedidoComItensDTO;
 import br.com.jdeverp.pro.dto.PedidoDTO;
 import br.com.jdeverp.pro.enums.StatusPedido;
@@ -65,6 +68,23 @@ public class PedidoController {
         @PostMapping("/atualizar")
         public ResponseEntity<PedidoDTO> atualizar(@RequestBody @Valid Pedido pedido) {
                 return ResponseEntity.ok(pedidoService.atualizar(pedido));
+        }
+
+        /*Filtro por período (yyyy-MM-dd, opcional) e status (opcional)*/
+        @GetMapping("/filtrar")
+        public ResponseEntity<List<PedidoDTO>> filtrar(
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
+                        @RequestParam(required = false) StatusPedido status) {
+                return ResponseEntity.ok(pedidoService.filtrar(dataInicio, dataFim, status,
+                                usuarioLogadoService.getEmpresaIdLogada()));
+        }
+
+        /*Histórico de compras do cliente/funcionário: só vendas realizadas*/
+        @GetMapping("/historicoCliente/{idCliente}")
+        public ResponseEntity<HistoricoComprasDTO> historicoDoCliente(@PathVariable Long idCliente) {
+                return ResponseEntity.ok(pedidoService.historicoDoCliente(idCliente,
+                                usuarioLogadoService.getEmpresaIdLogada()));
         }
 
         @GetMapping("/listar")

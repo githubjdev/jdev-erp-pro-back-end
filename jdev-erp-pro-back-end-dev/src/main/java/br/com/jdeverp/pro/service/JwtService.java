@@ -2,6 +2,7 @@ package br.com.jdeverp.pro.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -14,14 +15,28 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
+/**
+ * Tokens JWT da sessão. Há dois tipos, na claim {@code type}:
+ * <ul>
+ * <li>{@link #TIPO_ACESSO}: vai no header {@code Authorization}. Vida curta (padrão 15 min).</li>
+ * <li>{@link #TIPO_REFRESH}: só serve para pedir um novo par em {@code /api/usuario/refresh}. Vida longa (padrão 7 dias).</li>
+ * </ul>
+ * Os dois ficam gravados no usuário ({@code token_sessao} e {@code refresh_token}), então só vale a sessão mais recente.
+ */
 @Service
 public class JwtService {
+
+	public static final String TIPO_ACESSO = "access";
+	public static final String TIPO_REFRESH = "refresh";
 
 	@Value("${jwt.secret}")
 	private String secret;
 
-	@Value("${jwt.expiration}")
-	private Long expiration;
+	@Value("${jwt.access-expiration:900000}")
+	private Long accessExpiration;
+
+	@Value("${jwt.refresh-expiration:604800000}")
+	private Long refreshExpiration;
 
 	/**
 	 * Retorna a chave secreta para assinatura do token JWT.
@@ -53,15 +68,36 @@ public class JwtService {
 	 * @return O token JWT gerado.
 	 */
 	public String gerarToken(Usuario usuario) {
+		return gerar(usuario, TIPO_ACESSO, accessExpiration);
+	}
+
+	/**
+	 * Gera o refresh token: só serve para renovar o par de tokens, não para acessar a API.
+	 */
+	public String gerarRefreshToken(Usuario usuario) {
+		return gerar(usuario, TIPO_REFRESH, refreshExpiration);
+	}
+
+	private String gerar(Usuario usuario, String tipo, Long validadeMs) {
 		return Jwts.builder()
+				   .id(UUID.randomUUID().toString())
 				   .subject(usuario.getLogin())
 				   .claim("usuarioId", usuario.getId())
 				   .claim("empresaId", usuario.getEmpresa().getId())
 				   .claim("login", usuario.getLogin())
+				   .claim("type", tipo)
 				   .issuedAt(new Date())
-				   .expiration(new Date(System.currentTimeMillis() + expiration))
+				   .expiration(new Date(System.currentTimeMillis() + validadeMs))
 				   .signWith(getKey())
 				   .compact();
+	}
+
+	/**
+	 * Tipo do token. Sem a claim type (token emitido antes do refresh token), vale como de acesso.
+	 */
+	public String extrairTipo(String token) {
+		String tipo = extrairClaims(token).get("type", String.class);
+		return tipo == null ? TIPO_ACESSO : tipo;
 	}
 	
 	/**

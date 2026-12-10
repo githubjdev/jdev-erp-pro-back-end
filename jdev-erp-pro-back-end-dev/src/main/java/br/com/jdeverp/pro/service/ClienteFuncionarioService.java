@@ -57,6 +57,8 @@ public class ClienteFuncionarioService {
 			throw new MsgApiException("Já existe um cliente/funcionário cadastrado para a pessoa informada.");
 		}
 
+		validarLimiteCliente(empresaId);
+
 		/*O usuário é opcional no cadastro, mas se vier precisa ser da empresa logada*/
 		Usuario usuario = clienteFuncionario.getUsuario() == null || clienteFuncionario.getUsuario().getId() == null
 				? null : validarUsuario(clienteFuncionario.getUsuario(), empresaId);
@@ -76,6 +78,22 @@ public class ClienteFuncionarioService {
 	@Transactional
 	public ClienteFuncionario salvarClienteFunUser(ClienteFuncionario clienteFuncionario ) {
 		return clienteFuncionarioRepository.saveAndFlush(clienteFuncionario);
+	}
+
+	/**
+	 * Limite do plano (P16/decisão 2026-12-09): cadastro acima de plano.limiteCliente é recusado.
+	 * Plano sem limite preenchido não restringe.
+	 */
+	private void validarLimiteCliente(Long empresaId) {
+		java.util.Optional<Integer> limite = usuarioLogadoService.limiteClienteDoPlano(empresaId);
+		if (limite.isEmpty()) {
+			return;
+		}
+
+		if (clienteFuncionarioRepository.total(empresaId) >= limite.get()) {
+			throw new MsgApiException("O plano da empresa permite até " + limite.get()
+					+ " cliente(s)/funcionário(s) e o limite já foi atingido. Troque de plano para cadastrar mais.");
+		}
 	}
 
 	private Pessoa validarPessoa(Pessoa pessoa, Long empresaId) {
@@ -133,6 +151,22 @@ public class ClienteFuncionarioService {
 
 	public List<ClienteFuncionarioDTO> buscaPorNome(String nome, Long idEmpresa) {
 		return converterListaParaDto(clienteFuncionarioRepository.buscaPorNome(nome, idEmpresa));
+	}
+
+	public List<ClienteFuncionarioDTO> buscaPorEmail(String email, Long idEmpresa) {
+		if (email == null || email.isBlank()) {
+			throw new MsgApiException("Informe o e-mail para a busca.");
+		}
+		return converterListaParaDto(clienteFuncionarioRepository.buscaPorEmail(email, idEmpresa));
+	}
+
+	/*Telefone é comparado só pelos dígitos: "(44) 99999-0000" casa com "449999" */
+	public List<ClienteFuncionarioDTO> buscaPorTelefone(String telefone, Long idEmpresa) {
+		String digitos = telefone == null ? "" : telefone.replaceAll("\\D", "");
+		if (digitos.isEmpty()) {
+			throw new MsgApiException("Informe ao menos um dígito do telefone para a busca.");
+		}
+		return converterListaParaDto(clienteFuncionarioRepository.buscaPorTelefone(digitos, idEmpresa));
 	}
 
 	public boolean existePorNome(String nome, Long idEmpresa) {

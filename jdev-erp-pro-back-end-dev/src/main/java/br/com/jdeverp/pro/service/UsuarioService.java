@@ -24,6 +24,8 @@ import br.com.jdeverp.pro.model.Role;
 import br.com.jdeverp.pro.model.RoleUsuario;
 import br.com.jdeverp.pro.model.Usuario;
 import br.com.jdeverp.pro.repository.UsuarioRepository;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -94,10 +96,64 @@ public class UsuarioService {
 		authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(dto.getLogin(), dto.getSenha()));
 
 		String token = jwtService.gerarToken(usuario);
+		String refreshToken = jwtService.gerarRefreshToken(usuario);
 
-		usuarioRepository.updateTokenSessaoLogin(usuario.getId(), token, usuario.getEmpresa().getId());
+		usuarioRepository.updateSessaoLogin(usuario.getId(), token, refreshToken, usuario.getEmpresa().getId());
 
-		return new TokenDTO(token);
+		return new TokenDTO(token, refreshToken);
+	}
+
+	static final String MSG_SESSAO_ENCERRADA = "Sessão encerrada ou expirada, faça login novamente.";
+
+	/**
+	 * Renova o par de tokens com o refresh token (rotação): o refresh usado vira inválido e o novo
+	 * token de acesso substitui o anterior. Recusa com 401 se o refresh não vale, se não é o da
+	 * sessão atual, ou se o usuário ou a empresa estão bloqueados.
+	 */
+	@Transactional
+	public TokenDTO renovarToken(String refreshToken) {
+		if (refreshToken == null || refreshToken.isBlank()) {
+			throw new MsgApiException(MSG_SESSAO_ENCERRADA, HttpStatus.UNAUTHORIZED);
+		}
+
+		String login;
+		Long usuarioId;
+		try {
+			Claims claims = jwtService.extrairClaims(refreshToken);
+			if (!JwtService.TIPO_REFRESH.equals(claims.get("type", String.class))) {
+				throw new MsgApiException(MSG_SESSAO_ENCERRADA, HttpStatus.UNAUTHORIZED);
+			}
+			login = claims.getSubject();
+			usuarioId = claims.get("usuarioId", Long.class);
+		} catch (JwtException | IllegalArgumentException e) {
+			throw new MsgApiException(MSG_SESSAO_ENCERRADA, HttpStatus.UNAUTHORIZED);
+		}
+
+		Usuario usuario = buscaPorLogin(login);
+		if (usuario == null || !usuario.getId().equals(usuarioId)) {
+			throw new MsgApiException(MSG_SESSAO_ENCERRADA, HttpStatus.UNAUTHORIZED);
+		}
+
+		if (!usuario.isEnabled()) {
+			throw new MsgApiException("Usuário bloqueado, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
+		}
+
+		if (usuario.getEmpresa().getBloqueio()) {
+			throw new MsgApiException("Empresa bloqueada, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
+		}
+
+		/* Só o refresh gravado na sessão atual vale: um usado antes, ou de um login mais antigo, é recusado */
+		if (!refreshToken.equals(usuario.getRefreshToken())) {
+			throw new MsgApiException("Sessão encerrada ou substituída por um novo login, faça login novamente.",
+					HttpStatus.UNAUTHORIZED);
+		}
+
+		String token = jwtService.gerarToken(usuario);
+		String novoRefresh = jwtService.gerarRefreshToken(usuario);
+
+		usuarioRepository.updateSessaoLogin(usuario.getId(), token, novoRefresh, usuario.getEmpresa().getId());
+
+		return new TokenDTO(token, novoRefresh);
 
 	}
 
@@ -126,6 +182,22 @@ public class UsuarioService {
 	}
 
 
+	/**
+	 * Limite do plano (decisão 2026-12-09): cadastro acima de plano.limiteUsuario é recusado.
+	 * Plano sem limite preenchido não restringe.
+	 */
+	private void validarLimiteUsuario(Long empresaId) {
+		java.util.Optional<Integer> limite = usuarioLogadoService.limiteUsuarioDoPlano(empresaId);
+		if (limite.isEmpty()) {
+			return;
+		}
+
+		if (usuarioRepository.total(empresaId) >= limite.get()) {
+			throw new MsgApiException("O plano da empresa permite até " + limite.get()
+					+ " usuário(s) e o limite já foi atingido. Troque de plano para cadastrar mais.");
+		}
+	}
+
 	@Transactional
 	public UsuarioDto salvar(UsuarioDto usuarioDto) {
 
@@ -151,6 +223,8 @@ public class UsuarioService {
 			throw new MsgApiException("Não foi informado o registro de pessoa/ cliente ou funcioário para o usuário.");
 		}
 
+
+		validarLimiteUsuario(usuarioLogadoService.getEmpresaIdLogada());
 
 		List<Role>  roles = roleService.buscaPorAcesso("ROLE_USER");
 

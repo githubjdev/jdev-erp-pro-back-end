@@ -4,11 +4,13 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,6 +25,7 @@ import br.com.jdeverp.pro.model.ClienteFuncionario;
 import br.com.jdeverp.pro.model.Empresa;
 import br.com.jdeverp.pro.model.Pessoa;
 import br.com.jdeverp.pro.security.JwtAccessDeniedHandler;
+import com.jayway.jsonpath.JsonPath;
 
 public class TestUsuarioController extends TestContextoApi {
 
@@ -43,6 +46,38 @@ public class TestUsuarioController extends TestContextoApi {
 		clienteFuncionario.setEmpresa(empresa);
 		idClienteFuncionario = clienteFuncionarioRepository.save(clienteFuncionario).getId();
 		login = "usuario.api." + sufixo;
+	}
+
+	/*Refresh token: o login devolve o par; renovar gira o par; o par anterior deixa de valer*/
+	@Test
+	@Order(120)
+	public void testRefreshToken() throws Exception {
+		UsuarioTeste usuario = criarUsuario("Renova", false);
+		String login1 = loginCompleto(usuario.login(), SENHA);
+		String acesso1 = JsonPath.read(login1, "$.token");
+		String refresh1 = JsonPath.read(login1, "$.refreshToken");
+
+		String renovado = post("/api/usuario/refresh", mapa("refreshToken", refresh1))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+		String acesso2 = JsonPath.read(renovado, "$.token");
+		String refresh2 = JsonPath.read(renovado, "$.refreshToken");
+		assertNotEquals(acesso1, acesso2);
+		assertNotEquals(refresh1, refresh2);
+
+		/* O token de acesso anterior foi substituído; o novo funciona */
+		getComo(acesso1, "/api/chamado/listar").andExpect(status().isUnauthorized());
+		getComo(acesso2, "/api/chamado/listar").andExpect(status().isOk());
+
+		/* O refresh já usado não renova de novo */
+		post("/api/usuario/refresh", mapa("refreshToken", refresh1)).andExpect(status().isUnauthorized());
+
+		/* Refresh não serve como acesso à API */
+		getComo(refresh2, "/api/chamado/listar").andExpect(status().isUnauthorized());
+
+		/* Lixo é recusado; vazio nem chega ao service */
+		post("/api/usuario/refresh", mapa("refreshToken", "lixo")).andExpect(status().isUnauthorized());
+		post("/api/usuario/refresh", mapa("refreshToken", " ")).andExpect(status().isBadRequest());
 	}
 
 	private Map<String, Object> usuarioJson(Long id, String login) {

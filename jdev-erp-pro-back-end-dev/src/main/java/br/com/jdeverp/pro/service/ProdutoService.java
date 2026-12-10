@@ -99,6 +99,14 @@ public class ProdutoService {
 		return converterListaParaDto(produtoRepository.buscaPorNome(nome, idEmpresa));
 	}
 
+	/*Categoria inexistente é erro; categoria sem produtos devolve lista vazia*/
+	public List<ProdutoDTO> buscaPorCategoria(Long idCategoria, Long idEmpresa) {
+		if (idCategoria == null || categoriaRepository.buscarPorId(idCategoria, idEmpresa).isEmpty()) {
+			throw new MsgApiException("Categoria não encontrada para a empresa logada.");
+		}
+		return converterListaParaDto(produtoRepository.buscaPorCategoria(idCategoria, idEmpresa));
+	}
+
 	public boolean existePorNome(String nome, Long idEmpresa) {
 		return produtoRepository.existePorNome(nome, idEmpresa);
 	}
@@ -206,6 +214,8 @@ public class ProdutoService {
 		dto.setPrecoCusto(produto.getPrecoCusto());
 		dto.setEstoque(produto.getEstoque());
 		dto.setEstoqueMinimo(produto.getEstoqueMinimo());
+		dto.setEstoqueBaixo(produto.getEstoque() != null && produto.getEstoqueMinimo() != null
+				&& produto.getEstoque() <= produto.getEstoqueMinimo());
 		dto.setSku(produto.getSku());
 		dto.setCodigoBarra(produto.getCodigoBarra());
 		dto.setUnidadeMedida(produto.getUnidadeMedida());
