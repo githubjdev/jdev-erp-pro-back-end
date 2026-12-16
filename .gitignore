@@ -4,3 +4,9 @@ CLAUDE.local.md
 # Logs gerados pela aplicação
 *.log
 *.log.*.gz
+
+# Arquivos temporários (ex.: rotação do log do Logback)
+*.tmp
+
+# Arquivos compactados
+*.gz
