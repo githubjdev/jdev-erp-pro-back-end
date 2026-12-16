@@ -20,6 +20,9 @@ public class MensagemDTO {
 	private String atendenteNome;
 	private Long clienteId;
 	private String clienteNome;
+	/* Quem escreveu (P27). Nulo nas mensagens anteriores à migração V20261210_130000. */
+	private Long autorId;
+	private String autorNome;
 	private Long empresaId;
 
 }

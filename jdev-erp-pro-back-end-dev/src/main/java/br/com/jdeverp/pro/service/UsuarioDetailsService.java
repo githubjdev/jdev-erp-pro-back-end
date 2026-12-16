@@ -40,6 +40,10 @@ public class UsuarioDetailsService implements UserDetailsService {
 			throw new MsgApiException("Empresa bloqueada, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
 		}
 
+		if(usuario.bloqueadoPorPlano(java.time.LocalDate.now())) {
+			throw new MsgApiException("Plano da empresa inativo ou vencido, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
+		}
+
 		return usuario; 
 	}
 	

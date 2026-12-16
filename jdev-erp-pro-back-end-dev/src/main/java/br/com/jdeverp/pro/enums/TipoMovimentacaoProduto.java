@@ -21,9 +21,13 @@ public enum TipoMovimentacaoProduto {
 	    SAIDA_BRINDE("Saída por Brinde"),
 	    SAIDA_AJUSTE("Saída por Ajuste de Estoque"),
 	    SAIDA_INVENTARIO("Saída por Inventário"),
+	    /* Insumo consumido numa ordem de produção: baixa do físico, como as demais saídas */
+	    SAIDA_PRODUCAO("Saída para Produção"),
 
 	    RESERVA_ESTOQUE("Reserva de Estoque"),
-	    LIBERACAO_RESERVA("Liberação de Reserva");
+	    LIBERACAO_RESERVA("Liberação de Reserva"),
+	    /* Estorno de uma movimentação já lançada: efeito contrário ao dela, e só uma vez (ver MovimentacaoProdutoService.salvar) */
+	    CANCELAMENTO("Cancelamento de Movimentação");
 
 	    private final String descricao;
 
@@ -50,6 +54,10 @@ public enum TipoMovimentacaoProduto {
 
 	    public boolean isReserva() {
 	        return this == RESERVA_ESTOQUE || this == LIBERACAO_RESERVA;
+	    }
+
+	    public boolean isCancelamento() {
+	        return this == CANCELAMENTO;
 	    }
 
 }

@@ -132,6 +132,11 @@ public class Usuario extends EntidadeBase implements UserDetails {
 		return this.login;
 	}
 	
+	/*Plano inativo ou vencido bloqueia os usuários da empresa, menos o ROLE_ADMIN (P16, decidido em 2026-12-10)*/
+	public boolean bloqueadoPorPlano(java.time.LocalDate hoje) {
+		return !idAdmin() && empresa != null && !empresa.planoVigente(hoje);
+	}
+
 	@JsonIgnore
 	@Override
 	public boolean isEnabled() {

@@ -39,8 +39,8 @@ public class TestEnums {
 	@Test
 	public void testTipoMovimentacaoProdutoClassificacao() {
 		for (TipoMovimentacaoProduto tipo : TipoMovimentacaoProduto.values()) {
-			/* Cada tipo é exatamente uma coisa: entrada, saída ou reserva */
-			long classificacoes = Arrays.asList(tipo.isEntrada(), tipo.isSaida(), tipo.isReserva()).stream().filter(b -> b).count();
+			/* Cada tipo é exatamente uma coisa: entrada, saída, reserva ou cancelamento (regra 118) */
+			long classificacoes = Arrays.asList(tipo.isEntrada(), tipo.isSaida(), tipo.isReserva(), tipo.isCancelamento()).stream().filter(b -> b).count();
 			assertEquals(1, classificacoes, tipo.name());
 		}
 
@@ -48,6 +48,8 @@ public class TestEnums {
 		assertTrue(TipoMovimentacaoProduto.SAIDA_VENDA.isSaida());
 		assertTrue(TipoMovimentacaoProduto.RESERVA_ESTOQUE.isReserva());
 		assertTrue(TipoMovimentacaoProduto.LIBERACAO_RESERVA.isReserva());
+		assertTrue(TipoMovimentacaoProduto.SAIDA_PRODUCAO.isSaida());
+		assertTrue(TipoMovimentacaoProduto.CANCELAMENTO.isCancelamento());
 		assertFalse(TipoMovimentacaoProduto.ENTRADA_INVENTARIO.isSaida());
 	}
 

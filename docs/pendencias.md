@@ -5,29 +5,6 @@ Quando uma pendência for respondida, registre a decisão aqui, atualize os arqu
 
 O relatório da sessão de 2026-11-11 (DTOs, open-in-view, testes, JwtFilter, área admin e regras alinhadas ao banco) está em `docs/relatorios/relatorio-sessao-2026-11-11.pdf`.
 
-## Decididas em 2026-11-11, a implementar
-Decisão tomada; falta implementar. As perguntas que sobraram estão em **A confirmar**.
-
-**P14 — Usuário opcional na edição de `ClienteFuncionario`:** sim, como já é no cadastro, porque a associação acontece depois, quando o usuário é criado.
-- Ajustar o `ClienteFuncionarioService.atualizar()`. Não precisa de script.
-
-**P16 — Plano inativo ou vigência vencida bloqueia o acesso:** sim. Bloqueia todos os usuários da empresa, no login e nas requisições, como já faz o `bloqueio` (401).
-- Implementar em `UsuarioService.login()` e `UsuarioDetailsService.loadUserByUsername()`.
-- **A confirmar:**
-  - `vigenciaPlano` vazia significa sem vencimento ou bloqueado?
-  - O acesso ainda vale no próprio dia do vencimento?
-  - O `ROLE_ADMIN` também fica bloqueado? Se ficar, um admin cujo plano venceu não consegue entrar para renovar. Sugestão: o admin não é bloqueado.
-  - `limiteUsuario` e `limiteCliente` devem impedir cadastro novo acima do limite? (Parte da pergunta original ainda sem resposta.)
-  - `totalUsuario` e `totalCliente` da empresa devem ser calculados pelo back-end? Hoje vêm do request.
-
-**P18 — Totais de pedido e de item calculados no back-end:** sim.
-- **A confirmar as fórmulas.** O `ItemPedido` não tem preço unitário.
-  - Proposta: guardar o `Produto.preco` do momento numa coluna nova `item_pedido.valor_unitario` (script V2).
-  - Item: `subTotal = quantidade × valorUnitario` e `total = subTotal − desconto`.
-  - Pedido: `subTotal = soma dos totais dos itens` e `total = subTotal − desconto + frete + taxas`.
-  - Recalcular ao incluir, alterar ou excluir item.
-  - O desconto é em valor (R$) ou em percentual?
-
 ## Em aberto: proposta conferida com os enums reais
 
 ### P17 — Estoque
@@ -59,39 +36,20 @@ A classificação proposta foi comparada com o `TipoMovimentacaoProduto`. A tabe
 | cancelado | `CANCELADO` | libera a reserva |
 | devolução recebida | `DEVOLVIDO` | soma no físico |
 
-**A confirmar**
-- Cancelar depois de `FATURADO` devolve o estoque?
-- Pedido de compra:
-  - Não há status para "enviado ao fornecedor", "recebido" nem "recebimento parcial".
-  - O `ItemPedido` não tem quantidade recebida.
-  - Criar os status novos ou separar o fluxo de compra?
-- O que fazem com o estoque os outros tipos de pedido? `ORCAMENTO` (reserva ou não?), `PEDIDO_PRODUCAO`, `PEDIDO_TRANSFERENCIA`, `DEVOLUCAO_CLIENTE`, `DEVOLUCAO_FORNECEDOR`, `BONIFICACAO`, `BRINDE`, `CONSIGNACAO`, `REMESSA` e `RETORNO`.
-- Movimentação lançada à mão pela API:
-  - altera o estoque na hora?
-  - editar ou excluir a movimentação desfaz o efeito?
-- **Estoque nunca chega a 0:** pela P15, o estoque fica como o CHECK do banco, `estoque >= 1`.
-  - Com a baixa automática, vender a última unidade quebraria o CHECK e daria erro.
-  - É preciso decidir entre trocar o CHECK para `>= 0` (script V2) ou recusar a venda que deixaria o estoque abaixo de 1.
+**Resolvido em 2026-12-10 (regra 113):**
+- Reserva: `RESERVA_ESTOQUE` e `LIBERACAO_RESERVA` agora alteram `Produto.estoqueReservado` (migração `V20261210_120000`). Saída usa o disponível (físico menos reservado). Reserva não mexe no físico.
+- Bonificação (`TipoPedido.BONIFICACAO`): saída `SAIDA_BONIFICACAO` no faturamento, e o cancelamento estorna com `ENTRADA_AJUSTE`.
+- Bonificação, brinde, avaria, furto e inventário já tinham efeito pelo prefixo do tipo (`ENTRADA_` soma, `SAIDA_` subtrai). Não mudou.
+- Movimentação de estoque é imutável (decisão do usuário, 2026-12-10): não se edita nem se exclui. A correção é um lançamento de sentido contrário. Código: `MovimentacaoProdutoService.atualizar()`, `deleteById()` e `deleteByIdAndPedido()` recusam.
+
+**Resolvido em 2026-12-10 (regra 118):** `SAIDA_PRODUCAO` e `CANCELAMENTO` criados. O cancelamento estorna uma movimentação lançada, uma vez só, com efeito contrário.
+
+**Ainda em aberto:**
+- Outros tipos de pedido sem movimento de estoque: `ORCAMENTO`, `PEDIDO_PRODUCAO`, `PEDIDO_TRANSFERENCIA`, `DEVOLUCAO_CLIENTE`, `DEVOLUCAO_FORNECEDOR`, `CONSIGNACAO`, `REMESSA` e `RETORNO`. Orçamento reservar estoque automaticamente é uma decisão separada.
 - Idempotência: o movimento automático de cada mudança de status deve ser gerado uma vez só. Proposta: guardar o vínculo pedido + tipo + item.
 
-### P19 — Transições de status
-A matriz proposta para `Pedido` usa status que não existem: `ABERTO`, `CONFIRMADO`, `PRONTO` e `CONCLUIDO`. O `StatusPedido` tem 13 valores. Esta é a matriz refeita com eles, para confirmar:
-
-| Status atual | Próximos permitidos (proposta) |
-|---|---|
-| `AGUARDANDO_PAGAMENTO` (inicial) | `PAGAMENTO_APROVADO`, `PAGAMENTO_RECUSADO`, `CANCELADO` |
-| `PAGAMENTO_RECUSADO` | `AGUARDANDO_PAGAMENTO`, `CANCELADO` |
-| `PAGAMENTO_APROVADO` | `EM_SEPARACAO`, `CANCELADO` |
-| `EM_SEPARACAO` | `SEPARADO`, `CANCELADO` |
-| `SEPARADO` | `FATURADO`, `CANCELADO` |
-| `FATURADO` | `AGUARDANDO_ENVIO`, `ENTREGUE` (retirada no balcão) |
-| `AGUARDANDO_ENVIO` | `ENVIADO` |
-| `ENVIADO` | `EM_TRANSPORTE`, `ENTREGUE` |
-| `EM_TRANSPORTE` | `ENTREGUE`, `DEVOLVIDO` |
-| `ENTREGUE` | `DEVOLVIDO` |
-| `DEVOLVIDO` | `REEMBOLSADO` |
-| `CANCELADO` | `REEMBOLSADO`, só se o pedido já foi pago |
-| `REEMBOLSADO` | nenhum (final) |
+### P19 — Transições de status (resolvida em 2026-12-10)
+Matriz de mercado, por tipo de pedido, em `StatusPedido.proximosPermitidos(TipoPedido)`. Decisões: retirada no balcão vai de `FATURADO` para `ENTREGUE`; cancelar até o envio devolve o estoque (P34); reembolso vale para `DEVOLVIDO` e para `CANCELADO` só se o pedido foi pago (`dataPagamento`); compra não passa por separação nem faturamento. Ver regra 112.
 
 Para o `Chamado`, todos os status da proposta existem. O `StatusChamado` tem mais quatro: `EM_ANALISE`, `EM_DESENVOLVIMENTO`, `EM_TESTES` e `AGUARDANDO_HOMOLOGACAO`. Esta é a matriz com eles encaixados:
 
@@ -107,7 +65,15 @@ Para o `Chamado`, todos os status da proposta existem. O `StatusChamado` tem mai
 | `RESOLVIDO` | `FECHADO`, `EM_ATENDIMENTO` (reabertura) |
 | `FECHADO`, `CANCELADO` | nenhum (finais) |
 
-**A confirmar**
+**Respondido em 2026-12-10:**
+- Status inicial do chamado: ABERTO, forçado na criação. O request não escolhe o status.
+- Datas automáticas: o pedido já preenchia `dataPagamento` e `dataCancelamento`. O chamado `FECHADO` agora preenche `dataFechamento` e `fechadoUser` do usuário logado. O chamado não tem data de cancelamento.
+- Histórico de status: tabelas `chamado_status_historico` e `pedido_status_historico` (migrações `V20261210_140000` e `V20261210_150000`).
+- Motivo obrigatório no cancelamento (pedido e chamado) e na reabertura do chamado.
+- Quem muda status do pedido: ADMIN, VENDEDOR e GERENTE. Já era assim.
+- Orçamento sem pagamento: ainda não implementado, porque precisa de desenho de fluxo (ver abaixo).
+
+**Ainda em aberto:**
 - As duas matrizes acima.
 - O status inicial é sempre o da tabela, ou o cadastro aceita outro?
 - O pedido de compra e o orçamento seguem o mesmo fluxo de venda? O orçamento não tem pagamento.
@@ -123,15 +89,14 @@ Para o `Chamado`, todos os status da proposta existem. O `StatusChamado` tem mai
 ## Em aberto em 2026-12-09 (sem decisão)
 Pendências do trabalho de 2026-12-09 (atendente, limites, dashboard, refresh token e WebSocket). Nenhuma foi decidida. Elas ficam aqui até você responder.
 
-- **P26 — unicidade do título do chamado:** a regra continua por empresa, então o atendente consegue saber que um título já existe, mesmo sem ver o chamado. Se isso não puder vazar, a alternativa é tirar a unicidade para o atendente. Afeta a regra 99.
-- **P27 — autor da mensagem:** `Mensagem` guarda só o atendente e o cliente do chamado, não quem escreveu. Vale para REST e WebSocket. Registrar o autor exige decisão e migração. Afeta a regra 105.
-- **P28 — reuso de refresh token:** hoje o reuso só é recusado, e a sessão atual continua valendo. A alternativa é zerar `token_sessao` ao detectar reuso, o que derruba a sessão. Afeta a regra 6a e `UsuarioService.renovarToken()`.
-- **P29 — origens do WebSocket:** o endpoint aceita qualquer origem (`allowedOriginPatterns("*")`), pelo mesmo critério do CORS atual. Quais origens liberar em dev e em prod? Afeta `ConfiguracaoWebSocket`.
+- **P26 — unicidade do título do chamado (resolvida em 2026-12-10):** decidido manter a unicidade por empresa. O atendente pode saber que um título já existe. Regra 99 sem mudança.
+- **P27 — autor da mensagem (resolvida em 2026-12-10):** `Mensagem.autor` guarda quem escreveu (migração `V20261210_130000`). O autor é sempre o usuário logado, REST e WebSocket. Mensagens anteriores ficam sem autor, porque o banco não registra quem escreveu. Regra 105.
+- **P28 — reuso de refresh token (resolvida em 2026-12-10):** refresh válido que não é o da sessão zera `token_sessao` e `refresh_token`. A sessão inteira cai, e quem tiver o par, o atacante ou o próprio usuário em outro aparelho, precisa logar de novo. Um refresh inválido ou vencido não zera a sessão. Regra 6a. Código: `UsuarioService.renovarToken()`.
+- **P29 — origens do WebSocket (adiada, aguarda domínio e deploy):** o endpoint aceita qualquer origem (`allowedOriginPatterns("*")`), pelo mesmo critério do CORS atual. Quais origens liberar em dev e em prod? Afeta `ConfiguracaoWebSocket`.
 - **P30 — escala do WebSocket:** o broker é simples e em memória (`/topic`), então serve a uma instância só. Com mais de uma instância, é preciso um broker externo (ex.: RabbitMQ ou Redis). Afeta `ConfiguracaoWebSocket`.
-- **P31 — autorização do `ChatController`:** não tem `@PreAuthorize`, que a P9 pede para endpoint novo. Hoje a autorização fica no interceptor e no `ChatService`. Aceitar assim, ou criar uma checagem de role equivalente no interceptor? Afeta `ChatController` e a P9.
-- **P32 — validade dos tokens:** o código usa 15 min para o acesso e 7 dias para o refresh, como padrão. Confirmar esses valores e definir `jwt.access-expiration` e `jwt.refresh-expiration` nos perfis dev e prod (por variável de ambiente, se preciso). O `application-prod.properties` ainda tem `jwt.expiration`, sem efeito. Afeta `JwtService`.
-- **P33 — premissas do dashboard e do histórico:** foram assumidas em 2026-12-09 e precisam de confirmação. Cliente ativo é o que tem venda no período. Venda é pagamento aprovado em diante (`StatusPedido.STATUS_DE_VENDA`). O limite do plano conta todos os registros da empresa, bloqueados inclusive. Chamado aberto é o que está fora de RESOLVIDO, FECHADO e CANCELADO. Afeta as regras 95, 100 e 101.
-- **P19 — matriz do `Pedido`:** segue sem confirmação explícita (ver P19 acima).
+- **P31 — autorização do `ChatController` (resolvida em 2026-12-10):** decidido exigir autenticação para enviar mensagem. A conexão WebSocket só é aceita com token de acesso válido (interceptor), e o `ChatService` confere se o usuário é o atendente ou o cliente do chamado, em cada assinatura e envio. Exceção à P9: o `ChatController` não tem @PreAuthorize, porque a checagem por chamado é mais precisa que uma role. Afeta `ChatController` e a P9.
+- **P32 — validade dos tokens (resolvida em 2026-12-10):** acesso 15 min e renovação 8 h. Os valores ficam em `application.properties`: `jwt.access-expiration=${JWT_ACCESS_EXPIRATION:900000}` e `jwt.refresh-expiration=${JWT_REFRESH_EXPIRATION:28800000}`. Mudam só pela variável de ambiente, sem mexer nos perfis. A renovação de 8 h faz o refresh vencer no fim da jornada. A chave antiga `jwt.expiration` ainda está em `application-dev.properties` e `application-prod.properties`, mas não tem efeito. Remover quando esses arquivos forem editados (contêm segredo).
+- **P33 — premissas do dashboard e do histórico (resolvida em 2026-12-10):** venda é pedido de tipo `VENDA` com status a partir de pagamento aprovado. Compra, brinde e bonificação ficam fora do painel, do histórico e dos clientes ativos (regra 115). Cliente ativo é o que comprou no período. O limite do plano conta só o que está ativo: bloqueado não ocupa vaga (regra 100). Chamado aberto é o que está fora de RESOLVIDO, FECHADO e CANCELADO. Reativar cliente/funcionário ou liberar usuário também confere o limite do plano (regra 116).
 
 **Integração e tarefas (não são decisões):**
 - **Front:** ao receber 401 por token expirado, chamar `/api/usuario/refresh` e reconectar o WebSocket com o token novo. Não verificado, porque o front não está neste repositório.
@@ -139,11 +104,18 @@ Pendências do trabalho de 2026-12-09 (atendente, limites, dashboard, refresh to
 - **Teste de protocolo do WebSocket:** falta um teste com cliente STOMP real (`RANDOM_PORT`), conferindo que CONNECT sem token é recusado. Os 10 testes de `TestAutenticacaoWebSocket` e os 9 de `TestChatService` cobrem só a lógica, não o transporte.
 
 ## Resolvidas
+- **P35 — recebimento parcial (2026-12-10):** a compra pode ser recebida em partes, por item. Cada entrega entra no estoque na hora (`ENTRADA_COMPRA`) e fica em `ItemPedido.quantidadeRecebida` (migração `V20261210_110000`). O pedido continua `PAGAMENTO_APROVADO` até tudo chegar, e aí vai sozinho para `RECEBIDO`. Compra com parte recebida não pode ser cancelada (regra 111). Código: `PedidoService.receberItens()`, `EstoquePedidoService.receber()`.
+- **P35 (2026-12-10):** compra recebida pode ser devolvida ao fornecedor (`RECEBIDO` → `DEVOLVIDO`). O estoque sai de volta pelo estorno que já existia (`SAIDA_DEVOLUCAO_FORNECEDOR`). Compra devolvida é final. Código: `StatusPedido.proximosPermitidos()`, `PedidoService.alterarStatus()`.
+- **P34 (2026-12-10):** cancelar depois de faturado e antes do envio (`FATURADO` e `AGUARDANDO_ENVIO`) devolve o estoque, sem nota fiscal. Depois de `ENVIADO`, vale só a devolução. Afeta `StatusPedido.proximosPermitidos()`. A parte fiscal fica para depois, porque o sistema ainda não emite nem cancela nota.
+- **P14 (2026-12-10):** o usuário é opcional também na edição de `ClienteFuncionario`. Implementado em `ClienteFuncionarioService.atualizar()`.
+- **P16 (2026-12-10):** vigência vazia é sem vencimento. O acesso vale até o dia do vencimento. O `ROLE_ADMIN` não é bloqueado. `totalUsuario` e `totalCliente` são calculados pelo back-end. Implementado: `Empresa.planoVigente()`, `Usuario.bloqueadoPorPlano()` no login e no `UsuarioDetailsService`, e totais contados ao ler em `EmpresaService` (regras 106 e 107).
+- **P17 (2026-12-10):** baixa de estoque pela regra de mercado. Venda e brinde dão baixa no faturamento (`FATURADO`). Compra dá entrada no recebimento, com o status novo `RECEBIDO` (migração `V20261210_100000`). Pagamento aprovado não mexe no estoque. Movimentação manual altera o estoque na hora, e a venda da última unidade não é recusada. Código: `EstoquePedidoService.momentoDaBaixa()` e `PedidoService.alterarStatus()`. Cancelar depois de faturado e antes do envio devolve o estoque (P34).
+- **P18 (2026-12-10):** o desconto é em R$. O preço unitário usa o campo `precoUnitario` que já existe, sem coluna nova. As fórmulas da proposta estão em `PedidoCalculoService`, e as respostas não as contestaram.
 - **Papel dos projetos (2026-12-10), resolve P2:** o `-pro` é o projeto de produção. O trabalho continua no `-dev`, e o `-pro` recebe as mudanças por cópia, mantendo só os nomes próprios (banco, context-path, log e nome do projeto).
 - **P3, P22, P23 e P24 (2026-12-10):** descartadas pelo usuário. Não há ação.
 - **P1, P5, P6 e P8 (2026-12-10):** descartadas pelo usuário, fora do escopo do projeto. Não há ação.
 - **Decisões de 2026-12-09 (implementadas no `-dev`, sem commit):**
-  - **P19 — matriz do `Chamado`:** confirmada e implementada em `StatusChamado.proximosPermitidos()`. A matriz do `Pedido` continua sem confirmação explícita: ela está em `StatusPedido` e é a proposta da P19.
+  - **P19 — matriz do `Chamado`:** confirmada e implementada em `StatusChamado.proximosPermitidos()`. A matriz do `Pedido` está resolvida (P19, 2026-12-10).
   - **Limites do plano (P16):** cadastro de usuário e de cliente recusado acima do limite. Implementado. Plano ativo e vigência continuam em aberto.
   - **Venda realizada:** pagamento aprovado em diante. Vale para histórico do cliente e dashboard. Implementado.
   - **Chamados abertos (dashboard):** qualquer status fora de RESOLVIDO, FECHADO e CANCELADO. Dado do estado atual, não do período.
@@ -151,7 +123,7 @@ Pendências do trabalho de 2026-12-09 (atendente, limites, dashboard, refresh to
   - **Login:** continua pelo `login` do usuário. A decisão anterior "só e-mail" foi revertida; nada a implementar.
   - **Pagamento simulado:** usa o enum de pagamento que já existe. Nada a implementar.
   - **Atendente (1.4 a 1.6, parte do atendente):** `ROLE_ATENDENTE` pela migração `V20261209_100000`. Atendente só vê, altera e abre os próprios chamados, não exclui e não passa chamado para outro. Implementado, com teste de API.
-  - **Refresh token (1.3):** implementado. Acesso curto (15 min) e refresh (7 dias), com rotação e sessão única pelo `token_sessao`. Ver regras 6 e 6a. O `jwt.expiration` saiu do código: a validade vem de `jwt.access-expiration` e `jwt.refresh-expiration` (com padrão no código). O `application-prod.properties` ainda tem `jwt.expiration`, sem efeito, até o `-pro` ser sincronizado.
+  - **Refresh token (1.3):** implementado. Acesso curto (15 min) e refresh (7 dias na entrega; hoje 8 h, ver P32), com rotação e sessão única pelo `token_sessao`. Ver regras 6 e 6a. O `jwt.expiration` saiu do código: a validade vem de `jwt.access-expiration` e `jwt.refresh-expiration` (com padrão no código). O `application-prod.properties` ainda tem `jwt.expiration`, sem efeito, até o `-pro` ser sincronizado.
   - **WebSocket para o chat (5.9): feito**, em STOMP sobre `/ws` (regras 103 a 105). Broker simples em memória (`/topic`), origens `*` (mesmo critério do CORS) e `ChatController` sem `@PreAuthorize`: a autorização fica no interceptor e no `ChatService`. Depois que o token de acesso vence (15 min), SUBSCRIBE e SEND são recusados: o front renova com `/api/usuario/refresh` e reconecta com o token novo.
 - **Token gravado no usuário:** confirmado. `existsByTokenParaUser` confere `usuario.token_sessao`.
 - **`mvn package` / `spring-boot:run` (2026-11-12):** falhavam com "Unable to find main class" por causa da main de instância (`void main`).

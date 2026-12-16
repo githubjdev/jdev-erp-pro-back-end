@@ -37,7 +37,10 @@ public class ItemPedido extends EntidadeBase {
 	@Column(nullable = false)
 	@ToString.Include
 	private Double quantidade = 1.0;
-	
+	/*Quantidade já recebida (só compra). Nunca passa de quantidade; zera quando o item é recriado*/
+	@Column(name = "quantidade_recebida", nullable = false)
+	private Double quantidadeRecebida = 0.0;
+
 	@ToString.Include
 	private BigDecimal subTotal = BigDecimal.ZERO;
 	/*Preço do produto congelado no momento da venda (definido pelo servidor)*/

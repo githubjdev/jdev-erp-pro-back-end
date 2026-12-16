@@ -90,9 +90,10 @@ public class ClienteFuncionarioService {
 			return;
 		}
 
-		if (clienteFuncionarioRepository.total(empresaId) >= limite.get()) {
+		/*Bloqueado não conta: só cliente/funcionário ativo ocupa vaga (P33, decisão 2026-12-10)*/
+		if (clienteFuncionarioRepository.totalAtivos(empresaId) >= limite.get()) {
 			throw new MsgApiException("O plano da empresa permite até " + limite.get()
-					+ " cliente(s)/funcionário(s) e o limite já foi atingido. Troque de plano para cadastrar mais.");
+					+ " cliente(s)/funcionário(s) ativos e o limite já foi atingido. Troque de plano para cadastrar mais.");
 		}
 	}
 
@@ -128,12 +129,10 @@ public class ClienteFuncionarioService {
 		Pessoa pessoa = pessoaRepository.buscarPorId(clienteFuncionario.getPessoa().getId(), empresaId)
 				.orElseThrow(() -> new MsgApiException("Pessoa não encontrada para a empresa logada."));
 
-		if (clienteFuncionario.getUsuario() == null || clienteFuncionario.getUsuario().getId() == null) {
-			throw new MsgApiException("Usuário deve ser informado para atualizar o cadastro.");
-		}
-
-		Usuario usuario = usuarioRepository.buscarPorId(clienteFuncionario.getUsuario().getId(), empresaId)
-				.orElseThrow(() -> new MsgApiException("Usuário não encontrado para a empresa logada."));
+		/*O usuário é opcional também na edição (P14, decidido em 2026-12-10)*/
+		Usuario usuario = clienteFuncionario.getUsuario() == null || clienteFuncionario.getUsuario().getId() == null
+				? null : usuarioRepository.buscarPorId(clienteFuncionario.getUsuario().getId(), empresaId)
+						.orElseThrow(() -> new MsgApiException("Usuário não encontrado para a empresa logada."));
 
 		clienteFuncionario.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		clienteFuncionario.setPessoa(pessoa);

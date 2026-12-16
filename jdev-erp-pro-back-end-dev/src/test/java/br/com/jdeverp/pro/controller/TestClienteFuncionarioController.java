@@ -72,9 +72,10 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 	@Test
 	@Order(4)
 	public void testAtualizarSemUsuario() throws Exception {
+		/*P14 (decidido em 2026-12-10): o usuário é opcional também na edição*/
 		post("/api/clienteFuncionario/atualizar", clienteFuncionarioJson(idClienteFuncionario, "FUNCIONARIO", pessoa.getId(), null))
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Usuário deve ser informado para atualizar o cadastro."));
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.usuarioId").doesNotExist());
 	}
 
 	@Test

@@ -2,6 +2,8 @@ package br.com.jdeverp.pro.security;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -162,5 +164,106 @@ public class TestAutenticacaoWebSocket {
 
 		assertDoesNotThrow(() -> autenticacao.preSend(frame(StompCommand.SEND, "/app/chamado/5/mensagens", TOKEN), canal));
 		verify(chatService, never()).exigirAcessoAoChamado(any(), any());
+	}
+
+	// ==================== Casos de borda (complemento) ====================
+
+	@Test
+	public void testConnectComTokenRecusadoPeloChatServiceEhRepassado() {
+		/* Refresh, token vencido ou sessão substituída: o ChatService recusa e a conexão cai */
+		when(chatService.autenticar("expirado")).thenThrow(new MessagingException("Token de acesso inválido."));
+
+		MessagingException erro = assertThrows(MessagingException.class,
+				() -> autenticacao.preSend(connect("Bearer expirado"), canal));
+
+		assertEquals("Token de acesso inválido.", erro.getMessage());
+	}
+
+	@Test
+	public void testConnectGuardaOUsuarioDaConexao() {
+		Authentication usuario = mock(Authentication.class);
+		when(chatService.autenticar(TOKEN)).thenReturn(usuario);
+
+		Message<?> recebido = autenticacao.preSend(connect("Bearer " + TOKEN), canal);
+
+		assertSame(usuario, StompHeaderAccessor.wrap(recebido).getUser());
+	}
+
+	@Test
+	public void testSubscribePassaOIdDoChamadoDoDestino() {
+		Authentication usuario = mock(Authentication.class);
+		when(chatService.autenticar(TOKEN)).thenReturn(usuario);
+
+		autenticacao.preSend(frame(StompCommand.SUBSCRIBE, "/topic/chamado/42", TOKEN), canal);
+
+		verify(chatService).exigirAcessoAoChamado(42L, usuario);
+	}
+
+	@Test
+	public void testSubscribeSemTokenNaSessaoRecusa() {
+		/* Sessão sem atributos: nenhum CONNECT autenticado aconteceu */
+		StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+		accessor.setDestination("/topic/chamado/5");
+		accessor.setSessionAttributes(null);
+		accessor.setLeaveMutable(true);
+		Message<byte[]> semSessao = MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+
+		MessagingException erro = assertThrows(MessagingException.class, () -> autenticacao.preSend(semSessao, canal));
+
+		assertTrue(erro.getMessage().contains("Conexão sem autenticação"));
+		verifyNoInteractions(chatService);
+	}
+
+	@Test
+	public void testSendComTokenDeTipoErradoNaSessaoRecusa() {
+		StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SEND);
+		accessor.setDestination("/app/chamado/5/mensagens");
+		Map<String, Object> sessao = new HashMap<>();
+		sessao.put(AutenticacaoWebSocket.ATRIBUTO_TOKEN, 12345);
+		accessor.setSessionAttributes(sessao);
+		accessor.setLeaveMutable(true);
+		Message<byte[]> frame = MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+
+		assertThrows(MessagingException.class, () -> autenticacao.preSend(frame, canal));
+		verifyNoInteractions(chatService);
+	}
+
+	@Test
+	public void testSendComSessaoSubstituidaRecusa() {
+		/* Revalidação a cada SEND: um login novo derruba a conexão antiga na hora */
+		when(chatService.autenticar(TOKEN)).thenThrow(new MessagingException("Sessão encerrada ou substituída."));
+
+		assertThrows(MessagingException.class,
+				() -> autenticacao.preSend(frame(StompCommand.SEND, "/app/chamado/5/mensagens", TOKEN), canal));
+	}
+
+	@Test
+	public void testSubscribeComIdNaoNumericoOuDestinoNuloRecusa() {
+		when(chatService.autenticar(TOKEN)).thenReturn(mock(Authentication.class));
+
+		assertThrows(MessagingException.class,
+				() -> autenticacao.preSend(frame(StompCommand.SUBSCRIBE, "/topic/chamado/abc", TOKEN), canal));
+		assertThrows(MessagingException.class,
+				() -> autenticacao.preSend(frame(StompCommand.SUBSCRIBE, null, TOKEN), canal));
+		verify(chatService, never()).exigirAcessoAoChamado(any(), any());
+	}
+
+	@Test
+	public void testComandosSemChecagemPassam() {
+		/* DISCONNECT, UNSUBSCRIBE etc. não exigem autenticação nem checagem de destino */
+		Message<byte[]> desconectar = frame(StompCommand.DISCONNECT, null, null);
+		Message<byte[]> desinscrever = frame(StompCommand.UNSUBSCRIBE, "/topic/qualquer", null);
+
+		assertSame(desconectar, autenticacao.preSend(desconectar, canal));
+		assertSame(desinscrever, autenticacao.preSend(desinscrever, canal));
+		verifyNoInteractions(chatService);
+	}
+
+	@Test
+	public void testMensagemSemCabecalhoStompPassaSemChecagem() {
+		Message<String> bruta = MessageBuilder.withPayload("sem stomp").build();
+
+		assertSame(bruta, autenticacao.preSend(bruta, canal));
+		verifyNoInteractions(chatService);
 	}
 }

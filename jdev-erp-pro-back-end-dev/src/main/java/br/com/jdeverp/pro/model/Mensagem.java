@@ -72,7 +72,15 @@ public class Mensagem extends EntidadeBase {
 	      foreignKey = @ForeignKey(value = ConstraintMode.CONSTRAINT, 
 	                                name = "cliente_fk"))
 	private Usuario cliente;
-	
+
+
+	/* Quem escreveu, atendente ou cliente (P27). Nulo só nas mensagens anteriores à migração V20261210_130000. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "autor_id",
+	      foreignKey = @ForeignKey(value = ConstraintMode.CONSTRAINT,
+	                                name = "autor_fk"))
+	private Usuario autor;
+
 	
 	/* Sem @NotNull: a empresa vem do usuário logado (service), nunca do request. A coluna continua NOT NULL. */
 	@ManyToOne(fetch = FetchType.LAZY) /* LAZY -> Carrega a empresa quando tiver necessidade */

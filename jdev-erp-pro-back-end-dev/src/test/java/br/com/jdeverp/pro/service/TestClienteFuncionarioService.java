@@ -20,6 +20,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -113,7 +114,7 @@ public class TestClienteFuncionarioService {
 		when(usuarioLogadoService.limiteClienteDoPlano(EMPRESA_ID)).thenReturn(java.util.Optional.of(1));
 		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
 		when(clienteFuncionarioRepository.existeParaPessoa(3L, EMPRESA_ID)).thenReturn(false);
-		when(clienteFuncionarioRepository.total(EMPRESA_ID)).thenReturn(1L);
+		when(clienteFuncionarioRepository.totalAtivos(EMPRESA_ID)).thenReturn(1L);
 
 		MsgApiException erro = assertThrows(MsgApiException.class,
 				() -> clienteFuncionarioService.salvar(doRequest(3L, null)));
@@ -293,17 +294,20 @@ public class TestClienteFuncionarioService {
 		verify(clienteFuncionarioRepository, never()).saveAndFlush(any());
 	}
 
-	/** Comportamento atual: o usuário é obrigatório na edição. A P14 decidiu torná-lo opcional (ainda não implementado). */
+	/** P14 (decidido em 2026-12-10): o usuário é opcional também na edição. */
 	@Test
 	public void testAtualizarSemUsuario() {
 		ClienteFuncionario requisicao = doRequest(3L, null);
 		requisicao.setId(1L);
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
+		when(clienteFuncionarioRepository.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
 
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> clienteFuncionarioService.atualizar(requisicao));
+		clienteFuncionarioService.atualizar(requisicao);
 
-		assertEquals("Usuário deve ser informado para atualizar o cadastro.", erro.getMessage());
+		ArgumentCaptor<ClienteFuncionario> captor = ArgumentCaptor.forClass(ClienteFuncionario.class);
+		verify(clienteFuncionarioRepository).saveAndFlush(captor.capture());
+		assertNull(captor.getValue().getUsuario());
 	}
 
 	@Test
@@ -566,20 +570,6 @@ public class TestClienteFuncionarioService {
 
 		assertEquals("Pessoa deve ser informada para atualizar o cadastro.", erro.getMessage());
 		verifyNoInteractions(pessoaRepository);
-	}
-
-	@Test
-	public void testAtualizarUsuarioSemId() {
-		ClienteFuncionario requisicao = doRequest(3L, null);
-		requisicao.setId(1L);
-		requisicao.setUsuario(new Usuario());
-		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
-		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
-
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> clienteFuncionarioService.atualizar(requisicao));
-
-		assertEquals("Usuário deve ser informado para atualizar o cadastro.", erro.getMessage());
-		verifyNoInteractions(usuarioRepository);
 	}
 
 }

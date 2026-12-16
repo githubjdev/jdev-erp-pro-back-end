@@ -19,6 +19,10 @@ public interface MovimentacaoProdutoRepository extends JpaJdevRepository<Movimen
     @Query("select m from MovimentacaoProduto m where m.empresa.id = :idEmpresa")
     List<MovimentacaoProduto> findAll(@Param("idEmpresa") Long idEmpresa);
 
+    /* Quantos cancelamentos já estornaram esta movimentação: uma só vez (regra 118) */
+    @Query("select count(m.id) from MovimentacaoProduto m where m.movimentacaoCancelada.id = :idOriginal and m.empresa.id = :idEmpresa")
+    long totalCancelamentosDe(@Param("idOriginal") Long idOriginal, @Param("idEmpresa") Long idEmpresa);
+
 
     /*Busca as movimentacoes por partes ou nome do produto completo passado por parametro e da empresa passada por parametro*/
     @Query("select m from MovimentacaoProduto m where m.empresa.id = :idEmpresa "

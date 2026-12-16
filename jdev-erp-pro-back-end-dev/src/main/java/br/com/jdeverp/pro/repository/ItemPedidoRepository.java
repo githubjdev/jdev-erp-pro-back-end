@@ -81,7 +81,8 @@ public interface ItemPedidoRepository extends JpaJdevRepository<ItemPedido, Long
 
     /*Ranking de produtos por quantidade vendida: linha = [produtoId, produtoNome, quantidade, total]*/
     @Query("select i.produto.id, i.produto.nome, sum(i.quantidade), sum(i.total) from ItemPedido i join i.pedido p "
-            + " where i.empresa.id = :idEmpresa and p.dataPedido between :inicio and :fim "
+            + " where i.empresa.id = :idEmpresa and p.tipoPedido = br.com.jdeverp.pro.enums.TipoPedido.VENDA "
+            + " and p.dataPedido between :inicio and :fim "
             + " and p.statusPedido in :status "
             + " group by i.produto.id, i.produto.nome order by sum(i.quantidade) desc, i.produto.nome")
     List<Object[]> produtosMaisVendidos(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim,

@@ -55,7 +55,7 @@ public class TestEmpresaController extends TestContextoApi {
 		idEmpresaNova = id(post("/api/empresa/salvar", empresaJson(null, pessoa.getId(), "logo-nova"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.logoMarca").value("logo-nova"))
-				.andExpect(jsonPath("$.totalCliente").value(7))
+				.andExpect(jsonPath("$.totalCliente").value(0))
 				.andExpect(jsonPath("$.planoId").value(plano.getId()))
 				.andExpect(jsonPath("$.planoNome").value(plano.getNome()))
 				.andExpect(jsonPath("$.pessoaId").value(pessoa.getId()))

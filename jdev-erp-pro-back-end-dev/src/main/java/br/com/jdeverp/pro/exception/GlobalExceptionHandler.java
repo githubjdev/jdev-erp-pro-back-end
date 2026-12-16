@@ -16,6 +16,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -203,14 +204,9 @@ public class GlobalExceptionHandler {
 		
 		logException(ex, request);
 		
-		String msg = ExceptionUtil.getMensagemValidacaoConstraint(ex);
-		String msgRetorno = "";
-		
-		if (msg.contains("No static resource")) {
-			msgRetorno = "URl ou caminho não existe no Controller. " + msg;
-		}else {
-			msgRetorno = msg;
-		}
+		/* Erro inesperado: o detalhe técnico (SQL, classe, caminho) fica no log, não na resposta. */
+String msgRetorno = "Ocorreu um erro inesperado ao processar a requisição. Tente novamente; se persistir, informe o suporte.";
+
 		
 		ResponseApi responseApi = new ResponseApi(new Date(),HttpStatus.INTERNAL_SERVER_ERROR.value(),
 								                 "Erro geral ocorrido no sistema.", 
@@ -221,18 +217,20 @@ public class GlobalExceptionHandler {
 	}
 	
 	
-	@ExceptionHandler(ConstraintViolationException.class)
-	public ResponseEntity<ResponseApi> erroGeralConstrainBv(ConstraintViolationException ex, HttpServletRequest request) {
-		logException(ex, request);
-		
-		ResponseApi responseApi = new ResponseApi(new Date(),HttpStatus.INTERNAL_SERVER_ERROR.value(),
-								                "Mensagem do sistema.", 
+	/* Violação de Bean Validation é dado inválido do cliente: 400, não 500. */
+@ExceptionHandler(ConstraintViolationException.class)
+public ResponseEntity<ResponseApi> erroGeralConstrainBv(ConstraintViolationException ex, HttpServletRequest request) {
+logException(ex, request);
+ResponseApi responseApi = new ResponseApi(new Date(),HttpStatus.BAD_REQUEST.value(),
+"Valores não passaram nas validações do sistema.",
+ 
 								                ExceptionUtil.getMensagemValidacaoConstraint(ex), 
 								                request.getRequestURI());
 
 		
-		return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON)
-				                                    .body(responseApi);
+		return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
+.body(responseApi);
+
 	}
 	
 	
@@ -243,8 +241,14 @@ public class GlobalExceptionHandler {
 		List<String> lista = new ArrayList<String>();
 
 		for (ObjectError erro : ex.getAllErrors()) {
-			lista.add(erro.getDefaultMessage());
-		}
+/* Com campo, a mensagem começa pelo nome do campo, para o front marcar o input certo. */
+if (erro instanceof FieldError campo) {
+lista.add(campo.getField() + ": " + campo.getDefaultMessage());
+} else {
+lista.add(erro.getDefaultMessage());
+}
+}
+
 		
 		ResponseApi responseApi = new ResponseApi(new Date(), HttpStatus.BAD_REQUEST.value(),
 								                 "Valores não correspodem e não passaram nas validações do sistema.", 

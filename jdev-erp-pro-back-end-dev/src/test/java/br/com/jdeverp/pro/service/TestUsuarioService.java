@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -98,6 +99,7 @@ public class TestUsuarioService {
 		empresa.setId(EMPRESA_ID);
 		empresa.setPessoa(pessoaEmpresa);
 		empresa.setBloqueio(false);
+		empresa.setPlanoAtivo(true);
 
 		Pessoa pessoa = new Pessoa();
 		pessoa.setId(PESSOA_ID);
@@ -217,8 +219,19 @@ public class TestUsuarioService {
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.renovarToken("refresh-velho"));
 
 		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
-		assertTrue(erro.getMessage().contains("substituída"));
-		verify(usuarioRepository, never()).updateSessaoLogin(anyLong(), anyString(), anyString(), anyLong());
+		assertTrue(erro.getMessage().contains("reutilizado"));
+		/* P28: refresh de sessão já trocada zera a sessão (token e refresh), e não gera par novo */
+		verify(usuarioRepository).updateSessaoLogin(9L, null, null, EMPRESA_ID);
+		verify(usuarioRepository, never()).updateSessaoLogin(anyLong(), eq("token-2"), anyString(), anyLong());
+	}
+
+	@Test
+	public void testRenovarTokenInvalidoNaoZeraSessao() {
+		when(jwtService.extrairClaims("lixo")).thenThrow(new JwtException("assinatura"));
+
+		assertThrows(MsgApiException.class, () -> usuarioService.renovarToken("lixo"));
+
+		verify(usuarioRepository, never()).updateSessaoLogin(anyLong(), any(), any(), anyLong());
 	}
 
 	@Test
@@ -443,6 +456,27 @@ public class TestUsuarioService {
 		assertEquals("***Ocultada***", dto.getSenha());
 		assertEquals("Maria da Silva", dto.getPessoa());
 		assertEquals(6L, dto.getClienteFuncionarioId());
+	}
+
+	/*Liberar usuário bloqueado sem vaga no plano é recusado (regra 116)*/
+	@Test
+	public void testAtualizarLiberarRecusadoAcimaDoLimiteDoPlano() {
+		Usuario banco = usuario(9L, "login.antigo");
+		banco.setLiberado(false);
+		when(usuarioLogadoService.isAdmin()).thenReturn(true);
+		when(usuarioRepository.buscarPorId(9L, EMPRESA_ID)).thenReturn(Optional.of(banco));
+		when(usuarioRepository.existeOutroUsuarioComPessoa(PESSOA_ID, 9L, EMPRESA_ID)).thenReturn(false);
+		when(clienteFuncionarioService.findByPessoa(PESSOA_ID, EMPRESA_ID)).thenReturn(clienteFuncionario);
+		when(usuarioLogadoService.limiteUsuarioDoPlano(EMPRESA_ID)).thenReturn(Optional.of(2));
+		when(usuarioRepository.totalLiberados(EMPRESA_ID)).thenReturn(2L);
+		UsuarioDto alteracao = usuarioDto(9L, "login.antigo");
+		alteracao.setLiberado(true);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.atualizar(alteracao));
+
+		assertTrue(erro.getMessage().contains("limite já foi atingido"));
+		assertFalse(banco.getLiberado());
+		verify(usuarioRepository, never()).saveAndFlush(any());
 	}
 
 	@Test

@@ -36,8 +36,9 @@ public interface PedidoRepository extends JpaJdevRepository<Pedido, Long> {
     List<Pedido> filtrarPorPeriodoEStatus(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim,
             @Param("status") StatusPedido status, @Param("idEmpresa") Long idEmpresa);
 
-    /*Vendas realizadas (status informados) no período, do mais recente para o mais antigo*/
+    /*Vendas realizadas (status informados) no período, do mais recente para o mais antigo. Só pedido de VENDA: brinde, bonificação e compra não são venda (regra 115).*/
     @Query("select p from Pedido p where p.empresa.id = :idEmpresa "
+            + " and p.tipoPedido = br.com.jdeverp.pro.enums.TipoPedido.VENDA "
             + " and p.dataPedido between :inicio and :fim "
             + " and p.statusPedido in :status "
             + " order by p.dataPedido desc, p.id desc")
@@ -46,6 +47,7 @@ public interface PedidoRepository extends JpaJdevRepository<Pedido, Long> {
 
     /*Vendas realizadas (status informados) de um cliente, pelo cadastro de cliente/funcionário dele*/
     @Query("select p from Pedido p join p.cliente u where p.empresa.id = :idEmpresa "
+            + " and p.tipoPedido = br.com.jdeverp.pro.enums.TipoPedido.VENDA "
             + " and u.clienteFuncionario.id = :idCliente "
             + " and p.statusPedido in :status "
             + " order by p.dataPedido desc, p.id desc")

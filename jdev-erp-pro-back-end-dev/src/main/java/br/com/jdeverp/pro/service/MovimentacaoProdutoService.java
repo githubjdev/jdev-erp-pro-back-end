@@ -51,43 +51,65 @@ public class MovimentacaoProdutoService {
 	public MovimentacaoProdutoDTO salvar(MovimentacaoProduto movimentacaoProduto) {
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 
-		movimentacaoProduto.setProduto(validarProduto(movimentacaoProduto.getProduto(), empresaId));
-		movimentacaoProduto.setPedido(validarPedido(movimentacaoProduto.getPedido(), empresaId));
-
 		if (movimentacaoProduto.getDataMovimento() == null) {
 			movimentacaoProduto.setDataMovimento(LocalDate.now());
 		}
-
 		movimentacaoProduto.setEmpresa(usuarioLogadoService.getEmpresaLogada());
-		ajustarEstoque(movimentacaoProduto.getProduto(), movimentacaoProduto.getTipoMovimentacaoProduto(), movimentacaoProduto.getQuantidade(), 1, empresaId);
+
+		if (movimentacaoProduto.getTipoMovimentacaoProduto() == TipoMovimentacaoProduto.CANCELAMENTO) {
+			return converterParaDto(movimentacaoProdutoRepository.saveAndFlush(cancelar(movimentacaoProduto, empresaId)));
+		}
+		if (movimentacaoProduto.getMovimentacaoCancelada() != null) {
+			throw new MsgApiException("Só o tipo CANCELAMENTO pode apontar para outra movimentação.");
+		}
+
+		movimentacaoProduto.setProduto(validarProduto(movimentacaoProduto.getProduto(), empresaId));
+		movimentacaoProduto.setPedido(validarPedido(movimentacaoProduto.getPedido(), empresaId));
+		ajustarEstoque(movimentacaoProduto.getProduto(), movimentacaoProduto.getTipoMovimentacaoProduto(), movimentacaoProduto.getQuantidade(), empresaId);
 		return converterParaDto(movimentacaoProdutoRepository.saveAndFlush(movimentacaoProduto));
 	}
 
+	/**
+	 * Cancelamento (regra 118): estorna uma movimentação já lançada. O efeito é o contrário do original, com a
+	 * mesma quantidade, produto e valor. Não vale para movimentação de pedido (ela se desfaz pelo status do pedido),
+	 * nem para outro cancelamento, nem para a que já foi cancelada.
+	 */
+	private MovimentacaoProduto cancelar(MovimentacaoProduto cancelamento, Long empresaId) {
+		if (cancelamento.getMovimentacaoCancelada() == null || cancelamento.getMovimentacaoCancelada().getId() == null) {
+			throw new MsgApiException("Informe a movimentação a cancelar.");
+		}
+		Long idOriginal = cancelamento.getMovimentacaoCancelada().getId();
+		MovimentacaoProduto original = movimentacaoProdutoRepository.buscarPorId(idOriginal, empresaId)
+				.orElseThrow(() -> new MsgApiException("Movimentação a cancelar não encontrada para a empresa logada."));
+
+		if (original.getTipoMovimentacaoProduto() == TipoMovimentacaoProduto.CANCELAMENTO) {
+			throw new MsgApiException("Um cancelamento não pode ser cancelado.");
+		}
+		if (original.getPedido() != null) {
+			throw new MsgApiException("Movimentação de pedido não se cancela avulsa: ela se desfaz pela mudança de status do pedido.");
+		}
+		if (movimentacaoProdutoRepository.totalCancelamentosDe(idOriginal, empresaId) > 0) {
+			throw new MsgApiException("Movimentação já foi cancelada.");
+		}
+
+		Produto produto = original.getProduto();
+		double quantidade = original.getQuantidade();
+		/* Efeito contrário ao do original: o que entrou sai, o que saiu volta, e reserva vira liberação e vice-versa */
+		aplicarAjuste(produto, -EstoquePedidoService.delta(original.getTipoMovimentacaoProduto(), quantidade),
+				-reservaDe(original.getTipoMovimentacaoProduto(), quantidade), quantidade, empresaId);
+
+		cancelamento.setMovimentacaoCancelada(original);
+		cancelamento.setProduto(produto);
+		cancelamento.setPedido(null);
+		cancelamento.setQuantidade(quantidade);
+		cancelamento.setValor(original.getValor());
+		return cancelamento;
+	}
+
+	/*Movimentação de estoque é imutável (decisão de 2026-12-10): corrige-se com um lançamento de sentido contrário, nunca editando*/
 	@Transactional
 	public MovimentacaoProdutoDTO atualizar(MovimentacaoProduto movimentacaoProduto) {
-		if (movimentacaoProduto.getId() == null) {
-			throw new MsgApiException("Id da movimentação de produto não informado para atualizar.");
-		}
-
-		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
-		MovimentacaoProduto existente = movimentacaoProdutoRepository.buscarPorId(movimentacaoProduto.getId(), empresaId)
-				.orElseThrow(() -> new MsgApiException("Movimentação de produto não encontrada para a empresa logada."));
-
-		Produto novoProduto = validarProduto(movimentacaoProduto.getProduto(), empresaId);
-		Pedido novoPedido = validarPedido(movimentacaoProduto.getPedido(), empresaId);
-
-		/*Desfaz o efeito antigo no estoque e aplica o novo*/
-		ajustarEstoque(existente.getProduto(), existente.getTipoMovimentacaoProduto(), existente.getQuantidade(), -1, empresaId);
-		existente.setQuantidade(movimentacaoProduto.getQuantidade());
-		existente.setValor(movimentacaoProduto.getValor());
-		existente.setTipoMovimentacaoProduto(movimentacaoProduto.getTipoMovimentacaoProduto());
-		if (movimentacaoProduto.getDataMovimento() != null) {
-			existente.setDataMovimento(movimentacaoProduto.getDataMovimento());
-		}
-		existente.setProduto(novoProduto);
-		existente.setPedido(novoPedido);
-		ajustarEstoque(existente.getProduto(), existente.getTipoMovimentacaoProduto(), existente.getQuantidade(), 1, empresaId);
-		return converterParaDto(movimentacaoProdutoRepository.saveAndFlush(existente));
+		throw new MsgApiException(MENSAGEM_IMUTAVEL);
 	}
 
 	private Produto validarProduto(Produto produto, Long empresaId) {
@@ -126,14 +148,10 @@ public class MovimentacaoProdutoService {
 		return movimentacaoProdutoRepository.existePorNomeDiferenteId(id, nome, idEmpresa);
 	}
 
+	/*Exclusão de movimentação recusada: movimento de estoque é imutável*/
 	@Transactional
 	public void deleteById(Long id, Long idEmpresa) {
-		if (!movimentacaoProdutoRepository.existsById(id, idEmpresa)) {
-			throw new MsgApiException("Movimentação de produto não encontrada ou já foi deletada.");
-		}
-
-		desfazerEstoque(id, idEmpresa);
-		movimentacaoProdutoRepository.deleteById(id, idEmpresa);
+		throw new MsgApiException(MENSAGEM_IMUTAVEL);
 	}
 
 	/*Exclusão em lote bloqueada: apagaria registros que já mexeram no estoque e nos totais do pedido sem desfazer o efeito. Exclua um por vez.*/
@@ -217,40 +235,60 @@ public class MovimentacaoProdutoService {
 		return movimentacaoProdutoRepository.existePorNomeDiferenteIdByPedido(id, nome, idPedido, idEmpresa);
 	}
 
+	/*Exclusão de movimentação de pedido recusada: o estoque do pedido é desfeito pelo status (estorno), não por exclusão*/
 	@Transactional
 	public void deleteByIdAndPedido(Long id, Long idPedido, Long idEmpresa) {
-		if (!movimentacaoProdutoRepository.buscarPorId(id, idEmpresa).filter(movimentacao -> movimentacao.getPedido() != null && movimentacao.getPedido().getId().equals(idPedido)).isPresent()) {
-			throw new MsgApiException("Movimentação de produto não encontrada ou já foi deletada.");
-		}
-
-		desfazerEstoque(id, idEmpresa);
-		movimentacaoProdutoRepository.deleteByIdAndPedido(id, idPedido, idEmpresa);
+		throw new MsgApiException(MENSAGEM_IMUTAVEL);
 	}
 
-	/*Ao excluir uma movimentação, o efeito dela no estoque é desfeito*/
-	private void desfazerEstoque(Long id, Long empresaId) {
-		movimentacaoProdutoRepository.buscarPorId(id, empresaId).ifPresent(m ->
-				ajustarEstoque(m.getProduto(), m.getTipoMovimentacaoProduto(), m.getQuantidade(), -1, empresaId));
-	}
+	/*Mensagem da recusa de edição e exclusão: a correção é um lançamento novo de sentido contrário*/
+	private static final String MENSAGEM_IMUTAVEL = "Movimentação de estoque é imutável e não pode ser editada nem excluída. "
+			+ "Para corrigir, lance outra movimentação de sentido contrário (ex.: SAIDA_AJUSTE para desfazer uma ENTRADA_AJUSTE).";
 
 	/**
-	 * Aplica no estoque do produto o efeito da movimentação (entrada soma, saída subtrai; sinal -1 desfaz).
-	 * Produto lido com lock; o estoque nunca fica negativo.
+	 * Aplica no estoque do produto o efeito de uma movimentação nova.
+	 * Entrada soma e saída subtrai do físico. RESERVA_ESTOQUE põe parte do físico em reserva (não sai do físico);
+	 * LIBERACAO_RESERVA devolve a reserva ao disponível. O físico nunca fica abaixo do reservado, e a reserva nunca fica negativa.
+	 * Produto lido com lock.
 	 */
-	private void ajustarEstoque(Produto produto, TipoMovimentacaoProduto tipo, Double quantidade, int sinal, Long empresaId) {
-		double diferenca = EstoquePedidoService.delta(tipo, quantidade) * sinal;
-		if (diferenca == 0 || produto == null) {
+	private void ajustarEstoque(Produto produto, TipoMovimentacaoProduto tipo, Double quantidade, Long empresaId) {
+		if (produto == null || quantidade == null) {
+			return;
+		}
+		aplicarAjuste(produto, EstoquePedidoService.delta(tipo, quantidade), reservaDe(tipo, quantidade), quantidade, empresaId);
+	}
+
+	/* Reserva que o tipo põe (positiva) ou tira (negativa) do estoque reservado */
+	private static double reservaDe(TipoMovimentacaoProduto tipo, double quantidade) {
+		return tipo == TipoMovimentacaoProduto.RESERVA_ESTOQUE ? quantidade
+				: tipo == TipoMovimentacaoProduto.LIBERACAO_RESERVA ? -quantidade : 0d;
+	}
+
+	/* Mesmas travas para lançamento novo e para cancelamento: físico nunca abaixo do reservado, reserva nunca negativa */
+	private void aplicarAjuste(Produto produto, double diferenca, double reserva, double quantidade, Long empresaId) {
+		if (diferenca == 0 && reserva == 0) {
 			return;
 		}
 
 		Produto travado = produtoRepository.buscarPorIdsComLock(List.of(produto.getId()), empresaId).stream().findFirst().orElse(produto);
-		BigDecimal atual = BigDecimal.valueOf(travado.getEstoque() == null ? 0d : travado.getEstoque());
-		BigDecimal novo = atual.add(BigDecimal.valueOf(diferenca));
-		if (novo.signum() < 0) {
-			throw new MsgApiException("Estoque insuficiente para o produto " + travado.getNome() + " (disponível: " + travado.getEstoque() + ").");
+		double fisico = travado.getEstoque() == null ? 0d : travado.getEstoque();
+		double reservado = travado.getEstoqueReservado() == null ? 0d : travado.getEstoqueReservado();
+		double novoFisico = fisico + diferenca;
+		double novoReservado = reservado + reserva;
+
+		if (novoReservado < 0) {
+			throw new MsgApiException("Reserva insuficiente para liberar o produto " + travado.getNome() + " (reservado: " + reservado + ", solicitado: " + quantidade + ").");
+		}
+		if (novoFisico < novoReservado) {
+			if (reserva > 0) {
+				throw new MsgApiException("Estoque disponível insuficiente para reservar o produto " + travado.getNome()
+						+ " (disponível: " + (fisico - reservado) + ", solicitado: " + quantidade + ").");
+			}
+			throw new MsgApiException("Estoque insuficiente para o produto " + travado.getNome() + " (disponível: " + (fisico - reservado) + ").");
 		}
 
-		travado.setEstoque(novo.doubleValue());
+		travado.setEstoque(novoFisico);
+		travado.setEstoqueReservado(novoReservado);
 		produtoRepository.saveAndFlush(travado);
 	}
 
@@ -265,6 +303,9 @@ public class MovimentacaoProdutoService {
 		dto.setTipoMovimentacaoProduto(movimentacaoProduto.getTipoMovimentacaoProduto());
 		dto.setProdutoId(movimentacaoProduto.getProduto().getId());
 		dto.setProdutoNome(movimentacaoProduto.getProduto().getNome());
+		if (movimentacaoProduto.getMovimentacaoCancelada() != null) {
+			dto.setMovimentacaoCanceladaId(movimentacaoProduto.getMovimentacaoCancelada().getId());
+		}
 		/*Pedido é opcional (perda, extravio, descarte)*/
 		if (movimentacaoProduto.getPedido() != null) {
 			dto.setPedidoId(movimentacaoProduto.getPedido().getId());

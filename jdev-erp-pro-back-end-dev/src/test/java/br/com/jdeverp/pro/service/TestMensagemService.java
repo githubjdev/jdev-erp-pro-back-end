@@ -73,6 +73,8 @@ public class TestMensagemService {
 		empresa.setId(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
+		/* Usuário logado padrão: o atendente (1), que é quem escreve nos testes */
+		lenient().when(usuarioLogadoService.getUsuarioLogadoId()).thenReturn(1L);
 	}
 
 	private static Usuario usuario(Long id, String nome) {
@@ -146,6 +148,23 @@ public class TestMensagemService {
 		assertEquals("arquivo-base64", dto.getArquivo());
 		assertEquals(false, dto.getLida());
 		assertEquals(EMPRESA_ID, dto.getEmpresaId());
+		assertEquals(1L, dto.getAutorId());
+		assertEquals("Ana Atendente", dto.getAutorNome());
+	}
+
+	/* P27: o autor é o usuário logado, mesmo que o request traga outro autor */
+	@Test
+	public void testSalvarGravaComoAutorOUsuarioLogadoIgnorandoORequest() {
+		relacionamentosDaEmpresa();
+		when(mensagemRepository.saveAndFlush(any(Mensagem.class))).thenAnswer(i -> i.getArgument(0));
+		Mensagem mensagem = mensagem(null);
+		mensagem.setAutor(referencia(2L));
+		when(usuarioLogadoService.getUsuarioLogadoId()).thenReturn(2L);
+
+		MensagemDTO dto = mensagemService.salvar(mensagem);
+
+		assertEquals(2L, dto.getAutorId());
+		assertEquals("Carlos Cliente", dto.getAutorNome());
 	}
 
 	@Test

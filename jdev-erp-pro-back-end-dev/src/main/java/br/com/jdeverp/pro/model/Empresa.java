@@ -78,6 +78,11 @@ public class Empresa extends EntidadeBase {
 	@ToString.Include
 	private LocalDate vigenciaPlano;
 
+	/*Plano vigente: ativo e sem vencimento, ou com vencimento de hoje em diante (P16, decidido em 2026-12-10). Vigência vazia = sem vencimento.*/
+	public boolean planoVigente(LocalDate hoje) {
+		return Boolean.TRUE.equals(planoAtivo) && (vigenciaPlano == null || !hoje.isAfter(vigenciaPlano));
+	}
+
 	@NotNull(message = "Pessoa deve ser informada para cadastrar a instituição juridíca (PJ)")
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "pessoa_id", nullable = false, 

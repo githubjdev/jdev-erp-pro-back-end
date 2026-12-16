@@ -200,67 +200,10 @@ public class TestMovimentacaoProdutoService {
 		verifyNoInteractions(movimentacaoProdutoRepository);
 	}
 
-	@Test
-	public void testAtualizar() {
-		MovimentacaoProduto existente = salva(1L, null);
-		produtoDaEmpresa();
-		when(pedidoRepository.buscarPorId(PEDIDO_ID, EMPRESA_ID)).thenReturn(Optional.of(pedido(PEDIDO_ID, "PED-3")));
-		when(movimentacaoProdutoRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(existente));
-		when(movimentacaoProdutoRepository.saveAndFlush(existente)).thenReturn(existente);
-		MovimentacaoProduto alteracao = movimentacao(1L, PEDIDO_ID);
-		alteracao.setQuantidade(8.0);
-		alteracao.setTipoMovimentacaoProduto(TipoMovimentacaoProduto.SAIDA_VENDA);
-		alteracao.setDataMovimento(LocalDate.of(2026, 11, 12));
 
-		MovimentacaoProdutoDTO dto = movimentacaoProdutoService.atualizar(alteracao);
 
-		assertEquals(8.0, dto.getQuantidade());
-		assertEquals(TipoMovimentacaoProduto.SAIDA_VENDA, dto.getTipoMovimentacaoProduto());
-		assertEquals(LocalDate.of(2026, 11, 12), dto.getDataMovimento());
-		assertEquals("PED-3", dto.getNumeroPedido());
-		verify(movimentacaoProdutoRepository).saveAndFlush(existente);
-	}
 
-	@Test
-	public void testAtualizarSemDataMantemADoCadastro() {
-		MovimentacaoProduto existente = salva(1L, null);
-		produtoDaEmpresa();
-		when(movimentacaoProdutoRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(existente));
-		when(movimentacaoProdutoRepository.saveAndFlush(existente)).thenReturn(existente);
 
-		MovimentacaoProdutoDTO dto = movimentacaoProdutoService.atualizar(movimentacao(1L, null));
-
-		assertEquals(LocalDate.of(2026, 11, 1), dto.getDataMovimento());
-	}
-
-	@Test
-	public void testAtualizarSemId() {
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.atualizar(movimentacao(null, null)));
-
-		assertEquals("Id da movimentação de produto não informado para atualizar.", erro.getMessage());
-		verifyNoInteractions(movimentacaoProdutoRepository);
-	}
-
-	@Test
-	public void testAtualizarDeOutraEmpresa() {
-		when(movimentacaoProdutoRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
-
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.atualizar(movimentacao(99L, null)));
-
-		assertEquals("Movimentação de produto não encontrada para a empresa logada.", erro.getMessage());
-		verify(movimentacaoProdutoRepository, never()).saveAndFlush(any());
-	}
-
-	@Test
-	public void testAtualizarProdutoDeOutraEmpresa() {
-		when(movimentacaoProdutoRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salva(1L, null)));
-		when(produtoRepository.buscarPorId(PRODUTO_ID, EMPRESA_ID)).thenReturn(Optional.empty());
-
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.atualizar(movimentacao(1L, null)));
-
-		assertEquals("Produto não encontrado para a empresa logada.", erro.getMessage());
-		verify(movimentacaoProdutoRepository, never()).saveAndFlush(any());
-	}
 
 	@Test
 	public void testFindAll() {
@@ -292,24 +235,7 @@ public class TestMovimentacaoProdutoService {
 		assertFalse(movimentacaoProdutoService.existePorNomeDiferenteId(2L, "Mouse", EMPRESA_ID));
 	}
 
-	@Test
-	public void testDeleteById() {
-		when(movimentacaoProdutoRepository.existsById(1L, EMPRESA_ID)).thenReturn(true);
 
-		movimentacaoProdutoService.deleteById(1L, EMPRESA_ID);
-
-		verify(movimentacaoProdutoRepository).deleteById(1L, EMPRESA_ID);
-	}
-
-	@Test
-	public void testDeleteByIdNaoEncontrada() {
-		when(movimentacaoProdutoRepository.existsById(1L, EMPRESA_ID)).thenReturn(false);
-
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.deleteById(1L, EMPRESA_ID));
-
-		assertEquals("Movimentação de produto não encontrada ou já foi deletada.", erro.getMessage());
-		verify(movimentacaoProdutoRepository, never()).deleteById(anyLong(), anyLong());
-	}
 
 	@Test
 	public void testDeleteAllBloqueado() {
@@ -403,33 +329,8 @@ public class TestMovimentacaoProdutoService {
 		assertFalse(movimentacaoProdutoService.existePorNomeDiferenteIdByPedido(2L, "Mouse", PEDIDO_ID, EMPRESA_ID));
 	}
 
-	@Test
-	public void testDeleteByIdAndPedido() {
-		when(movimentacaoProdutoRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salva(1L, PEDIDO_ID)));
 
-		movimentacaoProdutoService.deleteByIdAndPedido(1L, PEDIDO_ID, EMPRESA_ID);
 
-		verify(movimentacaoProdutoRepository).deleteByIdAndPedido(1L, PEDIDO_ID, EMPRESA_ID);
-	}
-
-	@Test
-	public void testDeleteByIdAndPedidoMovimentacaoAvulsa() {
-		when(movimentacaoProdutoRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salva(1L, null)));
-
-		MsgApiException erro = assertThrows(MsgApiException.class,
-				() -> movimentacaoProdutoService.deleteByIdAndPedido(1L, PEDIDO_ID, EMPRESA_ID));
-
-		assertEquals("Movimentação de produto não encontrada ou já foi deletada.", erro.getMessage());
-		verify(movimentacaoProdutoRepository, never()).deleteByIdAndPedido(anyLong(), anyLong(), anyLong());
-	}
-
-	@Test
-	public void testDeleteByIdAndPedidoDeOutroPedido() {
-		when(movimentacaoProdutoRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salva(1L, 77L)));
-
-		assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.deleteByIdAndPedido(1L, PEDIDO_ID, EMPRESA_ID));
-		verify(movimentacaoProdutoRepository, never()).deleteByIdAndPedido(anyLong(), anyLong(), anyLong());
-	}
 
 	@Test
 	public void testSalvarProdutoSemId() {
@@ -440,6 +341,153 @@ public class TestMovimentacaoProdutoService {
 
 		assertEquals("Produto deve ser informado para a movimentação.", erro.getMessage());
 		verifyNoInteractions(produtoRepository);
+	}
+
+
+	/*Movimentação de estoque é imutável: editar e excluir são recusados, sem tocar no repositório*/
+	@Test
+	public void testAtualizarEDeleteSaoRecusadosPorSeremImutaveis() {
+		MsgApiException erroAtualizar = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.atualizar(movimentacao(1L, PEDIDO_ID)));
+		MsgApiException erroDeletar = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.deleteById(1L, EMPRESA_ID));
+		MsgApiException erroDeletarPedido = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.deleteByIdAndPedido(1L, PEDIDO_ID, EMPRESA_ID));
+
+		assertTrue(erroAtualizar.getMessage().contains("imutável"));
+		assertTrue(erroDeletar.getMessage().contains("sentido contrário"));
+		assertTrue(erroDeletarPedido.getMessage().contains("imutável"));
+		verifyNoInteractions(movimentacaoProdutoRepository);
+	}
+
+	// ==================== SAIDA_PRODUCAO e CANCELAMENTO (regra 118) ====================
+
+	/** Referência a outra movimentação, como vem do request do cancelamento: só o id. */
+	private static MovimentacaoProduto referenciaMovimentacao(Long id) {
+		MovimentacaoProduto referencia = new MovimentacaoProduto();
+		referencia.setId(id);
+		return referencia;
+	}
+
+	/** Cancelamento como vem do request: tipo CANCELAMENTO apontando para a movimentação de id informado. */
+	private static MovimentacaoProduto cancelamento(Long idOriginal) {
+		MovimentacaoProduto cancelamento = movimentacao(null, null);
+		cancelamento.setTipoMovimentacaoProduto(TipoMovimentacaoProduto.CANCELAMENTO);
+		cancelamento.setMovimentacaoCancelada(referenciaMovimentacao(idOriginal));
+		return cancelamento;
+	}
+
+	/** Movimentação já lançada na empresa, com o tipo e a quantidade informados. */
+	private MovimentacaoProduto lancada(Long id, TipoMovimentacaoProduto tipo, double quantidade) {
+		MovimentacaoProduto lancada = salva(id, null);
+		lancada.setTipoMovimentacaoProduto(tipo);
+		lancada.setQuantidade(quantidade);
+		when(movimentacaoProdutoRepository.buscarPorId(id, EMPRESA_ID)).thenReturn(Optional.of(lancada));
+		return lancada;
+	}
+
+	@Test
+	public void testSaidaProducaoBaixaOFisico() {
+		produtoDaEmpresa();
+		salvarDevolveOProprio();
+		MovimentacaoProduto consumo = movimentacao(null, null);
+		consumo.setTipoMovimentacaoProduto(TipoMovimentacaoProduto.SAIDA_PRODUCAO);
+
+		MovimentacaoProdutoDTO dto = movimentacaoProdutoService.salvar(consumo);
+
+		assertEquals(TipoMovimentacaoProduto.SAIDA_PRODUCAO, dto.getTipoMovimentacaoProduto());
+		/* Produto da helper começa com 100; saída de 3 */
+		assertEquals(97.0, consumo.getProduto().getEstoque());
+	}
+
+	@Test
+	public void testCancelarEntradaSubtraiOEstoqueEGuardaAReferencia() {
+		lancada(10L, TipoMovimentacaoProduto.ENTRADA_AJUSTE, 3.0);
+		when(movimentacaoProdutoRepository.totalCancelamentosDe(10L, EMPRESA_ID)).thenReturn(0L);
+		salvarDevolveOProprio();
+
+		MovimentacaoProdutoDTO dto = movimentacaoProdutoService.salvar(cancelamento(10L));
+
+		assertEquals(TipoMovimentacaoProduto.CANCELAMENTO, dto.getTipoMovimentacaoProduto());
+		assertEquals(10L, dto.getMovimentacaoCanceladaId());
+		assertEquals(3.0, dto.getQuantidade());
+		/* Produto começa com 100 na helper; cancelar a entrada de 3 tira esses 3 */
+		assertEquals(97.0, lancadaDo(10L).getProduto().getEstoque());
+	}
+
+	@Test
+	public void testCancelarSaidaDevolveOEstoque() {
+		lancada(11L, TipoMovimentacaoProduto.SAIDA_AJUSTE, 3.0);
+		when(movimentacaoProdutoRepository.totalCancelamentosDe(11L, EMPRESA_ID)).thenReturn(0L);
+		salvarDevolveOProprio();
+
+		movimentacaoProdutoService.salvar(cancelamento(11L));
+
+		/* Produto começa com 100 na helper; cancelar a saída de 3 devolve esses 3 */
+		assertEquals(103.0, lancadaDo(11L).getProduto().getEstoque());
+	}
+
+	/** Movimentação lançada de id informado (o cancelamento mexe no produto dela). */
+	private MovimentacaoProduto lancadaDo(Long id) {
+		return movimentacaoProdutoRepository.buscarPorId(id, EMPRESA_ID).orElseThrow();
+	}
+
+	@Test
+	public void testCancelarUmaVezSoRecusaOSegundo() {
+		lancada(12L, TipoMovimentacaoProduto.ENTRADA_AJUSTE, 3.0);
+		when(movimentacaoProdutoRepository.totalCancelamentosDe(12L, EMPRESA_ID)).thenReturn(1L);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.salvar(cancelamento(12L)));
+
+		assertEquals("Movimentação já foi cancelada.", erro.getMessage());
+		verify(movimentacaoProdutoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testCancelarMovimentacaoDePedidoRecusa() {
+		MovimentacaoProduto deVenda = lancada(13L, TipoMovimentacaoProduto.SAIDA_VENDA, 3.0);
+		deVenda.setPedido(pedido(PEDIDO_ID, "PED-3"));
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.salvar(cancelamento(13L)));
+
+		assertTrue(erro.getMessage().contains("desfaz pela mudança de status do pedido"));
+		verify(movimentacaoProdutoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testCancelarUmCancelamentoRecusa() {
+		lancada(14L, TipoMovimentacaoProduto.CANCELAMENTO, 3.0);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.salvar(cancelamento(14L)));
+
+		assertEquals("Um cancelamento não pode ser cancelado.", erro.getMessage());
+	}
+
+	@Test
+	public void testCancelarDeOutraEmpresaOuInexistenteRecusa() {
+		when(movimentacaoProdutoRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.salvar(cancelamento(99L)));
+
+		assertEquals("Movimentação a cancelar não encontrada para a empresa logada.", erro.getMessage());
+	}
+
+	@Test
+	public void testCancelarSemReferenciaRecusa() {
+		MovimentacaoProduto semReferencia = movimentacao(null, null);
+		semReferencia.setTipoMovimentacaoProduto(TipoMovimentacaoProduto.CANCELAMENTO);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.salvar(semReferencia));
+
+		assertEquals("Informe a movimentação a cancelar.", erro.getMessage());
+	}
+
+	@Test
+	public void testReferenciaSoPodeIrNoCancelamento() {
+		MovimentacaoProduto comReferencia = movimentacao(null, null);
+		comReferencia.setMovimentacaoCancelada(referenciaMovimentacao(10L));
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> movimentacaoProdutoService.salvar(comReferencia));
+
+		assertEquals("Só o tipo CANCELAMENTO pode apontar para outra movimentação.", erro.getMessage());
+		verify(movimentacaoProdutoRepository, never()).saveAndFlush(any());
 	}
 
 }

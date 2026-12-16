@@ -50,6 +50,7 @@ public class ProdutoService {
 
 		/*Produto novo começa com estoque 0: o estoque inicial entra por movimentação (ex.: ENTRADA_INVENTARIO)*/
 		produto.setEstoque(0.0);
+		produto.setEstoqueReservado(0.0);
 		produto.setCategoria(validarCategoria(produto.getCategoria(), empresaId));
 		produto.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		return converterParaDto(produtoRepository.saveAndFlush(produto));
@@ -72,6 +73,7 @@ public class ProdutoService {
 		produto.setCategoria(validarCategoria(produto.getCategoria(), empresaId));
 		/*O estoque do cadastro é ignorado: o valor atual do banco é mantido (só pedido ou movimentação alteram)*/
 		produto.setEstoque(existente.getEstoque());
+		produto.setEstoqueReservado(existente.getEstoqueReservado());
 		produto.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		return converterParaDto(produtoRepository.saveAndFlush(produto));
 	}

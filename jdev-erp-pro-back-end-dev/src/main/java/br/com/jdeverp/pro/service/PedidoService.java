@@ -2,7 +2,9 @@ package br.com.jdeverp.pro.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,16 +22,21 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.jdeverp.pro.dto.ItemPedidoDTO;
 import br.com.jdeverp.pro.dto.HistoricoComprasDTO;
 import br.com.jdeverp.pro.dto.ItemPedidoEntradaDTO;
+import br.com.jdeverp.pro.dto.ItemRecebimentoDTO;
 import br.com.jdeverp.pro.dto.PedidoComItensDTO;
 import br.com.jdeverp.pro.dto.PedidoDTO;
+import br.com.jdeverp.pro.dto.RecebimentoCompraDTO;
 import br.com.jdeverp.pro.enums.StatusPedido;
+import br.com.jdeverp.pro.enums.TipoPedido;
 import br.com.jdeverp.pro.exception.MsgApiException;
 import br.com.jdeverp.pro.model.ItemPedido;
 import br.com.jdeverp.pro.model.Pedido;
+import br.com.jdeverp.pro.model.PedidoStatusHistorico;
 import br.com.jdeverp.pro.model.Produto;
 import br.com.jdeverp.pro.model.Usuario;
 import br.com.jdeverp.pro.repository.ItemPedidoRepository;
 import br.com.jdeverp.pro.repository.PedidoRepository;
+import br.com.jdeverp.pro.repository.PedidoStatusHistoricoRepository;
 import br.com.jdeverp.pro.repository.ProdutoRepository;
 import br.com.jdeverp.pro.repository.UsuarioRepository;
 import br.com.jdeverp.pro.util.DtoUtil;
@@ -69,6 +76,9 @@ public class PedidoService {
 	@Autowired
 	private EstoquePedidoService estoquePedidoService;
 
+	@Autowired
+	private PedidoStatusHistoricoRepository pedidoStatusHistoricoRepository;
+
 	/*Perfis que podem mudar o status do pedido*/
 	public static final String[] ACESSOS_ALTERAR_STATUS = { "ROLE_ADMIN", "ROLE_VENDEDOR", "ROLE_GERENTE" };
 
@@ -88,7 +98,9 @@ public class PedidoService {
 		pedido.setDataCancelamento(null);
 		pedido.setEstoqueBaixado(false);
 		pedidoCalculoService.calcularPedido(pedido, List.of());
-		return converterParaDto(pedidoRepository.saveAndFlush(pedido));
+		Pedido salvo = pedidoRepository.saveAndFlush(pedido);
+		registrarHistorico(salvo, null, StatusPedido.AGUARDANDO_PAGAMENTO, null, empresaId);
+		return converterParaDto(salvo);
 	}
 
 	/*Endpoint antigo: só atualiza dados do pedido editável; status, datas e totais não vêm do cliente*/
@@ -145,6 +157,7 @@ public class PedidoService {
 		pedidoCalculoService.calcularPedido(pedido, itens);
 
 		pedido = pedidoRepository.saveAndFlush(pedido);
+		registrarHistorico(pedido, null, StatusPedido.AGUARDANDO_PAGAMENTO, null, empresaId);
 		for (ItemPedido item : itens) {
 			item.setPedido(pedido);
 		}
@@ -184,15 +197,20 @@ public class PedidoService {
 
 	/**
 	 * Muda o status respeitando a máquina de status. Só ROLE_ADMIN, ROLE_VENDEDOR e ROLE_GERENTE.
-	 * PAGAMENTO_APROVADO movimenta o estoque (VENDA e BRINDE saem, COMPRA entra); CANCELADO e DEVOLVIDO estornam se já baixou.
+	 * FATURADO dá a baixa de venda e brinde (a mercadoria sai); PAGAMENTO_APROVADO dá a entrada de compra; CANCELADO e DEVOLVIDO estornam se já baixou.
 	 */
 	@Transactional
-	public PedidoDTO alterarStatus(Long id, StatusPedido novoStatus) {
+	public PedidoDTO alterarStatus(Long id, StatusPedido novoStatus, String motivo) {
 		if (!usuarioLogadoService.possuiAlgumAcesso(ACESSOS_ALTERAR_STATUS)) {
 			throw new MsgApiException("Apenas ADMIN, VENDEDOR ou GERENTE podem alterar o status do pedido.", HttpStatus.FORBIDDEN);
 		}
 		if (novoStatus == null) {
 			throw new MsgApiException("Novo status do pedido deve ser informado.");
+		}
+		/*Cancelar exige motivo (P19). O motivo vai para o histórico de status.*/
+		String motivoLimpo = motivo == null || motivo.isBlank() ? null : motivo.trim();
+		if (novoStatus == StatusPedido.CANCELADO && motivoLimpo == null) {
+			throw new MsgApiException("Informe o motivo do cancelamento do pedido.");
 		}
 
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
@@ -203,19 +221,33 @@ public class PedidoService {
 		entityManager.refresh(pedido);
 
 		StatusPedido atual = pedido.getStatusPedido();
-		if (!atual.podeIrPara(novoStatus)) {
+		/*A matriz depende do tipo: compra e venda têm fluxos diferentes (ver StatusPedido.proximosPermitidos)*/
+		if (!atual.podeIrPara(novoStatus, pedido.getTipoPedido())) {
 			throw new MsgApiException("Não é possível mudar o pedido de '" + atual.getDescricao() + "' para '"
-					+ novoStatus.getDescricao() + "'. Permitidos: " + atual.proximosPermitidos().stream()
+					+ novoStatus.getDescricao() + "'. Permitidos: " + atual.proximosPermitidos(pedido.getTipoPedido()).stream()
 							.map(StatusPedido::getDescricao).toList());
+		}
+
+		boolean compra = pedido.getTipoPedido() == TipoPedido.COMPRA;
+		if (novoStatus == StatusPedido.REEMBOLSADO && atual == StatusPedido.CANCELADO && pedido.getDataPagamento() == null) {
+			throw new MsgApiException("Pedido cancelado sem pagamento aprovado não tem o que reembolsar.");
+		}
+		if (compra && novoStatus == StatusPedido.CANCELADO && estoquePedidoService.possuiRecebimento(pedido)) {
+			throw new MsgApiException("Compra com parte já recebida não pode ser cancelada. Receba o restante pelo recebimento ou, depois de recebida, devolva ao fornecedor.");
 		}
 
 		boolean movimentaEstoque = EstoquePedidoService.movimentaEstoque(pedido.getTipoPedido());
 
 		if (novoStatus == StatusPedido.PAGAMENTO_APROVADO) {
-			if (movimentaEstoque && !Boolean.TRUE.equals(pedido.getEstoqueBaixado())) {
-				estoquePedidoService.baixar(pedido);
-			}
 			pedido.setDataPagamento(LocalDate.now());
+		}
+
+		/*Compra vai para RECEBIDO recebendo o que falta, item a item; venda e brinde dão baixa no faturamento*/
+		if (compra && novoStatus == StatusPedido.RECEBIDO) {
+			estoquePedidoService.receberPendentes(pedido);
+		} else if (movimentaEstoque && novoStatus == EstoquePedidoService.momentoDaBaixa(pedido.getTipoPedido())
+				&& !Boolean.TRUE.equals(pedido.getEstoqueBaixado())) {
+			estoquePedidoService.baixar(pedido);
 		}
 
 		if ((novoStatus == StatusPedido.CANCELADO || novoStatus == StatusPedido.DEVOLVIDO)
@@ -228,10 +260,65 @@ public class PedidoService {
 		}
 
 		pedido.setStatusPedido(novoStatus);
-		return converterParaDto(pedidoRepository.saveAndFlush(pedido));
+		Pedido salvo = pedidoRepository.saveAndFlush(pedido);
+		registrarHistorico(salvo, atual, novoStatus, motivoLimpo, empresaId);
+		return converterParaDto(salvo);
+	}
+
+	/*Recebe parte ou o total de uma compra paga. Cada item entra no estoque pela quantidade informada, sem passar do pendente.
+	 * Quando nada mais falta, o pedido vai para RECEBIDO (regra 111).*/
+	@Transactional
+	public PedidoDTO receberItens(Long id, RecebimentoCompraDTO recebimento) {
+		if (!usuarioLogadoService.possuiAlgumAcesso(ACESSOS_ALTERAR_STATUS)) {
+			throw new MsgApiException("Apenas ADMIN, VENDEDOR ou GERENTE podem receber pedido de compra.", HttpStatus.FORBIDDEN);
+		}
+
+		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
+		Pedido pedido = pedidoRepository.buscarPorId(id, empresaId)
+				.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
+		/*Trava o pedido: dois recebimentos simultâneos não recebem a mesma quantidade duas vezes*/
+		entityManager.lock(pedido, LockModeType.PESSIMISTIC_WRITE);
+		entityManager.refresh(pedido);
+
+		if (pedido.getTipoPedido() != TipoPedido.COMPRA) {
+			throw new MsgApiException("Só pedido de compra tem recebimento de itens.");
+		}
+		if (pedido.getStatusPedido() != StatusPedido.PAGAMENTO_APROVADO) {
+			throw new MsgApiException("Recebimento só é feito em compra paga. Status atual: " + pedido.getStatusPedido().getDescricao() + ".");
+		}
+
+		Map<Long, Double> quantidades = new HashMap<>();
+		for (ItemRecebimentoDTO item : recebimento.getItens()) {
+			if (quantidades.put(item.getItemId(), item.getQuantidade()) != null) {
+				throw new MsgApiException("O item " + item.getItemId() + " foi informado mais de uma vez no recebimento.");
+			}
+		}
+
+		boolean completo = estoquePedidoService.receber(pedido, quantidades);
+		if (completo) {
+			pedido.setStatusPedido(StatusPedido.RECEBIDO);
+		}
+		pedido = pedidoRepository.saveAndFlush(pedido);
+		if (completo) {
+			registrarHistorico(pedido, StatusPedido.PAGAMENTO_APROVADO, StatusPedido.RECEBIDO, null, empresaId);
+		}
+		return converterComItens(pedido, itemPedidoRepository.findAll(pedido.getId(), empresaId));
 	}
 
 	/*Só pedido aguardando pagamento ou com pagamento recusado aceita alterar itens e valores*/
+	/*Grava uma linha do histórico de status: quem mudou, de qual para qual, quando e o motivo (P19)*/
+	private void registrarHistorico(Pedido pedido, StatusPedido anterior, StatusPedido novo, String motivo, Long empresaId) {
+		PedidoStatusHistorico historico = new PedidoStatusHistorico();
+		historico.setPedido(pedido);
+		historico.setStatusAnterior(anterior);
+		historico.setStatusNovo(novo);
+		historico.setUsuario(validarUsuario(usuarioLogadoService.getUsuarioLogado(), empresaId));
+		historico.setDataHora(LocalDateTime.now());
+		historico.setMotivo(motivo);
+		historico.setEmpresa(pedido.getEmpresa());
+		pedidoStatusHistoricoRepository.saveAndFlush(historico);
+	}
+
 	private void exigirEditavel(Pedido pedido) {
 		pedidoCalculoService.exigirEditavel(pedido);
 	}
@@ -297,6 +384,8 @@ public class PedidoService {
 			ItemPedidoDTO d = new ItemPedidoDTO();
 			d.setId(i.getId());
 			d.setQuantidade(i.getQuantidade());
+				d.setQuantidadeRecebida(EstoquePedidoService.quantidadeRecebida(i));
+				d.setQuantidadePendente(EstoquePedidoService.quantidadePendente(i));
 			d.setPrecoUnitario(i.getPrecoUnitario());
 			d.setSubTotal(i.getSubTotal());
 			d.setDesconto(i.getDesconto());

@@ -119,29 +119,39 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 
 	@Test
 	@Order(5)
-	public void testAprovarPagamentoBaixaEstoque() throws Exception {
-		/* Vendedor pode alterar status */
-		UsuarioTeste vendedor = criarUsuario("Vendedor", false);
-		Usuario usuario = usuarioRepository.buscarPorId(vendedor.usuarioId(), empresaId).orElseThrow();
-		RoleUsuario ru = new RoleUsuario();
-		ru.setAcesso(role("ROLE_VENDEDOR"));
-		ru.setUsuario(usuario);
-		roleUsuarioRepository.save(ru);
-
-		patchStatus(idPedido, "PAGAMENTO_APROVADO", logar(vendedor.login(), SENHA))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"))
-				.andExpect(jsonPath("$.estoqueBaixado").value(true))
-				.andExpect(jsonPath("$.dataPagamento").value(LocalDate.now().toString()));
-
-		assertEquals(7.0, estoque(idProdutoA));
-		assertEquals(1.0, estoque(idProdutoB));
-		assertEquals(2, jdbcTemplate.queryForObject(
-				"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'SAIDA_VENDA'",
-				Integer.class, idPedido));
+	
+		public void testAprovarPagamentoBaixaEstoque() throws Exception {
+			/* Vendedor pode alterar status */
+			UsuarioTeste vendedor = criarUsuario("Vendedor", false);
+			Usuario usuario = usuarioRepository.buscarPorId(vendedor.usuarioId(), empresaId).orElseThrow();
+			RoleUsuario ru = new RoleUsuario();
+			ru.setAcesso(role("ROLE_VENDEDOR"));
+			ru.setUsuario(usuario);
+			roleUsuarioRepository.save(ru);
+			
+			patchStatus(idPedido, "PAGAMENTO_APROVADO", logar(vendedor.login(), SENHA))
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"))
+					.andExpect(jsonPath("$.estoqueBaixado").value(false))
+					.andExpect(jsonPath("$.dataPagamento").value(LocalDate.now().toString()));
+			
+			/* Pagamento aprovado não mexe no estoque: a baixa é no faturamento (regra de mercado, 2026-12-10) */
+			assertEquals(10.0, estoque(idProdutoA));
+			assertEquals(2.0, estoque(idProdutoB));
+			
+			avancarAte(idPedido, "EM_SEPARACAO", "SEPARADO");
+			patchStatus(idPedido, "FATURADO", token)
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.estoqueBaixado").value(true));
+			
+			assertEquals(7.0, estoque(idProdutoA));
+			assertEquals(1.0, estoque(idProdutoB));
+			assertEquals(2, jdbcTemplate.queryForObject(
+					"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'SAIDA_VENDA'",
+					Integer.class, idPedido));
 	}
 
-	@Test
+		@Test
 	@Order(6)
 	public void testPedidoAprovadoNaoPodeSerEditado() throws Exception {
 		post("/api/pedido/atualizarComItens", pedidoJson(idPedido, "PED-IE-" + sufixo, List.of(item(idProdutoA, 1, 0))))
@@ -153,6 +163,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 	@Test
 	@Order(7)
 	public void testCancelarEstornaEstoque() throws Exception {
+		/* Cancelar depois de faturado devolve o estoque, sem nota fiscal (decisão de 2026-12-10, P34) */
 		patchStatus(idPedido, "CANCELADO", token)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.statusPedido").value("CANCELADO"))
@@ -163,37 +174,40 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		assertEquals(2.0, estoque(idProdutoB));
 
 		/* Cancelado é final */
-		patchStatus(idPedido, "PAGAMENTO_APROVADO", token).andExpect(status().isBadRequest());
+		patchStatus(idPedido, "DEVOLVIDO", token).andExpect(status().isBadRequest());
 	}
 
 	@Test
 	@Order(8)
-	public void testEstoqueInsuficienteNaoBaixaNada() throws Exception {
-		Long pedido = id(post("/api/pedido/salvarComItens", pedidoJson(null, "PED-INS-" + sufixo,
-				List.of(item(idProdutoA, 2, 0), item(idProdutoB, 5, 0)))).andExpect(status().isOk()));
-
-		patchStatus(pedido, "PAGAMENTO_APROVADO", token)
-				.andExpect(status().isBadRequest());
-
-		/* Transação desfeita: nenhum produto foi baixado e o status continua o mesmo */
-		assertEquals(10.0, estoque(idProdutoA));
-		assertEquals(2.0, estoque(idProdutoB));
-		get("/api/pedido/buscarPorId/{id}", pedido).andExpect(jsonPath("$.statusPedido").value("AGUARDANDO_PAGAMENTO"));
+	
+		public void testEstoqueInsuficienteNaoBaixaNada() throws Exception {
+			Long pedido = id(post("/api/pedido/salvarComItens", pedidoJson(null, "PED-INS-" + sufixo,
+					List.of(item(idProdutoA, 2, 0), item(idProdutoB, 5, 0)))).andExpect(status().isOk()));
+			
+			/* Pagamento e separação não mexem no estoque: a falta só aparece no faturamento */
+			avancarAte(pedido, "PAGAMENTO_APROVADO", "EM_SEPARACAO", "SEPARADO");
+			patchStatus(pedido, "FATURADO", token).andExpect(status().isBadRequest());
+			
+			/* Transação desfeita: nenhum produto foi baixado e o status continua SEPARADO */
+			assertEquals(10.0, estoque(idProdutoA));
+			assertEquals(2.0, estoque(idProdutoB));
+			get("/api/pedido/buscarPorId/{id}", pedido).andExpect(jsonPath("$.statusPedido").value("SEPARADO"));
 	}
 
-	@Test
+		@Test
 	@Order(9)
-	public void testVendaDaUltimaUnidadeZeraEstoque() throws Exception {
-		Long pedido = id(post("/api/pedido/salvarComItens", pedidoJson(null, "PED-ULT-" + sufixo,
-				List.of(item(idProdutoB, 2, 0)))).andExpect(status().isOk()));
-		patchStatus(pedido, "PAGAMENTO_APROVADO", token).andExpect(status().isOk());
-		assertEquals(0.0, estoque(idProdutoB));
-
-		get("/api/produto/estoqueBaixo").andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.hasItem(idProdutoB.intValue())));
+	
+		public void testVendaDaUltimaUnidadeZeraEstoque() throws Exception {
+			Long pedido = id(post("/api/pedido/salvarComItens", pedidoJson(null, "PED-ULT-" + sufixo,
+					List.of(item(idProdutoB, 2, 0)))).andExpect(status().isOk()));
+			avancarAte(pedido, "PAGAMENTO_APROVADO", "EM_SEPARACAO", "SEPARADO", "FATURADO");
+			assertEquals(0.0, estoque(idProdutoB));
+			
+			get("/api/produto/estoqueBaixo").andExpect(status().isOk())
+					.andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.hasItem(idProdutoB.intValue())));
 	}
 
-	@Test
+		@Test
 	@Order(10)
 	public void testItemPedidoAntigoCalculaTotais() throws Exception {
 		Long pedido = id(post("/api/pedido/salvarComItens", pedidoJson(null, "PED-LEG-" + sufixo,
@@ -210,7 +224,13 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 	}
 
 
-	private Map<String, Object> pedidoTipo(String numero, String tipo, List<Map<String, Object>> itens) {
+	private void avancarAte(Long pedido, String... statusSeguintes) throws Exception {
+			for (String status : statusSeguintes) {
+				patchStatus(pedido, status, token).andExpect(status().isOk());
+			}
+		}
+
+		private Map<String, Object> pedidoTipo(String numero, String tipo, List<Map<String, Object>> itens) {
 		Map<String, Object> json = pedidoJson(null, numero, itens);
 		json.put("tipoPedido", tipo);
 		return json;
@@ -223,43 +243,57 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 
 	@Test
 	@Order(11)
-	public void testPedidoDeCompraEntraNoEstoqueEEstornaNoCancelamento() throws Exception {
-		double antes = estoque(idProdutoB);
-		Long compra = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-COM-" + sufixo, "COMPRA",
-				List.of(item(idProdutoB, 5, 0)))).andExpect(status().isOk()));
-
-		/* Item de compra usa o preço de custo (10,00), não o de venda (20,00) */
-		get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.subTotal").value(50.0))
-				.andExpect(jsonPath("$.total").value(60.0));
-
-		patchStatus(compra, "PAGAMENTO_APROVADO", token).andExpect(status().isOk());
-		assertEquals(antes + 5, estoque(idProdutoB));
-		assertEquals(1, jdbcTemplate.queryForObject(
-				"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'ENTRADA_COMPRA'",
-				Integer.class, compra));
-
-		patchStatus(compra, "CANCELADO", token).andExpect(status().isOk());
+	
+		public void testPedidoDeCompraEntraNoEstoqueEEstornaNoCancelamento() throws Exception {
+			double antes = estoque(idProdutoB);
+			Long compra = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-COM-" + sufixo, "COMPRA",
+					List.of(item(idProdutoB, 5, 0)))).andExpect(status().isOk()));
+			
+			/* Item de compra usa o preço de custo (10,00), não o de venda (20,00) */
+			get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.subTotal").value(50.0))
+					.andExpect(jsonPath("$.total").value(60.0));
+			
+			/* Compra paga não mexe no estoque: a entrada é no recebimento (regra de mercado, 2026-12-10) */
+			patchStatus(compra, "PAGAMENTO_APROVADO", token).andExpect(status().isOk());
+			assertEquals(antes, estoque(idProdutoB));
+			
+			patchStatus(compra, "RECEBIDO", token)
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.estoqueBaixado").value(true));
+			assertEquals(antes + 5, estoque(idProdutoB));
+			assertEquals(1, jdbcTemplate.queryForObject(
+					"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'ENTRADA_COMPRA'",
+					Integer.class, compra));
+			
+			/* Devolução ao fornecedor: o estoque volta a sair (decisão de 2026-12-10, P35) */
+		patchStatus(compra, "DEVOLVIDO", token)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.estoqueBaixado").value(false));
 		assertEquals(antes, estoque(idProdutoB));
 		assertEquals(1, jdbcTemplate.queryForObject(
 				"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'SAIDA_DEVOLUCAO_FORNECEDOR'",
 				Integer.class, compra));
+
+		/* Devolvido é final para compra */
+		patchStatus(compra, "CANCELADO", token).andExpect(status().isBadRequest());
 	}
 
-	@Test
+		@Test
 	@Order(12)
-	public void testPedidoDeBrindeSaiDoEstoque() throws Exception {
-		double antes = estoque(idProdutoA);
-		Long brinde = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-BRI-" + sufixo, "BRINDE",
-				List.of(item(idProdutoA, 2, 0)))).andExpect(status().isOk()));
-
-		patchStatus(brinde, "PAGAMENTO_APROVADO", token).andExpect(status().isOk());
-		assertEquals(antes - 2, estoque(idProdutoA));
-		assertEquals(1, jdbcTemplate.queryForObject(
-				"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'SAIDA_BRINDE'",
-				Integer.class, brinde));
+	
+		public void testPedidoDeBrindeSaiDoEstoque() throws Exception {
+			double antes = estoque(idProdutoA);
+			Long brinde = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-BRI-" + sufixo, "BRINDE",
+					List.of(item(idProdutoA, 2, 0)))).andExpect(status().isOk()));
+			
+			avancarAte(brinde, "PAGAMENTO_APROVADO", "EM_SEPARACAO", "SEPARADO", "FATURADO");
+			assertEquals(antes - 2, estoque(idProdutoA));
+			assertEquals(1, jdbcTemplate.queryForObject(
+					"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'SAIDA_BRINDE'",
+					Integer.class, brinde));
 	}
 
-	@Test
+		@Test
 	@Order(13)
 	public void testMovimentacaoManualDeCompraEBrinde() throws Exception {
 		double antes = estoque(idProdutoA);
@@ -340,8 +374,203 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		assertEquals(7.0, estoque(novo));
 	}
 
+	/*Compra recebida em partes: cada entrega soma no estoque e o pedido só vai para RECEBIDO quando nada mais falta (regra 111)*/
+	@Test
+	@Order(13)
+	public void testCompraRecebidaEmPartes() throws Exception {
+		double antes = estoque(idProdutoB);
+		Long compra = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-PAR-" + sufixo, "COMPRA",
+				List.of(item(idProdutoB, 5, 0)))).andExpect(status().isOk()));
+		avancarAte(compra, "PAGAMENTO_APROVADO");
+		Long itemId = idItem(compra);
+
+		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 2))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"))
+				.andExpect(jsonPath("$.itens[0].quantidadeRecebida").value(2.0))
+				.andExpect(jsonPath("$.itens[0].quantidadePendente").value(3.0));
+		assertEquals(antes + 2, estoque(idProdutoB));
+
+		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 3))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.statusPedido").value("RECEBIDO"))
+				.andExpect(jsonPath("$.estoqueBaixado").value(true))
+				.andExpect(jsonPath("$.itens[0].quantidadePendente").value(0.0));
+		assertEquals(antes + 5, estoque(idProdutoB));
+		assertEquals(2, movimentosDoPedido(compra, "ENTRADA_COMPRA"));
+
+		/* Nada mais pendente: não recebe de novo */
+		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 1)).andExpect(status().isBadRequest());
+		assertEquals(antes + 5, estoque(idProdutoB));
+	}
+
+	/*Parte recebida não passa do pendente e impede cancelamento; RECEBIDO manual recebe o restante*/
+	@Test
+	@Order(14)
+	public void testRecebimentoParcialNaoPassaDoPendenteNemCancela() throws Exception {
+		double antes = estoque(idProdutoB);
+		Long compra = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-PARC-" + sufixo, "COMPRA",
+				List.of(item(idProdutoB, 4, 0)))).andExpect(status().isOk()));
+		avancarAte(compra, "PAGAMENTO_APROVADO");
+		Long itemId = idItem(compra);
+
+		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 5)).andExpect(status().isBadRequest());
+		assertEquals(antes, estoque(idProdutoB));
+
+		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 1)).andExpect(status().isOk());
+		/* Com parte já no estoque, não cancela: o que entrou não tem como sair pelo cancelamento */
+		patchStatus(compra, "CANCELADO", token).andExpect(status().isBadRequest());
+		get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"));
+		assertEquals(antes + 1, estoque(idProdutoB));
+
+		/* RECEBIDO manual recebe o que falta, de uma vez */
+		patchStatus(compra, "RECEBIDO", token).andExpect(status().isOk());
+		assertEquals(antes + 4, estoque(idProdutoB));
+		assertEquals(2, movimentosDoPedido(compra, "ENTRADA_COMPRA"));
+	}
+
+	/*Recebimento só para compra paga, e só com item do próprio pedido*/
+	@Test
+	@Order(15)
+	public void testRecebimentoSoDeCompraPagaEItemDoProprioPedido() throws Exception {
+		double antes = estoque(idProdutoA);
+		Long venda = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-RV-" + sufixo, "VENDA",
+				List.of(item(idProdutoA, 1, 0)))).andExpect(status().isOk()));
+		Long itemVenda = idItem(venda);
+		post("/api/pedido/receberItens/" + venda, recebimento(itemVenda, 1)).andExpect(status().isBadRequest());
+
+		Long compra = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-RC-" + sufixo, "COMPRA",
+				List.of(item(idProdutoA, 2, 0)))).andExpect(status().isOk()));
+		avancarAte(compra, "PAGAMENTO_APROVADO");
+		post("/api/pedido/receberItens/" + compra, recebimento(itemVenda, 1)).andExpect(status().isBadRequest());
+		assertEquals(antes, estoque(idProdutoA));
+	}
+
+	/*Reembolso só para cancelado que foi pago (matriz de mercado, 2026-12-10)*/
+	@Test
+	@Order(16)
+	public void testReembolsoSoDeCanceladoPago() throws Exception {
+		Long naoPago = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-RNP-" + sufixo, "VENDA",
+				List.of(item(idProdutoA, 1, 0)))).andExpect(status().isOk()));
+		patchStatus(naoPago, "CANCELADO", token).andExpect(status().isOk());
+		patchStatus(naoPago, "REEMBOLSADO", token).andExpect(status().isBadRequest());
+
+		Long pago = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-RP-" + sufixo, "VENDA",
+				List.of(item(idProdutoA, 1, 0)))).andExpect(status().isOk()));
+		avancarAte(pago, "PAGAMENTO_APROVADO");
+		patchStatus(pago, "CANCELADO", token).andExpect(status().isOk());
+		patchStatus(pago, "REEMBOLSADO", token)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.statusPedido").value("REEMBOLSADO"));
+	}
+
+	/*Reserva tira do disponível para venda sem sair do físico; liberar devolve ao disponível (regra 113)*/
+	@Test
+	@Order(17)
+	public void testReservaTiraDoDisponivelEmVenda() throws Exception {
+		/* Estoque de teste para a reserva; desfeito no fim */
+		post("/api/movimentacaoProduto/salvar", movimentacaoJson("ENTRADA_AJUSTE", 5, idProdutoA)).andExpect(status().isOk());
+		double fisico = estoque(idProdutoA);
+
+		post("/api/movimentacaoProduto/salvar", movimentacaoJson("RESERVA_ESTOQUE", fisico - 1, idProdutoA)).andExpect(status().isOk());
+		assertEquals(fisico, estoque(idProdutoA));
+		assertEquals(fisico - 1, reservado(idProdutoA));
+
+		/* Só sobrou 1 disponível: venda de 2 não faturada */
+		Long venda = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-RES-" + sufixo, "VENDA",
+				List.of(item(idProdutoA, 2, 0)))).andExpect(status().isOk()));
+		avancarAte(venda, "PAGAMENTO_APROVADO", "EM_SEPARACAO", "SEPARADO");
+		patchStatus(venda, "FATURADO", token).andExpect(status().isBadRequest());
+		assertEquals(fisico, estoque(idProdutoA));
+
+		/* Liberada a reserva, a venda sai */
+		post("/api/movimentacaoProduto/salvar", movimentacaoJson("LIBERACAO_RESERVA", fisico - 1, idProdutoA)).andExpect(status().isOk());
+		assertEquals(0, reservado(idProdutoA));
+		patchStatus(venda, "FATURADO", token).andExpect(status().isOk());
+		assertEquals(fisico - 2, estoque(idProdutoA));
+
+		/* Desfaz o teste: cancela a venda (devolve 2) e tira o estoque de teste */
+		patchStatus(venda, "CANCELADO", token).andExpect(status().isOk());
+		post("/api/movimentacaoProduto/salvar", movimentacaoJson("SAIDA_AJUSTE", 5, idProdutoA)).andExpect(status().isOk());
+	}
+
+	/*Bonificação é saída no faturamento e volta no cancelamento (regra 113)*/
+	@Test
+	@Order(18)
+	public void testBonificacaoBaixaNoFaturamentoEEstornaNoCancelamento() throws Exception {
+		post("/api/movimentacaoProduto/salvar", movimentacaoJson("ENTRADA_AJUSTE", 2, idProdutoB)).andExpect(status().isOk());
+		double antes = estoque(idProdutoB);
+
+		Long bonificacao = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-BON-" + sufixo, "BONIFICACAO",
+				List.of(item(idProdutoB, 2, 0)))).andExpect(status().isOk()));
+		avancarAte(bonificacao, "PAGAMENTO_APROVADO", "EM_SEPARACAO", "SEPARADO");
+		assertEquals(antes, estoque(idProdutoB));
+
+		patchStatus(bonificacao, "FATURADO", token).andExpect(status().isOk());
+		assertEquals(antes - 2, estoque(idProdutoB));
+		assertEquals(1, movimentosDoPedido(bonificacao, "SAIDA_BONIFICACAO"));
+
+		patchStatus(bonificacao, "CANCELADO", token).andExpect(status().isOk());
+		assertEquals(antes, estoque(idProdutoB));
+		assertEquals(1, movimentosDoPedido(bonificacao, "ENTRADA_AJUSTE"));
+
+		post("/api/movimentacaoProduto/salvar", movimentacaoJson("SAIDA_AJUSTE", 2, idProdutoB)).andExpect(status().isOk());
+	}
+
+	/*Painel conta só venda: compra, brinde e bonificação ficam fora mesmo com status de venda (regra 115)*/
+	@Test
+	@Order(19)
+	public void testPainelContaSoVenda() throws Exception {
+		long antes = totalVendasNoPainel();
+
+		Long venda = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-PV-" + sufixo, "VENDA",
+				List.of(item(idProdutoA, 1, 0)))).andExpect(status().isOk()));
+		avancarAte(venda, "PAGAMENTO_APROVADO");
+
+		Long compra = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-PC-" + sufixo, "COMPRA",
+				List.of(item(idProdutoB, 1, 0)))).andExpect(status().isOk()));
+		avancarAte(compra, "PAGAMENTO_APROVADO");
+
+		Long brinde = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-PB-" + sufixo, "BRINDE",
+				List.of(item(idProdutoA, 1, 0)))).andExpect(status().isOk()));
+		avancarAte(brinde, "PAGAMENTO_APROVADO");
+
+		Long bonificacao = id(post("/api/pedido/salvarComItens", pedidoTipo("PED-PBO-" + sufixo, "BONIFICACAO",
+				List.of(item(idProdutoA, 1, 0)))).andExpect(status().isOk()));
+		avancarAte(bonificacao, "PAGAMENTO_APROVADO");
+
+		assertEquals(antes + 1, totalVendasNoPainel());
+	}
+
+	private long totalVendasNoPainel() throws Exception {
+		String corpo = get("/api/dashboard/resumo").andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"totalVendas\":(\\d+)").matcher(corpo);
+		assertEquals(true, m.find(), "resposta do painel sem totalVendas: " + corpo);
+		return Long.parseLong(m.group(1));
+	}
+
+	private double reservado(Long produtoId) {
+		return jdbcTemplate.queryForObject("select estoque_reservado from produto where id = ?", Double.class, produtoId);
+	}
+
+	private Map<String, Object> recebimento(Long itemId, double quantidade) {
+		return mapa("itens", List.of(mapa("itemId", itemId, "quantidade", quantidade)));
+	}
+
+	private Long idItem(Long pedido) {
+		return jdbcTemplate.queryForObject("select id from item_pedido where pedido_id = ?", Long.class, pedido);
+	}
+
+	private int movimentosDoPedido(Long pedido, String tipo) {
+		return jdbcTemplate.queryForObject(
+				"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = ?",
+				Integer.class, pedido, tipo);
+	}
+
 	private org.springframework.test.web.servlet.ResultActions patchStatus(Long id, String status, String tokenUsuario)
 			throws Exception {
-		return comToken(tokenUsuario, MockMvcRequestBuilders.patch("/api/pedido/alterarStatus/{id}/{s}", id, status), null);
+		/* Cancelar exige motivo (P19) */
+		Object corpo = "CANCELADO".equals(status) ? mapa("motivo", "Teste de cancelamento") : null;
+		return comToken(tokenUsuario, MockMvcRequestBuilders.patch("/api/pedido/alterarStatus/{id}/{s}", id, status), corpo);
 	}
 }

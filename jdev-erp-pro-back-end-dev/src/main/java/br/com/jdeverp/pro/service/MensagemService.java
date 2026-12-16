@@ -54,6 +54,10 @@ public class MensagemService {
 		mensagem.setChamado(validarChamado(mensagem.getChamado(), empresaId));
 		mensagem.setAtendente(validarUsuario(mensagem.getAtendente(), empresaId));
 		mensagem.setCliente(validarUsuario(mensagem.getCliente(), empresaId));
+		/* O autor é sempre quem está logado (P27): o autor vindo do request é ignorado */
+		Usuario autor = new Usuario();
+		autor.setId(usuarioLogadoService.getUsuarioLogadoId());
+		mensagem.setAutor(validarUsuario(autor, empresaId));
 		mensagem.setDataEnvio(LocalDate.now());
 		mensagem.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		return converterParaDto(mensagemRepository.saveAndFlush(mensagem));
@@ -299,6 +303,10 @@ public class MensagemService {
 		dto.setAtendenteNome(DtoUtil.nomeUsuario(mensagem.getAtendente()));
 		dto.setClienteId(mensagem.getCliente().getId());
 		dto.setClienteNome(DtoUtil.nomeUsuario(mensagem.getCliente()));
+		if (mensagem.getAutor() != null) {
+			dto.setAutorId(mensagem.getAutor().getId());
+			dto.setAutorNome(DtoUtil.nomeUsuario(mensagem.getAutor()));
+		}
 		dto.setEmpresaId(mensagem.getEmpresa().getId());
 		return dto;
 	}

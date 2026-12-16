@@ -19,7 +19,7 @@ import io.jsonwebtoken.security.Keys;
  * Tokens JWT da sessão. Há dois tipos, na claim {@code type}:
  * <ul>
  * <li>{@link #TIPO_ACESSO}: vai no header {@code Authorization}. Vida curta (padrão 15 min).</li>
- * <li>{@link #TIPO_REFRESH}: só serve para pedir um novo par em {@code /api/usuario/refresh}. Vida longa (padrão 7 dias).</li>
+ * <li>{@link #TIPO_REFRESH}: só serve para pedir um novo par em {@code /api/usuario/refresh}. Vida longa (padrão 8 h).</li>
  * </ul>
  * Os dois ficam gravados no usuário ({@code token_sessao} e {@code refresh_token}), então só vale a sessão mais recente.
  */
@@ -35,7 +35,7 @@ public class JwtService {
 	@Value("${jwt.access-expiration:900000}")
 	private Long accessExpiration;
 
-	@Value("${jwt.refresh-expiration:604800000}")
+	@Value("${jwt.refresh-expiration:28800000}")
 	private Long refreshExpiration;
 
 	/**

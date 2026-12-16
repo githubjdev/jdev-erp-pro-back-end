@@ -77,12 +77,9 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 
 	@Test
 	@Order(3)
-	public void testAtualizar() throws Exception {
+	public void testAtualizarRecusadaPorSerImutavel() throws Exception {
 		post("/api/movimentacaoProduto/atualizar", movimentacaoJson(idMovimentacao, "SAIDA_VENDA", 2, idPedido))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idMovimentacao))
-				.andExpect(jsonPath("$.quantidade").value(2.0))
-				.andExpect(jsonPath("$.numeroPedido").value(numeroPedido));
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test
@@ -151,9 +148,7 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 	@Test
 	@Order(10)
 	public void testDeletarPorPedido() throws Exception {
-		delete("/api/movimentacaoProduto/deletarPorPedido/" + idMovimentacao + "/" + idPedido)
-				.andExpect(status().isOk())
-				.andExpect(content().string("Movimentação de produto deletada com sucesso."));
+		/*Movimentação é imutável: exclusão recusada, a correção é outro lançamento*/
 		delete("/api/movimentacaoProduto/deletarPorPedido/" + idMovimentacao + "/" + idPedido)
 				.andExpect(status().isBadRequest());
 	}
@@ -164,8 +159,7 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 		Long id = id(post("/api/movimentacaoProduto/salvar", movimentacaoJson(null, "ENTRADA_COMPRA", 3, null))
 				.andExpect(status().isOk()));
 		delete("/api/movimentacaoProduto/deletar/" + id)
-				.andExpect(status().isOk())
-				.andExpect(content().string("Movimentação de produto deletada com sucesso."));
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test

@@ -46,6 +46,9 @@ public class TestPessoaService {
 	@Mock
 	private UsuarioLogadoService usuarioLogadoService;
 
+	@Mock
+	private br.com.jdeverp.pro.repository.ClienteFuncionarioRepository clienteFuncionarioRepository;
+
 	@InjectMocks
 	private PessoaService pessoaService;
 
@@ -123,6 +126,41 @@ public class TestPessoaService {
 		PessoaDTO dto = pessoaService.atualizar(pessoa(5L, null));
 
 		assertEquals(cadastro, dto.getDataCadastro());
+	}
+
+	/*Reativar cliente/funcionário sem vaga no plano é recusado; com vaga, passa (regra 116)*/
+	@Test
+	public void testAtualizarReativarRecusadoAcimaDoLimiteDoPlano() {
+		Pessoa inativa = pessoa(5L, LocalDate.of(2025, 3, 10));
+		inativa.setAtivo(false);
+		when(pessoaRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(inativa));
+		when(clienteFuncionarioRepository.existeParaPessoa(5L, EMPRESA_ID)).thenReturn(true);
+		when(usuarioLogadoService.limiteClienteDoPlano(EMPRESA_ID)).thenReturn(Optional.of(2));
+		when(clienteFuncionarioRepository.totalAtivos(EMPRESA_ID)).thenReturn(2L);
+		Pessoa reativacao = pessoa(5L, null);
+		reativacao.setAtivo(true);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> pessoaService.atualizar(reativacao));
+
+		assertTrue(erro.getMessage().contains("limite já foi atingido"));
+		verify(pessoaRepository, never()).saveAndFlush(any(Pessoa.class));
+	}
+
+	@Test
+	public void testAtualizarReativarPermitidoComVagaNoPlano() {
+		Pessoa inativa = pessoa(5L, LocalDate.of(2025, 3, 10));
+		inativa.setAtivo(false);
+		when(pessoaRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(inativa));
+		when(clienteFuncionarioRepository.existeParaPessoa(5L, EMPRESA_ID)).thenReturn(true);
+		when(usuarioLogadoService.limiteClienteDoPlano(EMPRESA_ID)).thenReturn(Optional.of(2));
+		when(clienteFuncionarioRepository.totalAtivos(EMPRESA_ID)).thenReturn(1L);
+		when(pessoaRepository.saveAndFlush(any(Pessoa.class))).thenAnswer(i -> i.getArgument(0));
+		Pessoa reativacao = pessoa(5L, null);
+		reativacao.setAtivo(true);
+
+		PessoaDTO dto = pessoaService.atualizar(reativacao);
+
+		assertTrue(dto.getAtivo());
 	}
 
 	@Test

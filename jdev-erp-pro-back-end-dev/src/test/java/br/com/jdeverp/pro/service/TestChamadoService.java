@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -32,11 +33,13 @@ import br.com.jdeverp.pro.enums.StatusChamado;
 import br.com.jdeverp.pro.enums.TipoChamado;
 import br.com.jdeverp.pro.exception.MsgApiException;
 import br.com.jdeverp.pro.model.Chamado;
+import br.com.jdeverp.pro.model.ChamadoStatusHistorico;
 import br.com.jdeverp.pro.model.ClienteFuncionario;
 import br.com.jdeverp.pro.model.Empresa;
 import br.com.jdeverp.pro.model.Pessoa;
 import br.com.jdeverp.pro.model.Usuario;
 import br.com.jdeverp.pro.repository.ChamadoRepository;
+import br.com.jdeverp.pro.repository.ChamadoStatusHistoricoRepository;
 import br.com.jdeverp.pro.repository.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,6 +56,9 @@ public class TestChamadoService {
 	@Mock
 	private UsuarioLogadoService usuarioLogadoService;
 
+	@Mock
+	private ChamadoStatusHistoricoRepository chamadoStatusHistoricoRepository;
+
 	@InjectMocks
 	private ChamadoService chamadoService;
 
@@ -64,6 +70,8 @@ public class TestChamadoService {
 		empresa.setId(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
+		/* Usuário logado padrão: o atendente (1), que também é quem muda o status nos testes */
+		lenient().when(usuarioLogadoService.getUsuarioLogado()).thenReturn(referencia(1L));
 	}
 
 	private static Usuario usuario(Long id, String nome) {
@@ -235,9 +243,10 @@ public class TestChamadoService {
 		assertEquals(StatusChamado.FECHADO, dto.getStatusChamado());
 		assertEquals(PrioridadeChamado.BAIXA, dto.getPrioridadeChamado());
 		assertEquals(TipoChamado.BUG, dto.getTipoChamado());
-		assertEquals(3L, dto.getFechadoUserId());
-		assertEquals("Fábio Fechou", dto.getFechadoUserNome());
-		assertEquals(LocalDate.of(2026, 11, 12), dto.getDataFechamento());
+		/* Quem fecha e quando é o sistema (P19): o fechadoUser e a data do request são ignorados */
+		assertEquals(1L, dto.getFechadoUserId());
+		assertEquals("Ana Atendente", dto.getFechadoUserNome());
+		assertEquals(LocalDate.now(), dto.getDataFechamento());
 		assertEquals(LocalDate.of(2026, 11, 1), dto.getDataAbertura());
 		verify(chamadoRepository).saveAndFlush(existente);
 	}
@@ -357,17 +366,125 @@ public class TestChamadoService {
 	}
 
 	@Test
-	public void testAtualizarFechadoPorUsuarioDeOutraEmpresa() {
+	public void testSalvarSempreComecaEmAbertoEGravaHistorico() {
+		usuariosDaEmpresa();
+		when(chamadoRepository.existePorTitulo("Impressora", EMPRESA_ID)).thenReturn(false);
+		when(chamadoRepository.saveAndFlush(any(Chamado.class))).thenAnswer(i -> i.getArgument(0));
+		Chamado pedidoDeFechar = chamado(null, "Impressora");
+		pedidoDeFechar.setStatusChamado(StatusChamado.FECHADO);
+
+		ChamadoDTO dto = chamadoService.salvar(pedidoDeFechar);
+
+		/* O status do request é ignorado: todo chamado nasce em ABERTO (P19) */
+		assertEquals(StatusChamado.ABERTO, dto.getStatusChamado());
+		ArgumentCaptor<ChamadoStatusHistorico> historico = ArgumentCaptor.forClass(ChamadoStatusHistorico.class);
+		verify(chamadoStatusHistoricoRepository).saveAndFlush(historico.capture());
+		assertNull(historico.getValue().getStatusAnterior());
+		assertEquals(StatusChamado.ABERTO, historico.getValue().getStatusNovo());
+		assertEquals(1L, historico.getValue().getUsuario().getId());
+	}
+
+	@Test
+	public void testCancelarSemMotivoRecusa() {
 		usuariosDaEmpresa();
 		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(salvo(5L, "Antigo")));
-		when(usuarioRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
 		Chamado alteracao = chamado(5L, "Antigo");
-		alteracao.setFechadoUser(referencia(99L));
+		alteracao.setStatusChamado(StatusChamado.CANCELADO);
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> chamadoService.atualizar(alteracao));
 
-		assertEquals("Usuário relacionado não encontrado para a empresa logada.", erro.getMessage());
+		assertEquals("Informe o motivo do cancelamento do chamado.", erro.getMessage());
 		verify(chamadoRepository, never()).saveAndFlush(any());
+		verifyNoInteractions(chamadoStatusHistoricoRepository);
+	}
+
+	@Test
+	public void testCancelarComMotivoGravaQuemQuandoEOMotivo() {
+		usuariosDaEmpresa();
+		Chamado existente = salvo(5L, "Antigo");
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(chamadoRepository.saveAndFlush(existente)).thenReturn(existente);
+		Chamado alteracao = chamado(5L, "Antigo");
+		alteracao.setStatusChamado(StatusChamado.CANCELADO);
+		alteracao.setMotivo("  Cliente desistiu  ");
+
+		ChamadoDTO dto = chamadoService.atualizar(alteracao);
+
+		assertEquals(StatusChamado.CANCELADO, dto.getStatusChamado());
+		ArgumentCaptor<ChamadoStatusHistorico> historico = ArgumentCaptor.forClass(ChamadoStatusHistorico.class);
+		verify(chamadoStatusHistoricoRepository).saveAndFlush(historico.capture());
+		assertEquals(StatusChamado.ABERTO, historico.getValue().getStatusAnterior());
+		assertEquals(StatusChamado.CANCELADO, historico.getValue().getStatusNovo());
+		assertEquals("Cliente desistiu", historico.getValue().getMotivo());
+		assertEquals(1L, historico.getValue().getUsuario().getId());
+	}
+
+	@Test
+	public void testReabrirSemMotivoRecusa() {
+		usuariosDaEmpresa();
+		Chamado existente = salvo(5L, "Antigo");
+		existente.setStatusChamado(StatusChamado.RESOLVIDO);
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		Chamado alteracao = chamado(5L, "Antigo");
+		alteracao.setStatusChamado(StatusChamado.EM_ATENDIMENTO);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> chamadoService.atualizar(alteracao));
+
+		assertEquals("Informe o motivo da reabertura do chamado.", erro.getMessage());
+		verify(chamadoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testReabrirComMotivoPermitido() {
+		usuariosDaEmpresa();
+		Chamado existente = salvo(5L, "Antigo");
+		existente.setStatusChamado(StatusChamado.RESOLVIDO);
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(chamadoRepository.saveAndFlush(existente)).thenReturn(existente);
+		Chamado alteracao = chamado(5L, "Antigo");
+		alteracao.setStatusChamado(StatusChamado.EM_ATENDIMENTO);
+		alteracao.setMotivo("Problema voltou");
+
+		ChamadoDTO dto = chamadoService.atualizar(alteracao);
+
+		assertEquals(StatusChamado.EM_ATENDIMENTO, dto.getStatusChamado());
+		verify(chamadoStatusHistoricoRepository).saveAndFlush(any(ChamadoStatusHistorico.class));
+	}
+
+	@Test
+	public void testFecharPreencheDataEUsuarioDoSistemaIgnorandoORequest() {
+		usuariosDaEmpresa();
+		Chamado existente = salvo(5L, "Antigo");
+		existente.setStatusChamado(StatusChamado.RESOLVIDO);
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(chamadoRepository.saveAndFlush(existente)).thenReturn(existente);
+		Chamado alteracao = chamado(5L, "Antigo");
+		alteracao.setStatusChamado(StatusChamado.FECHADO);
+		/* Data e usuário do request são ignorados: quem fecha e quando é o sistema */
+		alteracao.setFechadoUser(usuario(3L, "Fábio Fechou"));
+		alteracao.setDataFechamento(LocalDate.of(2000, 1, 1));
+
+		ChamadoDTO dto = chamadoService.atualizar(alteracao);
+
+		assertEquals(StatusChamado.FECHADO, dto.getStatusChamado());
+		assertEquals(LocalDate.now(), existente.getDataFechamento());
+		assertEquals(1L, existente.getFechadoUser().getId());
+	}
+
+	@Test
+	public void testAtualizarSemMudarStatusNaoGravaHistorico() {
+		usuariosDaEmpresa();
+		Chamado existente = salvo(5L, "Antigo");
+		when(chamadoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(chamadoRepository.saveAndFlush(existente)).thenReturn(existente);
+		Chamado alteracao = chamado(5L, "Novo título");
+		alteracao.setStatusChamado(null);
+
+		ChamadoDTO dto = chamadoService.atualizar(alteracao);
+
+		/* Status nulo no request significa "não mudar" */
+		assertEquals(StatusChamado.ABERTO, dto.getStatusChamado());
+		verifyNoInteractions(chamadoStatusHistoricoRepository);
 	}
 
 	@Test

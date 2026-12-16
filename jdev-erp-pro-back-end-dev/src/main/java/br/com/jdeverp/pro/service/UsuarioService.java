@@ -86,6 +86,10 @@ public class UsuarioService {
 			throw new MsgApiException("Empresa bloqueada, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
 		}
 
+		if(usuario.bloqueadoPorPlano(java.time.LocalDate.now())) {
+			throw new MsgApiException("Plano da empresa inativo ou vencido, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
+		}
+
 
 		boolean senhaValida = passwordEncoder.matches(dto.getSenha(), usuario.getSenha());
 
@@ -109,8 +113,10 @@ public class UsuarioService {
 	 * Renova o par de tokens com o refresh token (rotação): o refresh usado vira inválido e o novo
 	 * token de acesso substitui o anterior. Recusa com 401 se o refresh não vale, se não é o da
 	 * sessão atual, ou se o usuário ou a empresa estão bloqueados.
+	 * Refresh válido que não é o da sessão é reuso: a sessão inteira é encerrada (P28).
+	 * noRollbackFor: a exceção de reuso não pode desfazer a limpeza da sessão.
 	 */
-	@Transactional
+	@Transactional(noRollbackFor = MsgApiException.class)
 	public TokenDTO renovarToken(String refreshToken) {
 		if (refreshToken == null || refreshToken.isBlank()) {
 			throw new MsgApiException(MSG_SESSAO_ENCERRADA, HttpStatus.UNAUTHORIZED);
@@ -142,9 +148,10 @@ public class UsuarioService {
 			throw new MsgApiException("Empresa bloqueada, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
 		}
 
-		/* Só o refresh gravado na sessão atual vale: um usado antes, ou de um login mais antigo, é recusado */
+		/* Só o refresh gravado na sessão atual vale. Um refresh válido que não é esse já foi trocado (reuso): zera a sessão (P28) */
 		if (!refreshToken.equals(usuario.getRefreshToken())) {
-			throw new MsgApiException("Sessão encerrada ou substituída por um novo login, faça login novamente.",
+			usuarioRepository.updateSessaoLogin(usuario.getId(), null, null, usuario.getEmpresa().getId());
+			throw new MsgApiException("Refresh token reutilizado: sessão encerrada por segurança, faça login novamente.",
 					HttpStatus.UNAUTHORIZED);
 		}
 
@@ -192,9 +199,10 @@ public class UsuarioService {
 			return;
 		}
 
-		if (usuarioRepository.total(empresaId) >= limite.get()) {
+		/*Bloqueado não conta: só usuário liberado ocupa vaga (P33, decisão 2026-12-10)*/
+		if (usuarioRepository.totalLiberados(empresaId) >= limite.get()) {
 			throw new MsgApiException("O plano da empresa permite até " + limite.get()
-					+ " usuário(s) e o limite já foi atingido. Troque de plano para cadastrar mais.");
+					+ " usuário(s) liberados e o limite já foi atingido. Troque de plano para cadastrar mais.");
 		}
 	}
 
@@ -300,6 +308,10 @@ public class UsuarioService {
 		usuarioBanco.setClienteFuncionario(clienteFuncionario);
 		usuarioBanco.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		usuarioBanco.setLogin(usuarioDto.getLogin());
+		/*Liberar usuário bloqueado ocupa vaga: confere o limite do plano (regra 116)*/
+		if (!bloqueando && !Boolean.TRUE.equals(usuarioBanco.getLiberado())) {
+			validarLimiteUsuario(usuarioLogadoService.getEmpresaIdLogada());
+		}
 		usuarioBanco.setLiberado(usuarioDto.getLiberado());
 
 		usuarioBanco = usuarioRepository.saveAndFlush(usuarioBanco);

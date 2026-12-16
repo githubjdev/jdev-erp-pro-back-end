@@ -19,6 +19,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -58,12 +59,16 @@ public class Chamado extends EntidadeBase {
 	@ToString.Include
 	private PrioridadeChamado prioridadeChamado;
 	
-	@NotNull(message = "Status do chamado deve ser informado")
+	/* Sem @NotNull: a criação sempre começa em ABERTO (P19), e na atualização nulo significa "não mudar". A coluna continua NOT NULL. */
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	@ToString.Include
 	private StatusChamado statusChamado;
-	
+
+	/* Motivo da mudança de status: obrigatório no cancelamento e na reabertura. Não é coluna: vai para chamado_status_historico. */
+	@Transient
+	private String motivo;
+
 	/* Sem @NotNull: o service preenche com a data de hoje. A coluna continua NOT NULL. */
 	@Column(nullable = false)
 	@ToString.Include

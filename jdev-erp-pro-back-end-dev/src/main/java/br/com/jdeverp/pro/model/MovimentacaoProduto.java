@@ -65,9 +65,17 @@ public class MovimentacaoProduto extends EntidadeBase {
     private Produto produto;
 
 
+    /* Só o tipo CANCELAMENTO aponta para outra movimentação: a que ele estorna (regra 118). Uma só vez por movimentação. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "movimentacao_cancelada_id",
+            nullable = true,
+            foreignKey = @ForeignKey(value = ConstraintMode.CONSTRAINT,
+                  name = "movimentacao_cancelada_fk"))
+    private MovimentacaoProduto movimentacaoCancelada;
+
     /*Pode ser movimentação de perda, extravio, descarte e não ter ligação com pedido*/
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pedido_id", 
+    @JoinColumn(name = "pedido_id",
             nullable = true,
             foreignKey = @ForeignKey(value = ConstraintMode.CONSTRAINT, 
                   name = "pedido_fk"))

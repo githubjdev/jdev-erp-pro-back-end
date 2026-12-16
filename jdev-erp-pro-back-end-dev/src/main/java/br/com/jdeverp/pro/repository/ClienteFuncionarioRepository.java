@@ -23,6 +23,10 @@ public interface ClienteFuncionarioRepository extends JpaJdevRepository<ClienteF
     @Query("select c from ClienteFuncionario c where c.pessoa.id = :idPessoa and c.empresa.id = :idEmpresa")
     ClienteFuncionario findByPessoa(@Param("idPessoa") Long idPessoa, @Param("idEmpresa") Long idEmpresa);
 
+    /*Clientes/funcionários ativos (pessoa ativa) da empresa: é o que conta para o limite do plano (P33, decisão 2026-12-10)*/
+    @Query("select count(c.id) from ClienteFuncionario c where c.empresa.id = :idEmpresa and c.pessoa.ativo = true")
+    long totalAtivos(@Param("idEmpresa") Long idEmpresa);
+
 
     /*Busca por partes ou nome completo da pessoa relacionada e da empresa passada por parametro*/
     @Query("select c from ClienteFuncionario c where c.empresa.id = :idEmpresa "

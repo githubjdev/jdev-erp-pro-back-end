@@ -71,6 +71,10 @@ public class Produto extends EntidadeBase {
 	@ToString.Include
 	private Double estoque = 0.0;
 
+	/*Parte do estoque físico reservada (RESERVA_ESTOQUE): sai do disponível para venda, mas continua no físico. Só movimentação altera.*/
+	@Column(name = "estoque_reservado", nullable = false)
+	private Double estoqueReservado = 0.0;
+
 	@NotNull(message = "Estoque mínimo deve ser informado")
 	@Min(value = 1, message = "Estoque mínimo deve ser de no mínimo 1")
 	@Column(nullable = false)

@@ -11,6 +11,9 @@ public class ItemPedidoDTO {
 
 	private Long id;
 	private Double quantidade;
+	/*Só compra: quanto já entrou no estoque e quanto ainda falta receber*/
+	private Double quantidadeRecebida;
+	private Double quantidadePendente;
 	private BigDecimal precoUnitario;
 	private BigDecimal subTotal;
 	private BigDecimal desconto;

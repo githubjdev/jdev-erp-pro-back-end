@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import br.com.jdeverp.pro.enums.StatusPedido;
 import br.com.jdeverp.pro.enums.TipoMovimentacaoProduto;
+import br.com.jdeverp.pro.enums.TipoPedido;
 import br.com.jdeverp.pro.exception.MsgApiException;
 import br.com.jdeverp.pro.model.ItemPedido;
 import br.com.jdeverp.pro.model.Pedido;
@@ -100,20 +101,47 @@ public class TestPedidoCalculoService {
 	}
 
 	@Test
-	public void testMaquinaDeStatus() {
-		assertTrue(StatusPedido.AGUARDANDO_PAGAMENTO.podeIrPara(StatusPedido.PAGAMENTO_APROVADO));
-		assertTrue(StatusPedido.PAGAMENTO_RECUSADO.podeIrPara(StatusPedido.AGUARDANDO_PAGAMENTO));
-		assertTrue(StatusPedido.ENTREGUE.podeIrPara(StatusPedido.DEVOLVIDO));
-		assertFalse(StatusPedido.AGUARDANDO_PAGAMENTO.podeIrPara(StatusPedido.ENTREGUE));
-		assertFalse(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.PAGAMENTO_APROVADO));
-		assertFalse(StatusPedido.AGUARDANDO_PAGAMENTO.podeIrPara(null));
-		/* Estados finais não têm saída */
-		assertTrue(StatusPedido.CANCELADO.proximosPermitidos().isEmpty());
-		assertTrue(StatusPedido.REEMBOLSADO.proximosPermitidos().isEmpty());
+	public void testMaquinaDeStatusDeVenda() {
+		TipoPedido venda = TipoPedido.VENDA;
+		assertTrue(StatusPedido.AGUARDANDO_PAGAMENTO.podeIrPara(StatusPedido.PAGAMENTO_APROVADO, venda));
+		assertTrue(StatusPedido.PAGAMENTO_RECUSADO.podeIrPara(StatusPedido.AGUARDANDO_PAGAMENTO, venda));
+		assertTrue(StatusPedido.ENTREGUE.podeIrPara(StatusPedido.DEVOLVIDO, venda));
+		/* Retirada no balcão: faturado vai direto a entregue */
+		assertTrue(StatusPedido.FATURADO.podeIrPara(StatusPedido.ENTREGUE, venda));
+		/* Cancelar até o envio (P34); depois de enviado, não */
+		assertTrue(StatusPedido.FATURADO.podeIrPara(StatusPedido.CANCELADO, venda));
+		assertTrue(StatusPedido.AGUARDANDO_ENVIO.podeIrPara(StatusPedido.CANCELADO, venda));
+		assertFalse(StatusPedido.ENVIADO.podeIrPara(StatusPedido.CANCELADO, venda));
+		/* Reembolso de devolvido e de cancelado */
+		assertTrue(StatusPedido.DEVOLVIDO.podeIrPara(StatusPedido.REEMBOLSADO, venda));
+		assertTrue(StatusPedido.CANCELADO.podeIrPara(StatusPedido.REEMBOLSADO, venda));
+		/* Venda não usa recebimento nem pula separação */
+		assertFalse(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.RECEBIDO, venda));
+		assertFalse(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.FATURADO, venda));
+		assertFalse(StatusPedido.AGUARDANDO_PAGAMENTO.podeIrPara(StatusPedido.ENTREGUE, venda));
+		assertFalse(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.PAGAMENTO_APROVADO, venda));
+		assertFalse(StatusPedido.AGUARDANDO_PAGAMENTO.podeIrPara(null, venda));
+		/* Estados finais */
+		assertTrue(StatusPedido.REEMBOLSADO.proximosPermitidos(venda).isEmpty());
 		/* Todo status é tratado pelo switch (nenhum lança exceção) */
 		for (StatusPedido s : StatusPedido.values()) {
-			s.proximosPermitidos();
+			s.proximosPermitidos(venda);
+			s.proximosPermitidos(TipoPedido.COMPRA);
 		}
+	}
+
+	@Test
+	public void testMaquinaDeStatusDeCompra() {
+		TipoPedido compra = TipoPedido.COMPRA;
+		assertTrue(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.RECEBIDO, compra));
+		assertTrue(StatusPedido.RECEBIDO.podeIrPara(StatusPedido.DEVOLVIDO, compra));
+		assertTrue(StatusPedido.DEVOLVIDO.podeIrPara(StatusPedido.REEMBOLSADO, compra));
+		/* Compra paga não passa por separação, faturamento nem envio */
+		assertFalse(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.EM_SEPARACAO, compra));
+		assertFalse(StatusPedido.PAGAMENTO_APROVADO.podeIrPara(StatusPedido.FATURADO, compra));
+		/* Devolvida não volta a ser cancelada */
+		assertFalse(StatusPedido.DEVOLVIDO.podeIrPara(StatusPedido.CANCELADO, compra));
+		assertTrue(StatusPedido.CANCELADO.podeIrPara(StatusPedido.REEMBOLSADO, compra));
 	}
 
 	@Test

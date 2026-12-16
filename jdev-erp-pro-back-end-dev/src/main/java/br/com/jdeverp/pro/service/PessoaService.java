@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.jdeverp.pro.dto.PessoaDTO;
 import br.com.jdeverp.pro.exception.MsgApiException;
 import br.com.jdeverp.pro.model.Pessoa;
+import br.com.jdeverp.pro.repository.ClienteFuncionarioRepository;
 import br.com.jdeverp.pro.repository.PessoaRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -35,6 +36,9 @@ public class PessoaService {
 
 	@Autowired
 	private UsuarioLogadoService usuarioLogadoService;
+
+	@Autowired
+	private ClienteFuncionarioRepository clienteFuncionarioRepository;
 
 	@Transactional
 	public PessoaDTO salvar(Pessoa pessoa) {
@@ -63,10 +67,25 @@ public class PessoaService {
 			throw new MsgApiException("Já existe outra pessoa com o mesmo nome para a empresa logada.");
 		}
 
+		/*Reativar pessoa que é cliente/funcionário ocupa vaga: confere o limite do plano (regra 116)*/
+		if (!Boolean.TRUE.equals(existente.getAtivo()) && Boolean.TRUE.equals(pessoa.getAtivo())
+				&& clienteFuncionarioRepository.existeParaPessoa(pessoa.getId(), empresaId)) {
+			validarLimiteParaReativacao(empresaId);
+		}
+
 		pessoa.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		/*A data de cadastro não muda na edição (P20)*/
 		pessoa.setDataCadastro(existente.getDataCadastro());
 		return converterParaDto(pessoaRepository.saveAndFlush(pessoa));
+	}
+
+	/*Reativar cliente/funcionário sem vaga no plano é recusado (regra 116). Só o que está ativo ocupa vaga.*/
+	private void validarLimiteParaReativacao(Long empresaId) {
+		Optional<Integer> limite = usuarioLogadoService.limiteClienteDoPlano(empresaId);
+		if (limite.isPresent() && clienteFuncionarioRepository.totalAtivos(empresaId) >= limite.get()) {
+			throw new MsgApiException("O plano da empresa permite até " + limite.get()
+					+ " cliente(s)/funcionário(s) ativos e o limite já foi atingido. Desative outro cadastro ou troque de plano para reativar esta pessoa.");
+		}
 	}
 
 	public List<PessoaDTO> findAll(Long idEmpresa) {

@@ -29,6 +29,8 @@ import br.com.jdeverp.pro.model.Pessoa;
 import br.com.jdeverp.pro.model.Plano;
 import br.com.jdeverp.pro.repository.EmpresaRepository;
 import br.com.jdeverp.pro.repository.PlanoRepository;
+import br.com.jdeverp.pro.repository.UsuarioRepository;
+import br.com.jdeverp.pro.repository.ClienteFuncionarioRepository;
 import jakarta.persistence.EntityManager;
 
 /**
@@ -46,6 +48,12 @@ public class TestEmpresaService {
 
 	@Mock
 	private PlanoRepository planoRepository;
+
+	@Mock
+	private UsuarioRepository usuarioRepository;
+
+	@Mock
+	private ClienteFuncionarioRepository clienteFuncionarioRepository;
 
 	@Mock
 	private PessoaService pessoaService;
@@ -107,6 +115,8 @@ public class TestEmpresaService {
 			salva.setId(30L);
 			return salva;
 		});
+
+		when(usuarioRepository.total(30L)).thenReturn(3L);
 
 		EmpresaDTO dto = empresaService.salvar(requisicao(null));
 
@@ -202,6 +212,7 @@ public class TestEmpresaService {
 		when(planoRepository.findById(1L)).thenReturn(Optional.of(plano(1L, "PRO")));
 		when(entityManager.getReference(Pessoa.class, 5L)).thenReturn(pessoa(5L, "Nova Pessoa"));
 		when(empresaRepository.saveAndFlush(existente)).thenReturn(existente);
+		when(clienteFuncionarioRepository.total(OUTRA_EMPRESA)).thenReturn(7L);
 		Empresa alteracao = requisicao(OUTRA_EMPRESA);
 		/* Bloquear outra empresa (um cliente do SaaS) é permitido, mesmo que ela tenha admins */
 		alteracao.setBloqueio(true);

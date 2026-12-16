@@ -14,6 +14,8 @@ import br.com.jdeverp.pro.model.Pessoa;
 import br.com.jdeverp.pro.model.Plano;
 import br.com.jdeverp.pro.repository.EmpresaRepository;
 import br.com.jdeverp.pro.repository.PlanoRepository;
+import br.com.jdeverp.pro.repository.UsuarioRepository;
+import br.com.jdeverp.pro.repository.ClienteFuncionarioRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -36,6 +38,12 @@ public class EmpresaService {
 
 	@Autowired
 	private PlanoRepository planoRepository;
+
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private ClienteFuncionarioRepository clienteFuncionarioRepository;
 
 	@Autowired
 	private PessoaService pessoaService;
@@ -112,8 +120,6 @@ public class EmpresaService {
 
 		existente.setPlano(validarPlano(empresa.getPlano()));
 		existente.setPessoa(entityManager.getReference(Pessoa.class, empresa.getPessoa().getId()));
-		existente.setTotalUsuario(empresa.getTotalUsuario());
-		existente.setTotalCliente(empresa.getTotalCliente());
 		existente.setPlanoAtivo(empresa.getPlanoAtivo());
 		existente.setBloqueio(empresa.getBloqueio());
 		existente.setLogoMarca(empresa.getLogoMarca());
@@ -192,8 +198,9 @@ public class EmpresaService {
 		dto.setId(empresa.getId());
 		dto.setPlanoId(empresa.getPlano().getId());
 		dto.setPlanoNome(empresa.getPlano().getNome());
-		dto.setTotalUsuario(empresa.getTotalUsuario());
-		dto.setTotalCliente(empresa.getTotalCliente());
+		/*Totais calculados ao ler, com a contagem da empresa (P16, decidido em 2026-12-10)*/
+		dto.setTotalUsuario(Math.toIntExact(usuarioRepository.total(empresa.getId())));
+		dto.setTotalCliente(Math.toIntExact(clienteFuncionarioRepository.total(empresa.getId())));
 		dto.setPlanoAtivo(empresa.getPlanoAtivo());
 		dto.setBloqueio(empresa.getBloqueio());
 		dto.setLogoMarca(empresa.getLogoMarca());

@@ -18,6 +18,8 @@ public class MovimentacaoProdutoDTO {
 	private TipoMovimentacaoProduto tipoMovimentacaoProduto;
 	private Long produtoId;
 	private String produtoNome;
+	/* Preenchido só no cancelamento: a movimentação que ele estorna (regra 118) */
+	private Long movimentacaoCanceladaId;
 	private Long pedidoId;
 	private String numeroPedido;
 	private Long empresaId;

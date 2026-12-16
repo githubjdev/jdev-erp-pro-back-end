@@ -178,4 +178,22 @@ public class TestChamadoController extends TestContextoApi {
 		delete("/api/chamado/deletar/" + idChamado).andExpect(status().isBadRequest());
 	}
 
+	@Test
+	public void testCancelarChamadoExigeMotivoEGravaNoHistorico() throws Exception {
+		/* P19: cancelamento sem motivo é recusado; com motivo, passa */
+		String tituloCancelar = "Cancelar com motivo " + System.nanoTime();
+		Long idCancelar = id(post("/api/chamado/salvar", chamadoJson(null, tituloCancelar, "ABERTO", cliente.usuarioId()))
+				.andExpect(status().isOk()));
+		Map<String, Object> cancelar = chamadoJson(idCancelar, tituloCancelar, "CANCELADO", cliente.usuarioId());
+
+		post("/api/chamado/atualizar", cancelar)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Informe o motivo do cancelamento do chamado."));
+
+		cancelar.put("motivo", "Aberto em duplicidade");
+		post("/api/chamado/atualizar", cancelar)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.statusChamado").value("CANCELADO"));
+	}
+
 }

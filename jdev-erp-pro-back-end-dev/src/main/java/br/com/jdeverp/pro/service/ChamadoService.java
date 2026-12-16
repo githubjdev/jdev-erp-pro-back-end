@@ -1,6 +1,7 @@
 package br.com.jdeverp.pro.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,10 +11,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.jdeverp.pro.dto.ChamadoDTO;
+import br.com.jdeverp.pro.enums.StatusChamado;
 import br.com.jdeverp.pro.exception.MsgApiException;
 import br.com.jdeverp.pro.model.Chamado;
+import br.com.jdeverp.pro.model.ChamadoStatusHistorico;
 import br.com.jdeverp.pro.model.Usuario;
 import br.com.jdeverp.pro.repository.ChamadoRepository;
+import br.com.jdeverp.pro.repository.ChamadoStatusHistoricoRepository;
 import br.com.jdeverp.pro.repository.UsuarioRepository;
 import br.com.jdeverp.pro.util.DtoUtil;
 import jakarta.persistence.EntityManager;
@@ -36,6 +40,9 @@ public class ChamadoService {
 	@Autowired
 	private UsuarioLogadoService usuarioLogadoService;
 
+	@Autowired
+	private ChamadoStatusHistoricoRepository chamadoStatusHistoricoRepository;
+
 	@Transactional
 	public ChamadoDTO salvar(Chamado chamado) {
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
@@ -45,14 +52,19 @@ public class ChamadoService {
 
 		chamado.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		/*Busca o usuário logado de novo: o do UsuarioLogadoService foi carregado fora desta sessão e o DTO precisa do nome dele*/
-		chamado.setAbertoUser(validarUsuario(usuarioLogadoService.getUsuarioLogado(), empresaId));
+		Usuario logado = validarUsuario(usuarioLogadoService.getUsuarioLogado(), empresaId);
+		chamado.setAbertoUser(logado);
 		chamado.setDataAbertura(LocalDate.now());
+		/*Todo chamado nasce em ABERTO (P19): o status que vier no request é ignorado*/
+		chamado.setStatusChamado(StatusChamado.ABERTO);
 		exigirAtendenteProprioSeRestrito(chamado.getAtendente());
 		chamado.setAtendente(validarUsuario(chamado.getAtendente(), empresaId));
 		chamado.setCliente(validarUsuario(chamado.getCliente(), empresaId));
 		chamado.setFechadoUser(null);
 		chamado.setDataFechamento(null);
-		return converterParaDto(chamadoRepository.saveAndFlush(chamado));
+		Chamado salvo = chamadoRepository.saveAndFlush(chamado);
+		registrarHistorico(salvo, null, StatusChamado.ABERTO, null, logado);
+		return converterParaDto(salvo);
 	}
 
 	@Transactional
@@ -77,19 +89,58 @@ public class ChamadoService {
 		existente.setDescricao(chamado.getDescricao());
 		existente.setTipoChamado(chamado.getTipoChamado());
 		existente.setPrioridadeChamado(chamado.getPrioridadeChamado());
-		if (chamado.getStatusChamado() != null && existente.getStatusChamado() != null
-				&& !existente.getStatusChamado().podeIrPara(chamado.getStatusChamado())) {
+		StatusChamado anterior = existente.getStatusChamado();
+		/*Status nulo no request significa "não mudar"*/
+		StatusChamado novo = chamado.getStatusChamado() == null ? anterior : chamado.getStatusChamado();
+		boolean mudou = novo != null && novo != anterior;
+		if (mudou && anterior != null && !anterior.podeIrPara(novo)) {
 			throw new MsgApiException("Mudança de status não permitida: de "
-					+ existente.getStatusChamado().getDescricao() + " para "
-					+ chamado.getStatusChamado().getDescricao() + ".");
+					+ anterior.getDescricao() + " para " + novo.getDescricao() + ".");
 		}
-		existente.setStatusChamado(chamado.getStatusChamado());
-		existente.setDataFechamento(chamado.getDataFechamento());
-		existente.setFechadoUser(chamado.getFechadoUser() == null ? null
-				: validarUsuario(chamado.getFechadoUser(), empresaId));
+
+		String motivo = chamado.getMotivo() == null || chamado.getMotivo().isBlank() ? null : chamado.getMotivo().trim();
+		if (mudou && motivoObrigatorio(anterior, novo) && motivo == null) {
+			throw new MsgApiException(novo == StatusChamado.CANCELADO
+					? "Informe o motivo do cancelamento do chamado."
+					: "Informe o motivo da reabertura do chamado.");
+		}
+
+		Usuario logado = validarUsuario(usuarioLogadoService.getUsuarioLogado(), empresaId);
+		existente.setStatusChamado(novo);
+		/*Fechado: data e usuário são preenchidos pelo sistema (P19), nunca pelo request*/
+		if (novo == StatusChamado.FECHADO) {
+			if (mudou) {
+				existente.setDataFechamento(LocalDate.now());
+				existente.setFechadoUser(logado);
+			}
+		} else {
+			existente.setDataFechamento(null);
+			existente.setFechadoUser(null);
+		}
 		existente.setAtendente(validarUsuario(chamado.getAtendente(), empresaId));
 		existente.setCliente(validarUsuario(chamado.getCliente(), empresaId));
-		return converterParaDto(chamadoRepository.saveAndFlush(existente));
+		Chamado salvo = chamadoRepository.saveAndFlush(existente);
+		if (mudou) {
+			registrarHistorico(salvo, anterior, novo, motivo, logado);
+		}
+		return converterParaDto(salvo);
+	}
+
+	/*Cancelamento e reabertura (RESOLVIDO -> EM_ATENDIMENTO) exigem motivo (P19)*/
+	private static boolean motivoObrigatorio(StatusChamado anterior, StatusChamado novo) {
+		return novo == StatusChamado.CANCELADO || (anterior == StatusChamado.RESOLVIDO && novo == StatusChamado.EM_ATENDIMENTO);
+	}
+
+	private void registrarHistorico(Chamado chamado, StatusChamado anterior, StatusChamado novo, String motivo, Usuario usuario) {
+		ChamadoStatusHistorico historico = new ChamadoStatusHistorico();
+		historico.setChamado(chamado);
+		historico.setStatusAnterior(anterior);
+		historico.setStatusNovo(novo);
+		historico.setUsuario(usuario);
+		historico.setDataHora(LocalDateTime.now());
+		historico.setMotivo(motivo);
+		historico.setEmpresa(chamado.getEmpresa());
+		chamadoStatusHistoricoRepository.saveAndFlush(historico);
 	}
 
 	private Usuario validarUsuario(Usuario usuario, Long empresaId) {

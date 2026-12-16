@@ -18,6 +18,10 @@ public interface UsuarioRepository extends JpaJdevRepository<Usuario, Long> {
 	@Query("select u from Usuario u where u.login = :login")
 	Usuario buscaPorLogin(@Param("login") String login);
 
+	/*Usuários liberados da empresa: é o que conta para o limite do plano (P33, decisão 2026-12-10). Liberado nulo conta como bloqueado.*/
+	@Query("select count(u.id) from Usuario u where u.empresa.id = :idEmpresa and u.liberado = true")
+	long totalLiberados(@Param("idEmpresa") Long idEmpresa);
+
 	/*
 	 * Busca todos os usuários da empresa passada como parametro
 	 */

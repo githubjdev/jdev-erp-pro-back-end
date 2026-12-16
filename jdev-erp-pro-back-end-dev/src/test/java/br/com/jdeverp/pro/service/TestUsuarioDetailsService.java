@@ -36,6 +36,7 @@ public class TestUsuarioDetailsService {
 		Empresa empresa = new Empresa();
 		empresa.setId(10L);
 		empresa.setBloqueio(empresaBloqueada);
+		empresa.setPlanoAtivo(true);
 		Usuario usuario = new Usuario();
 		usuario.setId(7L);
 		usuario.setLogin("maria");

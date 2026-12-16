@@ -22,8 +22,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.jdeverp.pro.dto.HistoricoComprasDTO;
+import br.com.jdeverp.pro.dto.MotivoStatusDTO;
 import br.com.jdeverp.pro.dto.PedidoComItensDTO;
 import br.com.jdeverp.pro.dto.PedidoDTO;
+import br.com.jdeverp.pro.dto.RecebimentoCompraDTO;
 import br.com.jdeverp.pro.enums.StatusPedido;
 import br.com.jdeverp.pro.model.Pedido;
 import br.com.jdeverp.pro.service.PedidoService;
@@ -61,8 +63,16 @@ public class PedidoController {
         /*Muda o status (máquina de status). Só ADMIN, VENDEDOR ou GERENTE. Aprovar pagamento baixa o estoque.*/
         @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_VENDEDOR','ROLE_GERENTE')")
         @PatchMapping("/alterarStatus/{id}/{statusPedido}")
-        public ResponseEntity<PedidoDTO> alterarStatus(@PathVariable Long id, @PathVariable StatusPedido statusPedido) {
-                return ResponseEntity.ok(pedidoService.alterarStatus(id, statusPedido));
+        public ResponseEntity<PedidoDTO> alterarStatus(@PathVariable Long id, @PathVariable StatusPedido statusPedido,
+                        @RequestBody(required = false) MotivoStatusDTO corpo) {
+                return ResponseEntity.ok(pedidoService.alterarStatus(id, statusPedido, corpo == null ? null : corpo.getMotivo()));
+        }
+
+        /*Recebe parte ou o total de uma compra paga. Sem nada pendente, o pedido vai para RECEBIDO.*/
+        @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_VENDEDOR','ROLE_GERENTE')")
+        @PostMapping("/receberItens/{id}")
+        public ResponseEntity<PedidoDTO> receberItens(@PathVariable Long id, @RequestBody @Valid RecebimentoCompraDTO recebimento) {
+                return ResponseEntity.ok(pedidoService.receberItens(id, recebimento));
         }
 
         @PostMapping("/atualizar")

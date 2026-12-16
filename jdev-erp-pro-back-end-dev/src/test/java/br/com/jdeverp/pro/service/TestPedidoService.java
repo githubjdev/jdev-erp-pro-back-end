@@ -41,6 +41,7 @@ import br.com.jdeverp.pro.model.Pessoa;
 import br.com.jdeverp.pro.model.Usuario;
 import br.com.jdeverp.pro.repository.ItemPedidoRepository;
 import br.com.jdeverp.pro.repository.PedidoRepository;
+import br.com.jdeverp.pro.repository.PedidoStatusHistoricoRepository;
 import br.com.jdeverp.pro.repository.ProdutoRepository;
 import br.com.jdeverp.pro.repository.UsuarioRepository;
 
@@ -71,6 +72,9 @@ public class TestPedidoService {
 	@Spy
 	private PedidoCalculoService pedidoCalculoService = new PedidoCalculoService();
 
+	@Mock
+	private PedidoStatusHistoricoRepository pedidoStatusHistoricoRepository;
+
 	@InjectMocks
 	private PedidoService pedidoService;
 
@@ -84,6 +88,10 @@ public class TestPedidoService {
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 		lenient().when(usuarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(usuario(1L, "Vera Vendedora")));
 		lenient().when(usuarioRepository.buscarPorId(2L, EMPRESA_ID)).thenReturn(Optional.of(usuario(2L, "Carlos Cliente")));
+		/* Usuário logado padrão: a vendedora (1), que registra o histórico de status */
+		Usuario logada = new Usuario();
+		logada.setId(1L);
+		lenient().when(usuarioLogadoService.getUsuarioLogado()).thenReturn(logada);
 	}
 
 	private static Usuario usuario(Long id, String nome) {
@@ -191,6 +199,18 @@ public class TestPedidoService {
 
 		assertEquals("Usuário relacionado não encontrado para a empresa logada.", erro.getMessage());
 		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testAlterarStatusCancelarSemMotivoRecusa() {
+		/* P19: cancelar pedido exige motivo. A recusa vem antes de qualquer acesso ao banco */
+		when(usuarioLogadoService.possuiAlgumAcesso(PedidoService.ACESSOS_ALTERAR_STATUS)).thenReturn(true);
+
+		MsgApiException erro = assertThrows(MsgApiException.class,
+				() -> pedidoService.alterarStatus(5L, StatusPedido.CANCELADO, "   "));
+
+		assertEquals("Informe o motivo do cancelamento do pedido.", erro.getMessage());
+		verifyNoInteractions(pedidoRepository, pedidoStatusHistoricoRepository);
 	}
 
 	@Test
