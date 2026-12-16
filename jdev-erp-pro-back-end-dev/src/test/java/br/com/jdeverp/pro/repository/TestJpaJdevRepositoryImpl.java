@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.repository;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -311,7 +313,7 @@ public class TestJpaJdevRepositoryImpl extends TestContextoSpring {
 		plano.setNome("Plano Spring Data " + System.nanoTime());
 		plano.setDescricao("Plano de teste");
 		plano.setAtivo(true);
-		plano.setValorMensal(99.0);
+		plano.setValorMensal(new BigDecimal("99.00"));
 		plano.setLimiteUsuario(5);
 		plano.setLimiteCliente(10);
 		plano.setTipoPlano(br.com.jdeverp.pro.enums.TipoPlano.ENTERPRISE);

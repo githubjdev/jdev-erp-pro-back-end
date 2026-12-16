@@ -14,6 +14,8 @@ import lombok.Setter;
 public class PedidoDTO {
 
 	private Long id;
+
+	private Long version;
 	private String numeroPedido;
 	private StatusPedido statusPedido;
 	private FormaPagamento formaPagamento;

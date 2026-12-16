@@ -9,6 +9,8 @@ import lombok.Setter;
 public class ClienteFuncionarioDTO {
 
 	private Long id;
+
+	private Long version;
 	private TipoClienteFuncionario tipoClienteFuncionario;
 	private Long usuarioId;
 	private Long pessoaId;

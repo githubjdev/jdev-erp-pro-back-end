@@ -49,6 +49,7 @@ public class MensagemService {
 
 	@Transactional
 	public MensagemDTO salvar(Mensagem mensagem) {
+		mensagem.setVersion(null);
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 
 		mensagem.setChamado(validarChamado(mensagem.getChamado(), empresaId));
@@ -73,6 +74,7 @@ public class MensagemService {
 		Mensagem existente = mensagemRepository.buscarPorId(mensagem.getId(), empresaId)
 				.orElseThrow(() -> new MsgApiException("Mensagem não encontrada para a empresa logada."));
 
+		ControleVersao.conferir(mensagem.getVersion(), existente.getVersion());
 		existente.setConteudo(mensagem.getConteudo());
 		existente.setArquivo(mensagem.getArquivo());
 		existente.setLida(mensagem.getLida());
@@ -293,6 +295,7 @@ public class MensagemService {
 	private MensagemDTO converterParaDto(Mensagem mensagem) {
 		MensagemDTO dto = new MensagemDTO();
 		dto.setId(mensagem.getId());
+		dto.setVersion(mensagem.getVersion());
 		dto.setDataEnvio(mensagem.getDataEnvio());
 		dto.setLida(mensagem.getLida());
 		dto.setConteudo(mensagem.getConteudo());

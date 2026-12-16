@@ -22,6 +22,8 @@ public class PedidoComItensDTO {
 	/*Só usado na atualização*/
 	private Long id;
 
+	private Long version;
+
 	@NotBlank(message = "Número do pedido deve ser informado")
 	private String numeroPedido;
 

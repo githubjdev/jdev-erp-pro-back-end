@@ -10,6 +10,8 @@ import lombok.Setter;
 public class MensagemDTO {
 
 	private Long id;
+
+	private Long version;
 	private LocalDate dataEnvio;
 	private Boolean lida;
 	private String conteudo;

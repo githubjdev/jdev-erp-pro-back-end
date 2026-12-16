@@ -63,6 +63,7 @@ public class TestPessoaController extends TestContextoApi {
 	@Order(3)
 	public void testAtualizar() throws Exception {
 		json.put("id", idPessoa);
+		json.put("version", versaoDe("pessoa", idPessoa));
 		json.put("cidade", "Curitiba");
 		post("/api/pessoa/atualizar", json)
 				.andExpect(status().isOk())
@@ -139,6 +140,7 @@ public class TestPessoaController extends TestContextoApi {
 	public void testAtualizarPessoaDeOutraEmpresa() throws Exception {
 		Map<String, Object> outra = pessoaJson("Outra");
 		outra.put("id", admin.pessoaId() + 1_000_000);
+		outra.put("version", versaoDe("pessoa", admin.pessoaId() + 1_000_000));
 		post("/api/pessoa/atualizar", outra)
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Pessoa não encontrada para a empresa logada."));

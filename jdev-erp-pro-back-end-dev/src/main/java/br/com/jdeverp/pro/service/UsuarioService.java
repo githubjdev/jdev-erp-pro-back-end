@@ -261,6 +261,7 @@ public class UsuarioService {
 
 		usuarioDto.setSenha("***Ocultada***");/*Não pode expor a senha na rede*/
 		usuarioDto.setId(usuario.getId());
+		usuarioDto.setVersion(usuario.getVersion());
 		usuarioDto.setClienteFuncionarioId(clienteFuncionario.getId());
 		usuarioDto.setEmpresa(clienteFuncionario.getEmpresa().getPessoa().getNome());
 		usuarioDto.setPessoa(clienteFuncionario.getPessoa().getNome());
@@ -289,6 +290,7 @@ public class UsuarioService {
 		Usuario usuarioBanco = buscarPorId(usuarioDto.getId(), usuarioLogadoService.getEmpresaIdLogada())
 				.orElseThrow(() -> new MsgApiException("Usuário não encontrado para a empresa logada."));
 
+		ControleVersao.conferir(usuarioDto.getVersion(), usuarioBanco.getVersion());
 		/*P25: um admin não bloqueia outro; quem já estava bloqueado pode continuar assim e ser editado*/
 		if (bloqueando && Boolean.TRUE.equals(usuarioBanco.getLiberado()) && usuarioBanco.idAdmin()) {
 			throw new MsgApiException(MSG_ADMIN_NAO_BLOQUEIA);
@@ -318,6 +320,7 @@ public class UsuarioService {
 
 		usuarioDto.setSenha("***Ocultada***");/*Não pode expor a senha na rede*/
 		usuarioDto.setId(usuarioBanco.getId());
+		usuarioDto.setVersion(usuarioBanco.getVersion());
 		usuarioDto.setClienteFuncionarioId(clienteFuncionario.getId());
 		usuarioDto.setEmpresa(clienteFuncionario.getEmpresa().getPessoa().getNome());
 		usuarioDto.setPessoa(clienteFuncionario.getPessoa().getNome());
@@ -518,6 +521,7 @@ public class UsuarioService {
 	private UsuarioDto converterParaDto(Usuario usuario) {
 		UsuarioDto dto = new UsuarioDto();
 		dto.setId(usuario.getId());
+		dto.setVersion(usuario.getVersion());
 		dto.setLogin(usuario.getLogin());
 		dto.setLiberado(usuario.isEnabled());
 		dto.setEmpresa(usuario.getEmpresa().getPessoa().getNome());

@@ -29,7 +29,7 @@ public class TestPlanoController extends TestContextoApi {
 	}
 
 	private Map<String, Object> planoJson(Long id, String nome, double valor) {
-		return mapa("id", id, "nome", nome, "descricao", "Plano de teste", "ativo", true, "valorMensal", valor,
+		return mapa("id", id, "version", versaoDe("plano", id), "nome", nome, "descricao", "Plano de teste", "ativo", true, "valorMensal", valor,
 				"limiteUsuario", 10, "limiteCliente", 20, "tipoPlano", "PRO");
 	}
 

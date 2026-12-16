@@ -70,6 +70,7 @@ public class TestEmpresaService {
 	private static Plano plano(Long id, String nome) {
 		Plano plano = new Plano();
 		plano.setId(id);
+		plano.setVersion(0L);
 		plano.setNome(nome);
 		return plano;
 	}
@@ -77,6 +78,7 @@ public class TestEmpresaService {
 	private static Pessoa pessoa(Long id, String nome) {
 		Pessoa pessoa = new Pessoa();
 		pessoa.setId(id);
+		pessoa.setVersion(0L);
 		pessoa.setNome(nome);
 		return pessoa;
 	}
@@ -84,6 +86,7 @@ public class TestEmpresaService {
 	private static Empresa empresa(Long id) {
 		Empresa empresa = new Empresa();
 		empresa.setId(id);
+		empresa.setVersion(0L);
 		empresa.setPlano(plano(1L, "PRO"));
 		empresa.setPessoa(pessoa(5L, "Empresa " + id));
 		return empresa;
@@ -93,6 +96,7 @@ public class TestEmpresaService {
 	private static Empresa requisicao(Long id) {
 		Empresa empresa = new Empresa();
 		empresa.setId(id);
+		empresa.setVersion(0L);
 		empresa.setPlano(plano(1L, null));
 		empresa.setPessoa(pessoa(5L, null));
 		empresa.setTotalUsuario(3);
@@ -113,6 +117,7 @@ public class TestEmpresaService {
 		when(empresaRepository.saveAndFlush(any(Empresa.class))).thenAnswer(i -> {
 			Empresa salva = i.getArgument(0);
 			salva.setId(30L);
+			salva.setVersion(0L);
 			return salva;
 		});
 

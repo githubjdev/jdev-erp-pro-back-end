@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.dto;
 
+import java.math.BigDecimal;
+
 import br.com.jdeverp.pro.enums.UnidadeMedida;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,11 +11,13 @@ import lombok.Setter;
 public class ProdutoDTO {
 
 	private Long id;
+
+	private Long version;
 	private String nome;
 	private String descricao;
 	private String imagem;
-	private Double preco;
-	private Double precoCusto;
+	private BigDecimal preco;
+	private BigDecimal precoCusto;
 	private Double estoque;
 	private Double estoqueMinimo;
 	/* Calculado no service: estoque <= estoque mínimo. Só leitura. */

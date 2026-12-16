@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.model;
 
+import java.math.BigDecimal;
+
 import br.com.jdeverp.pro.enums.UnidadeMedida;
 import jakarta.persistence.Column;
 import jakarta.persistence.ConstraintMode;
@@ -11,6 +13,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
@@ -38,6 +41,9 @@ public class Produto extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_produto")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 	
 	@NotBlank(message = "Nome deve ser informado")
 	@Column(nullable = false)
@@ -53,16 +59,16 @@ public class Produto extends EntidadeBase {
 	/*Preço, estoque e estoque mínimo: no mínimo 1, como os CHECK do banco (P15)*/
 	@NotNull(message = "Preço deve ser informado")
 	@Min(value = 1, message = "Preço deve ser de no mínimo R$ 1,00")
-	@Column(nullable = false)
+	@Column(nullable = false, precision = 19, scale = 2)
 	@ToString.Include
-	private Double preco;
+	private BigDecimal preco;
 
 	/*Preço de custo (opcional, padrão 0). Usado como preço do item em pedido de COMPRA.*/
 	@NotNull(message = "Preço de custo não pode ser nulo")
 	@Min(value = 0, message = "Preço de custo não pode ser negativo")
-	@Column(name = "preco_custo", nullable = false)
+	@Column(name = "preco_custo", nullable = false, precision = 19, scale = 2)
 	@ToString.Include
-	private Double precoCusto = 0.0;
+	private BigDecimal precoCusto = new BigDecimal("0.00");
 
 	/*Estoque nunca vem do cadastro do produto: só muda por pedido ou por movimentação de estoque lançada.
 	 * Se o request trouxer valor, o service ignora (produto novo começa em 0; na atualização mantém o atual).*/

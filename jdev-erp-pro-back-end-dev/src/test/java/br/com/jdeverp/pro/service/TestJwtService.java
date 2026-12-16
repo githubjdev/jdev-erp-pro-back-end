@@ -79,8 +79,10 @@ public class TestJwtService {
 	private static Usuario usuario() {
 		Empresa empresa = new Empresa();
 		empresa.setId(10L);
+		empresa.setVersion(0L);
 		Usuario usuario = new Usuario();
 		usuario.setId(7L);
+		usuario.setVersion(0L);
 		usuario.setLogin("maria@teste.com.br");
 		usuario.setEmpresa(empresa);
 		return usuario;

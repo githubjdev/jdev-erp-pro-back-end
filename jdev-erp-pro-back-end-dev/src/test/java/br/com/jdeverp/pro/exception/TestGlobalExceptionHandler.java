@@ -175,7 +175,7 @@ public class TestGlobalExceptionHandler {
 	@Test
 	public void testLockVersion() {
 		ResponseApi corpo = conferir(handler.lockVersion(new ObjectOptimisticLockingFailureException(Categoria.class, 1L), request),
-				HttpStatus.BAD_REQUEST);
+				HttpStatus.CONFLICT);
 
 		assertEquals("Uma outra atualização foi identificada pelo sistema para esse cadastro.", corpo.getError());
 	}

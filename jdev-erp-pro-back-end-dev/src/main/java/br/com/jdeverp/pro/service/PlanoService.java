@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.service;
 
+import java.math.BigDecimal;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -46,19 +48,20 @@ public class PlanoService {
 			throw new MsgApiException("Valor mensal não pode ser nulo");
 		}
 
-		double valor = plano.getValorMensal();
+		BigDecimal valor = plano.getValorMensal();
 
-		if (plano.getTipoPlano() == TipoPlano.FREE && valor != 0) {
+		if (plano.getTipoPlano() == TipoPlano.FREE && valor.signum() != 0) {
 			throw new MsgApiException("O plano FREE deve ter valor mensal 0.");
 		}
 
-		if (plano.getTipoPlano() != TipoPlano.FREE && (valor < 49 || valor > 200)) {
+		if (plano.getTipoPlano() != TipoPlano.FREE && (valor.compareTo(new BigDecimal("49")) < 0 || valor.compareTo(new BigDecimal("200")) > 0)) {
 			throw new MsgApiException("O valor mensal do plano deve ficar entre R$ 49 e R$ 200.");
 		}
 	}
 
 	@Transactional
 	public PlanoDTO salvar(Plano plano) {
+		plano.setVersion(null);
 		exigirAdmin("cadastrar");
 
 		/*O plano FREE é inserido direto no banco e não se cadastra outro pela API (P11)*/
@@ -83,9 +86,10 @@ public class PlanoService {
 			throw new MsgApiException("Id do plano deve ser informado para edição.");
 		}
 
-		if (!planoRepository.findById(plano.getId()).isPresent()) {
-			throw new MsgApiException("Plano com id: " + plano.getId() + " não foi encontrado.");
-		}
+		Plano noBanco = planoRepository.findById(plano.getId())
+			.orElseThrow(() -> new MsgApiException("Plano com id: " + plano.getId() + " não foi encontrado."));
+		ControleVersao.conferir(plano.getVersion(), noBanco.getVersion());
+		plano.setVersion(noBanco.getVersion());
 
 		/*Transformar outro plano em FREE criaria um segundo plano FREE (P11)*/
 		if (plano.getTipoPlano() == TipoPlano.FREE && planoRepository.existePorTipoDiferenteId(plano.getId(), TipoPlano.FREE)) {
@@ -138,6 +142,7 @@ public class PlanoService {
 	private PlanoDTO converterParaDto(Plano plano) {
 		PlanoDTO dto = new PlanoDTO();
 		dto.setId(plano.getId());
+		dto.setVersion(plano.getVersion());
 		dto.setNome(plano.getNome());
 		dto.setDescricao(plano.getDescricao());
 		dto.setAtivo(plano.getAtivo());

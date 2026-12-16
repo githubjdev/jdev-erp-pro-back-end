@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.service;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,16 +45,17 @@ public class TestPlanoService {
 	private static Plano plano(Long id, String nome) {
 		Plano plano = new Plano();
 		plano.setId(id);
+		plano.setVersion(0L);
 		plano.setNome(nome);
 		plano.setDescricao("Plano de teste");
-		plano.setValorMensal(99.0);
+		plano.setValorMensal(new BigDecimal("99.00"));
 		plano.setLimiteUsuario(5);
 		plano.setLimiteCliente(10);
 		plano.setTipoPlano(TipoPlano.PRO);
 		return plano;
 	}
 
-	private static Plano free(Long id, double valor) {
+	private static Plano free(Long id, BigDecimal valor) {
 		Plano free = plano(id, "Plano Free");
 		free.setTipoPlano(TipoPlano.FREE);
 		free.setValorMensal(valor);
@@ -70,6 +73,7 @@ public class TestPlanoService {
 		when(planoRepository.saveAndFlush(any(Plano.class))).thenAnswer(i -> {
 			Plano salvo = i.getArgument(0);
 			salvo.setId(3L);
+			salvo.setVersion(0L);
 			return salvo;
 		});
 
@@ -77,7 +81,7 @@ public class TestPlanoService {
 
 		assertEquals(3L, dto.getId());
 		assertEquals("PRO", dto.getNome());
-		assertEquals(99.0, dto.getValorMensal());
+		assertEquals(new BigDecimal("99.00"), dto.getValorMensal());
 		assertEquals(5, dto.getLimiteUsuario());
 		assertEquals(10, dto.getLimiteCliente());
 		assertEquals(TipoPlano.PRO, dto.getTipoPlano());
@@ -88,7 +92,7 @@ public class TestPlanoService {
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
 		salvarDevolveOProprio();
 
-		for (double valor : new double[] { 49.0, 200.0 }) {
+		for (BigDecimal valor : new BigDecimal[] { new BigDecimal("49.00"), new BigDecimal("200.00") }) {
 			Plano plano = plano(null, "Limite " + valor);
 			plano.setValorMensal(valor);
 			assertEquals(valor, planoService.salvar(plano).getValorMensal());
@@ -101,7 +105,7 @@ public class TestPlanoService {
 		when(planoRepository.existePorTipo(TipoPlano.FREE)).thenReturn(true);
 		Plano free = plano(null, "Outro Free");
 		free.setTipoPlano(TipoPlano.FREE);
-		free.setValorMensal(0.0);
+		free.setValorMensal(new BigDecimal("0.00"));
 
 		/* O FREE é inserido direto no banco: não se cadastra outro (P11) */
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> planoService.salvar(free));
@@ -116,7 +120,7 @@ public class TestPlanoService {
 		when(planoRepository.existePorTipo(TipoPlano.FREE)).thenReturn(false);
 		salvarDevolveOProprio();
 
-		assertEquals(0.0, planoService.salvar(free(null, 0.0)).getValorMensal());
+		assertEquals(new BigDecimal("0.00"), planoService.salvar(free(null, new BigDecimal("0.00"))).getValorMensal());
 	}
 
 	@Test
@@ -124,7 +128,7 @@ public class TestPlanoService {
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
 		when(planoRepository.existePorTipo(TipoPlano.FREE)).thenReturn(false);
 
-		MsgApiException erro = assertThrows(MsgApiException.class, () -> planoService.salvar(free(null, 10.0)));
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> planoService.salvar(free(null, new BigDecimal("10.00"))));
 
 		assertEquals("O plano FREE deve ter valor mensal 0.", erro.getMessage());
 		verify(planoRepository, never()).saveAndFlush(any());
@@ -134,7 +138,7 @@ public class TestPlanoService {
 	public void testSalvarValorForaDaFaixa() {
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
 
-		for (double valor : new double[] { 10.0, 48.99, 200.01 }) {
+		for (BigDecimal valor : new BigDecimal[] { new BigDecimal("10.00"), new BigDecimal("48.99"), new BigDecimal("200.01") }) {
 			Plano plano = plano(null, "Fora " + valor);
 			plano.setValorMensal(valor);
 
@@ -195,20 +199,20 @@ public class TestPlanoService {
 	@Test
 	public void testAtualizarPlanoFreeComValorZero() {
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
-		Plano free = free(1L, 0.0);
+		Plano free = free(1L, new BigDecimal("0.00"));
 		when(planoRepository.findById(1L)).thenReturn(Optional.of(free));
 		when(planoRepository.existePorTipoDiferenteId(1L, TipoPlano.FREE)).thenReturn(false);
 		when(planoRepository.existePorNomeDiferenteId(1L, "Plano Free")).thenReturn(false);
 		when(planoRepository.saveAndFlush(free)).thenReturn(free);
 
 		/* O próprio plano FREE pode ser editado, com valor 0, como o CHECK do banco */
-		assertEquals(0.0, planoService.atualizar(free).getValorMensal());
+		assertEquals(new BigDecimal("0.00"), planoService.atualizar(free).getValorMensal());
 	}
 
 	@Test
 	public void testAtualizarPlanoFreeComValor() {
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
-		Plano free = free(1L, 10.0);
+		Plano free = free(1L, new BigDecimal("10.00"));
 		when(planoRepository.findById(1L)).thenReturn(Optional.of(free));
 		when(planoRepository.existePorTipoDiferenteId(1L, TipoPlano.FREE)).thenReturn(false);
 
@@ -222,7 +226,7 @@ public class TestPlanoService {
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
 		Plano virarFree = plano(2L, "Plano Pro");
 		virarFree.setTipoPlano(TipoPlano.FREE);
-		virarFree.setValorMensal(0.0);
+		virarFree.setValorMensal(new BigDecimal("0.00"));
 		when(planoRepository.findById(2L)).thenReturn(Optional.of(plano(2L, "Plano Pro")));
 		when(planoRepository.existePorTipoDiferenteId(2L, TipoPlano.FREE)).thenReturn(true);
 
@@ -256,7 +260,7 @@ public class TestPlanoService {
 	@Test
 	public void testAtualizarValorForaDaFaixa() {
 		Plano plano = plano(2L, "PRO");
-		plano.setValorMensal(300.0);
+		plano.setValorMensal(new BigDecimal("300.00"));
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
 		when(planoRepository.findById(2L)).thenReturn(Optional.of(plano(2L, "PRO")));
 
@@ -299,7 +303,7 @@ public class TestPlanoService {
 
 	@Test
 	public void testFindAll() {
-		when(planoRepository.findAll()).thenReturn(List.of(free(1L, 0.0), plano(2L, "PRO")));
+		when(planoRepository.findAll()).thenReturn(List.of(free(1L, new BigDecimal("0.00")), plano(2L, "PRO")));
 
 		assertEquals(List.of("Plano Free", "PRO"), planoService.findAll().stream().map(PlanoDTO::getNome).toList());
 	}

@@ -15,6 +15,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
@@ -47,6 +48,9 @@ public class ClienteFuncionario extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_cliente_funcionario")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 	
 	@NotNull(message = "Informe o tipo de relação com a pessoa")
 	@Column(nullable = false, name = "tipo_cliente_funcionario")

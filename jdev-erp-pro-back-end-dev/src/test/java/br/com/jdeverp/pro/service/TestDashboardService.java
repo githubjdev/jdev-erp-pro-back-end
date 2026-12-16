@@ -91,6 +91,7 @@ public class TestDashboardService {
 	private Pedido pedido(Long clienteId, String total) {
 		Usuario cliente = new Usuario();
 		cliente.setId(clienteId);
+		cliente.setVersion(0L);
 		Pedido pedido = new Pedido();
 		pedido.setCliente(cliente);
 		pedido.setTotal(new BigDecimal(total));

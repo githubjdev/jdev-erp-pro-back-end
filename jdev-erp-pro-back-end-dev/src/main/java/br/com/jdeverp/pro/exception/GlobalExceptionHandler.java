@@ -191,12 +191,12 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ResponseApi> lockVersion(ObjectOptimisticLockingFailureException  ex, HttpServletRequest request) {
 		
 		
-		ResponseApi responseApi = new ResponseApi(new Date(), HttpStatus.BAD_REQUEST.value(),
+		ResponseApi responseApi = new ResponseApi(new Date(), HttpStatus.CONFLICT.value(),
 	              "Uma outra atualização foi identificada pelo sistema para esse cadastro.", 
 	              "Este registro foi alterado por outro usuário. Consule novamente os dados, atualize e salve suas alterações.", 
 	              request.getRequestURI());
 		
-		return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(responseApi);
+		return ResponseEntity.status(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_JSON).body(responseApi);
 	}
 	
 	

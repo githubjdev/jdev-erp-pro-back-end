@@ -34820,3 +34820,817 @@ br.com.jdeverp.pro.exception.MsgApiException: Você só pode alterar a sua próp
 2026-12-16 13:50:49.949 [SpringApplicationShutdownHook] INFO  org.springframework.web.SimpLogging - Stopped.
 2026-12-16 13:50:49.953 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown initiated...
 2026-12-16 13:50:49.955 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown completed.
+2026-12-16 17:27:13.275 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Starting ForkedBooter v3.5.5 using Java 25.0.3 with PID 2260 (started by alex_ in C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev)
+2026-12-16 17:27:13.280 [main] INFO  o.a.m.surefire.booter.ForkedBooter - The following 1 profile is active: "dev"
+2026-12-16 17:27:15.610 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-16 17:27:15.610 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-12-16 17:27:16.095 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Starting...
+2026-12-16 17:27:16.179 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Start completed.
+2026-12-16 17:27:16.213 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_app_1797452831839_1?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:16.291 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-16 17:27:16.295 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 18 migrations (execution time 00:00.043s)
+2026-12-16 17:27:16.316 [main] INFO  org.flywaydb.core.Flyway - All configured schemas are empty; baseline operation skipped. A baseline or migration script with a lower version than the baseline version may execute if available. Check the Schemas parameter if this is not intended.
+2026-12-16 17:27:16.322 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-16 17:27:16.422 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-12-16 17:27:16.453 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.160000 - criacao estrutura inicial"
+2026-12-16 17:27:16.698 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.161000 - carga inicial"
+2026-12-16 17:27:16.713 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "plano_valor_mensal_check" da relação "plano" não existe, ignorando
+2026-12-16 17:27:16.721 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.723 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 2       |
++---------+
+
+2026-12-16 17:27:16.725 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.729 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.796 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.799 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 2       |
++---------+
+
+2026-12-16 17:27:16.806 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.812 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.817 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:16.838 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.162000 - pessoa documento por tipo"
+2026-12-16 17:27:16.859 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.220600 - empresa bloqueio obrigatorio"
+2026-12-16 17:27:16.878 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.220700 - usuario liberado obrigatorio"
+2026-12-16 17:27:16.893 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261125.100000 - pedido calculo estoque"
+2026-12-16 17:27:16.906 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +--------+
+| setval |
++--------+
+| 4      |
++--------+
+
+2026-12-16 17:27:16.914 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261125.110000 - produto preco custo"
+2026-12-16 17:27:16.916 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_preco_custo_check" da relação "produto" não existe, ignorando
+2026-12-16 17:27:16.924 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261209.100000 - role atendente"
+2026-12-16 17:27:16.925 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +--------+
+| setval |
++--------+
+| 5      |
++--------+
+
+2026-12-16 17:27:16.935 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.100000 - pedido status recebido"
+2026-12-16 17:27:16.948 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.110000 - item pedido quantidade recebida"
+2026-12-16 17:27:16.952 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_quantidade_recebida_check" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:16.963 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.120000 - produto estoque reservado"
+2026-12-16 17:27:16.967 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_estoque_reservado_check" da relação "produto" não existe, ignorando
+2026-12-16 17:27:16.978 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.130000 - mensagem autor"
+2026-12-16 17:27:16.980 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "autor_fk" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:16.993 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.140000 - status historico motivo"
+2026-12-16 17:27:17.006 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_chamado_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:17.010 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_usuario_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:17.014 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_empresa_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:17.021 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_pedido_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:17.025 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_usuario_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:17.029 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_empresa_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:17.045 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.150000 - status historico cascata"
+2026-12-16 17:27:17.061 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.160000 - movimentacao saida producao cancelamento"
+2026-12-16 17:27:17.067 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_cancelada_fk" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:17.073 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_cancelamento_referencia_check" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:17.091 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.100000 - integridade empresa composta"
+2026-12-16 17:27:17.092 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "usuario_id_empresa_key" da relação "usuario" não existe, ignorando
+2026-12-16 17:27:17.100 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pessoa_id_empresa_key" da relação "pessoa" não existe, ignorando
+2026-12-16 17:27:17.105 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_id_empresa_key" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:17.107 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_id_empresa_key" da relação "produto" não existe, ignorando
+2026-12-16 17:27:17.113 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "categoria_id_empresa_key" da relação "categoria" não existe, ignorando
+2026-12-16 17:27:17.117 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_id_empresa_key" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:17.121 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_id_empresa_key" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:17.128 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_id_empresa_key" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:17.134 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_aberto_user_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:17.140 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_atendente_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:17.145 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_cliente_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:17.148 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_fechado_user_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:17.151 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_pessoa_empresa_fkey" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:17.155 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_usuario_empresa_fkey" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:17.158 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_pedido_empresa_fkey" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:17.165 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_produto_empresa_fkey" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:17.169 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_atendente_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:17.173 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_autor_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:17.177 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_cliente_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:17.182 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_chamado_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:17.183 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_cancelada_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:17.186 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_pedido_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:17.188 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_produto_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:17.191 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_cliente_empresa_fkey" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:17.192 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_vendedor_empresa_fkey" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:17.197 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_categoria_empresa_fkey" da relação "produto" não existe, ignorando
+2026-12-16 17:27:17.203 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "usuario_cliente_funcionario_empresa_fkey" da relação "usuario" não existe, ignorando
+2026-12-16 17:27:17.206 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_chamado_empresa_fkey" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:17.208 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_usuario_empresa_fkey" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:17.213 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_pedido_empresa_fkey" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:17.215 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_usuario_empresa_fkey" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:17.224 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.110000 - dinheiro numeric 2 casas"
+2026-12-16 17:27:17.281 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.120000 - versao otimista"
+2026-12-16 17:27:17.300 [main] INFO  o.f.core.internal.command.DbMigrate - Successfully applied 18 migrations to schema "public", now at version v20261216.120000 (execution time 00:00.651s)
+2026-12-16 17:27:23.483 [main] INFO  org.springframework.web.SimpLogging - Starting...
+2026-12-16 17:27:23.483 [main] INFO  org.springframework.web.SimpLogging - BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@3a59f5fd]]
+2026-12-16 17:27:23.485 [main] INFO  org.springframework.web.SimpLogging - Started.
+2026-12-16 17:27:23.507 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Started ForkedBooter in 10.724 seconds (process running for 13.529)
+2026-12-16 17:27:23.612 [main] INFO  org.springframework.web.SimpLogging - Stopping...
+2026-12-16 17:27:23.612 [main] INFO  org.springframework.web.SimpLogging - BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@3a59f5fd]]
+2026-12-16 17:27:23.612 [main] INFO  org.springframework.web.SimpLogging - Stopped.
+2026-12-16 17:27:23.618 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown initiated...
+2026-12-16 17:27:23.621 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown completed.
+2026-12-16 17:27:24.265 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_so_flyway_1797452843793_2?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:24.293 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-16 17:27:24.294 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 18 migrations (execution time 00:00.014s)
+2026-12-16 17:27:24.306 [main] INFO  org.flywaydb.core.Flyway - All configured schemas are empty; baseline operation skipped. A baseline or migration script with a lower version than the baseline version may execute if available. Check the Schemas parameter if this is not intended.
+2026-12-16 17:27:24.308 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-16 17:27:24.417 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-12-16 17:27:24.424 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.160000 - criacao estrutura inicial"
+2026-12-16 17:27:24.579 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.161000 - carga inicial"
+2026-12-16 17:27:24.589 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "plano_valor_mensal_check" da relação "plano" não existe, ignorando
+2026-12-16 17:27:24.596 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.597 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 2       |
++---------+
+
+2026-12-16 17:27:24.600 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.602 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.657 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.657 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 2       |
++---------+
+
+2026-12-16 17:27:24.663 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.670 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.678 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:24.687 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.162000 - pessoa documento por tipo"
+2026-12-16 17:27:24.703 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.220600 - empresa bloqueio obrigatorio"
+2026-12-16 17:27:24.713 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.220700 - usuario liberado obrigatorio"
+2026-12-16 17:27:24.722 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261125.100000 - pedido calculo estoque"
+2026-12-16 17:27:24.733 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +--------+
+| setval |
++--------+
+| 4      |
++--------+
+
+2026-12-16 17:27:24.738 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261125.110000 - produto preco custo"
+2026-12-16 17:27:24.741 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_preco_custo_check" da relação "produto" não existe, ignorando
+2026-12-16 17:27:24.746 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261209.100000 - role atendente"
+2026-12-16 17:27:24.746 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +--------+
+| setval |
++--------+
+| 5      |
++--------+
+
+2026-12-16 17:27:24.752 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.100000 - pedido status recebido"
+2026-12-16 17:27:24.758 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.110000 - item pedido quantidade recebida"
+2026-12-16 17:27:24.763 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_quantidade_recebida_check" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:24.770 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.120000 - produto estoque reservado"
+2026-12-16 17:27:24.773 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_estoque_reservado_check" da relação "produto" não existe, ignorando
+2026-12-16 17:27:24.779 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.130000 - mensagem autor"
+2026-12-16 17:27:24.782 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "autor_fk" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:24.790 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.140000 - status historico motivo"
+2026-12-16 17:27:24.800 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_chamado_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:24.806 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_usuario_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:24.807 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_empresa_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:24.816 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_pedido_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:24.819 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_usuario_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:24.822 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_empresa_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:24.830 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.150000 - status historico cascata"
+2026-12-16 17:27:24.845 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.160000 - movimentacao saida producao cancelamento"
+2026-12-16 17:27:24.848 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_cancelada_fk" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:24.852 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_cancelamento_referencia_check" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:24.863 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.100000 - integridade empresa composta"
+2026-12-16 17:27:24.864 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "usuario_id_empresa_key" da relação "usuario" não existe, ignorando
+2026-12-16 17:27:24.870 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pessoa_id_empresa_key" da relação "pessoa" não existe, ignorando
+2026-12-16 17:27:24.873 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_id_empresa_key" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:24.876 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_id_empresa_key" da relação "produto" não existe, ignorando
+2026-12-16 17:27:24.879 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "categoria_id_empresa_key" da relação "categoria" não existe, ignorando
+2026-12-16 17:27:24.883 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_id_empresa_key" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:24.886 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_id_empresa_key" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:24.890 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_id_empresa_key" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:24.893 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_aberto_user_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:24.899 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_atendente_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:24.903 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_cliente_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:24.906 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_fechado_user_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:24.908 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_pessoa_empresa_fkey" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:24.915 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_usuario_empresa_fkey" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:24.918 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_pedido_empresa_fkey" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:24.922 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_produto_empresa_fkey" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:24.926 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_atendente_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:24.930 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_autor_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:24.936 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_cliente_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:24.938 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_chamado_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:24.941 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_cancelada_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:24.945 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_pedido_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:24.948 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_produto_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:24.949 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_cliente_empresa_fkey" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:24.953 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_vendedor_empresa_fkey" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:24.955 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_categoria_empresa_fkey" da relação "produto" não existe, ignorando
+2026-12-16 17:27:24.959 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "usuario_cliente_funcionario_empresa_fkey" da relação "usuario" não existe, ignorando
+2026-12-16 17:27:24.963 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_chamado_empresa_fkey" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:24.969 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_usuario_empresa_fkey" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:24.972 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_pedido_empresa_fkey" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:24.974 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_usuario_empresa_fkey" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:24.980 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.110000 - dinheiro numeric 2 casas"
+2026-12-16 17:27:25.041 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.120000 - versao otimista"
+2026-12-16 17:27:25.057 [main] INFO  o.f.core.internal.command.DbMigrate - Successfully applied 18 migrations to schema "public", now at version v20261216.120000 (execution time 00:00.499s)
+2026-12-16 17:27:26.073 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Starting ForkedBooter v3.5.5 using Java 25.0.3 with PID 2260 (started by alex_ in C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev)
+2026-12-16 17:27:26.075 [main] INFO  o.a.m.surefire.booter.ForkedBooter - The following 1 profile is active: "dev"
+2026-12-16 17:27:26.548 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-16 17:27:26.548 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-12-16 17:27:26.639 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Starting...
+2026-12-16 17:27:26.702 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Start completed.
+2026-12-16 17:27:26.704 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_app_1797452831839_1?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:26.743 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 18 migrations (execution time 00:00.028s)
+2026-12-16 17:27:26.796 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": 20261216.120000
+2026-12-16 17:27:26.796 [main] INFO  o.f.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-12-16 17:27:27.940 [main] INFO  org.springframework.web.SimpLogging - Starting...
+2026-12-16 17:27:27.940 [main] INFO  org.springframework.web.SimpLogging - BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@44251a65]]
+2026-12-16 17:27:27.940 [main] INFO  org.springframework.web.SimpLogging - Started.
+2026-12-16 17:27:27.945 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Started ForkedBooter in 1.909 seconds (process running for 17.967)
+2026-12-16 17:27:27.983 [main] INFO  org.springframework.web.SimpLogging - Stopping...
+2026-12-16 17:27:27.984 [main] INFO  org.springframework.web.SimpLogging - BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@44251a65]]
+2026-12-16 17:27:27.984 [main] INFO  org.springframework.web.SimpLogging - Stopped.
+2026-12-16 17:27:27.985 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown initiated...
+2026-12-16 17:27:27.986 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown completed.
+2026-12-16 17:27:28.016 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Starting ForkedBooter v3.5.5 using Java 25.0.3 with PID 2260 (started by alex_ in C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev)
+2026-12-16 17:27:28.016 [main] INFO  o.a.m.surefire.booter.ForkedBooter - The following 1 profile is active: "dev"
+2026-12-16 17:27:28.425 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-16 17:27:28.425 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-12-16 17:27:28.508 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Starting...
+2026-12-16 17:27:28.561 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Start completed.
+2026-12-16 17:27:28.564 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_app_1797452831839_1?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:28.596 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 18 migrations (execution time 00:00.021s)
+2026-12-16 17:27:28.653 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": 20261216.120000
+2026-12-16 17:27:28.653 [main] INFO  o.f.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-12-16 17:27:29.578 [main] INFO  org.springframework.web.SimpLogging - Starting...
+2026-12-16 17:27:29.578 [main] INFO  org.springframework.web.SimpLogging - BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@2485b106]]
+2026-12-16 17:27:29.578 [main] INFO  org.springframework.web.SimpLogging - Started.
+2026-12-16 17:27:29.583 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Started ForkedBooter in 1.592 seconds (process running for 19.604)
+2026-12-16 17:27:29.620 [main] INFO  org.springframework.web.SimpLogging - Stopping...
+2026-12-16 17:27:29.620 [main] INFO  org.springframework.web.SimpLogging - BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@2485b106]]
+2026-12-16 17:27:29.620 [main] INFO  org.springframework.web.SimpLogging - Stopped.
+2026-12-16 17:27:29.621 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown initiated...
+2026-12-16 17:27:29.624 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown completed.
+2026-12-16 17:27:29.816 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Starting ForkedBooter v3.5.5 using Java 25.0.3 with PID 2260 (started by alex_ in C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev)
+2026-12-16 17:27:29.816 [main] INFO  o.a.m.surefire.booter.ForkedBooter - The following 1 profile is active: "dev"
+2026-12-16 17:27:30.216 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-16 17:27:30.216 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-12-16 17:27:30.301 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Starting...
+2026-12-16 17:27:30.353 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Start completed.
+2026-12-16 17:27:30.354 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_app_1797452831839_1?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:30.385 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 19 migrations (execution time 00:00.018s)
+2026-12-16 17:27:30.449 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": 20261216.120000
+2026-12-16 17:27:30.452 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20991231.235900 - sql invalido"
+2026-12-16 17:27:30.525 [main] ERROR o.f.core.internal.command.DbMigrate - Migration of schema "public" to version "20991231.235900 - sql invalido" failed! Changes successfully rolled back.
+2026-12-16 17:27:30.529 [main] ERROR o.s.b.t.s.DeferredServletContainerInitializers - Error starting Tomcat context. Exception: org.springframework.beans.factory.UnsatisfiedDependencyException. Message: Error creating bean with name 'jwtFilter': Unsatisfied dependency expressed through field 'userService': Error creating bean with name 'usuarioDetailsService': Unsatisfied dependency expressed through field 'usuarioRepository': Error creating bean with name 'usuarioRepository' defined in br.com.jdeverp.pro.repository.UsuarioRepository defined in @EnableJpaRepositories declared on JDevERPPROApplication: Cannot resolve reference to bean 'jpaSharedEM_entityManagerFactory' while setting bean property 'entityManager'
+2026-12-16 17:27:30.530 [main] INFO  o.a.catalina.core.StandardService - Stopping service [Tomcat]
+2026-12-16 17:27:30.532 [main] WARN  o.a.c.loader.WebappClassLoaderBase - The web application [jdev-erp-pro-back-end-dev] appears to have started a thread named [HikariPool housekeeper] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread:
+ java.base/jdk.internal.misc.Unsafe.park(Native Method)
+ java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+ java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+ java.base/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+ java.base/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+ java.base/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+ java.base/java.lang.Thread.run(Thread.java:1474)
+2026-12-16 17:27:30.534 [main] WARN  o.a.c.loader.WebappClassLoaderBase - The web application [jdev-erp-pro-back-end-dev] appears to have started a thread named [HikariPool connection adder] but has failed to stop it. This is very likely to create a memory leak. Stack trace of thread:
+ java.base/sun.nio.ch.Net.poll(Native Method)
+ java.base/sun.nio.ch.NioSocketImpl.park(NioSocketImpl.java:190)
+ java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:279)
+ java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:302)
+ java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:354)
+ java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:798)
+ java.base/java.net.Socket$SocketInputStream.implRead(Socket.java:974)
+ java.base/java.net.Socket$SocketInputStream.read(Socket.java:964)
+ org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:192)
+ org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:159)
+ org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:144)
+ org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:76)
+ org.postgresql.core.PGStream.receiveChar(PGStream.java:477)
+ org.postgresql.core.v3.ConnectionFactoryImpl.enableSSL(ConnectionFactoryImpl.java:627)
+ org.postgresql.core.v3.ConnectionFactoryImpl.tryConnect(ConnectionFactoryImpl.java:207)
+ org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:289)
+ org.postgresql.core.ConnectionFactory.openConnection(ConnectionFactory.java:57)
+ org.postgresql.jdbc.PgConnection.<init>(PgConnection.java:290)
+ org.postgresql.Driver.makeConnection(Driver.java:448)
+ org.postgresql.Driver.connect(Driver.java:298)
+ com.zaxxer.hikari.util.DriverDataSource.getConnection(DriverDataSource.java:138)
+ com.zaxxer.hikari.pool.PoolBase.newConnection(PoolBase.java:364)
+ com.zaxxer.hikari.pool.PoolBase.newPoolEntry(PoolBase.java:206)
+ com.zaxxer.hikari.pool.HikariPool.createPoolEntry(HikariPool.java:476)
+ com.zaxxer.hikari.pool.HikariPool.access$100(HikariPool.java:71)
+ com.zaxxer.hikari.pool.HikariPool$PoolEntryCreator.call(HikariPool.java:726)
+ com.zaxxer.hikari.pool.HikariPool$PoolEntryCreator.call(HikariPool.java:712)
+ java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+ java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+ java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+ java.base/java.lang.Thread.run(Thread.java:1474)
+2026-12-16 17:27:30.534 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown initiated...
+2026-12-16 17:27:30.561 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Shutdown completed.
+2026-12-16 17:27:30.578 [main] ERROR o.s.boot.SpringApplication - Application run failed
+org.springframework.context.ApplicationContextException: Unable to start web server
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:167) ~[spring-boot-web-server-4.0.6.jar:4.0.6]
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:615) ~[spring-context-7.0.7.jar:7.0.7]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:143) ~[spring-boot-web-server-4.0.6.jar:4.0.6]
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:756) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:445) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:321) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.builder.SpringApplicationBuilder.run(SpringApplicationBuilder.java:154) ~[spring-boot-4.0.6.jar:4.0.6]
+	at br.com.jdeverp.pro.app.TestJDevERPPROApplication.subir(TestJDevERPPROApplication.java:147) ~[test-classes/:na]
+	at br.com.jdeverp.pro.app.TestJDevERPPROApplication.lambda$testMainMigracaoInvalidaImpedeSubida$0(TestJDevERPPROApplication.java:94) ~[test-classes/:na]
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:54) ~[junit-jupiter-api-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35) ~[junit-jupiter-api-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3223) ~[junit-jupiter-api-6.0.3.jar:6.0.3]
+	at br.com.jdeverp.pro.app.TestJDevERPPROApplication.testMainMigracaoInvalidaImpedeSubida(TestJDevERPPROApplication.java:94) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125) ~[surefire-api-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68) ~[surefire-junit-platform-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54) ~[surefire-junit-platform-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.5.jar:3.5.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.5.jar:3.5.5]
+Caused by: org.springframework.boot.web.server.WebServerException: Unable to start embedded Tomcat
+	at org.springframework.boot.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:150) ~[spring-boot-tomcat-4.0.6.jar:4.0.6]
+	at org.springframework.boot.tomcat.TomcatWebServer.<init>(TomcatWebServer.java:110) ~[spring-boot-tomcat-4.0.6.jar:4.0.6]
+	at org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory.getTomcatWebServer(TomcatServletWebServerFactory.java:408) ~[spring-boot-tomcat-4.0.6.jar:4.0.6]
+	at org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory.getWebServer(TomcatServletWebServerFactory.java:166) ~[spring-boot-tomcat-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.createWebServer(ServletWebServerApplicationContext.java:190) ~[spring-boot-web-server-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.onRefresh(ServletWebServerApplicationContext.java:164) ~[spring-boot-web-server-4.0.6.jar:4.0.6]
+	... 93 common frames omitted
+Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'jwtFilter': Unsatisfied dependency expressed through field 'userService': Error creating bean with name 'usuarioDetailsService': Unsatisfied dependency expressed through field 'usuarioRepository': Error creating bean with name 'usuarioRepository' defined in br.com.jdeverp.pro.repository.UsuarioRepository defined in @EnableJpaRepositories declared on JDevERPPROApplication: Cannot resolve reference to bean 'jpaSharedEM_entityManagerFactory' while setting bean property 'entityManager'
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:767) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.inject(AutowiredAnnotationBeanPostProcessor.java:748) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.InjectionMetadata.inject(InjectionMetadata.java:146) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.postProcessProperties(AutowiredAnnotationBeanPostProcessor.java:493) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1446) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:602) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.boot.web.servlet.ServletContextInitializerBeans.getOrderedBeansOfType(ServletContextInitializerBeans.java:231) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.servlet.ServletContextInitializerBeans.addAsRegistrationBean(ServletContextInitializerBeans.java:185) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.servlet.ServletContextInitializerBeans.addAsRegistrationBean(ServletContextInitializerBeans.java:180) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.servlet.ServletContextInitializerBeans.addAdaptableBeans(ServletContextInitializerBeans.java:165) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.servlet.ServletContextInitializerBeans.<init>(ServletContextInitializerBeans.java:97) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.web.context.servlet.WebApplicationContextInitializer.initialize(WebApplicationContextInitializer.java:53) ~[spring-boot-4.0.6.jar:4.0.6]
+	at org.springframework.boot.tomcat.servlet.DeferredServletContainerInitializers.onStartup(DeferredServletContainerInitializers.java:55) ~[spring-boot-tomcat-4.0.6.jar:4.0.6]
+	at org.apache.catalina.core.StandardContext.startInternal(StandardContext.java:4416) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1162) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1158) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:81) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:149) ~[na:na]
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:714) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.StandardHost.startInternal(StandardHost.java:780) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1162) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.ContainerBase$StartChild.call(ContainerBase.java:1158) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:81) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:149) ~[na:na]
+	at org.apache.catalina.core.ContainerBase.startInternal(ContainerBase.java:714) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.StandardEngine.startInternal(StandardEngine.java:201) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.StandardService.startInternal(StandardService.java:410) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.core.StandardServer.startInternal(StandardServer.java:864) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.apache.catalina.startup.Tomcat.start(Tomcat.java:435) ~[tomcat-embed-core-11.0.21.jar:11.0.21]
+	at org.springframework.boot.tomcat.TomcatWebServer.initialize(TomcatWebServer.java:131) ~[spring-boot-tomcat-4.0.6.jar:4.0.6]
+	... 98 common frames omitted
+Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'usuarioDetailsService': Unsatisfied dependency expressed through field 'usuarioRepository': Error creating bean with name 'usuarioRepository' defined in br.com.jdeverp.pro.repository.UsuarioRepository defined in @EnableJpaRepositories declared on JDevERPPROApplication: Cannot resolve reference to bean 'jpaSharedEM_entityManagerFactory' while setting bean property 'entityManager'
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:767) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.inject(AutowiredAnnotationBeanPostProcessor.java:748) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.InjectionMetadata.inject(InjectionMetadata.java:146) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.postProcessProperties(AutowiredAnnotationBeanPostProcessor.java:493) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1446) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:602) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.config.DependencyDescriptor.resolveCandidate(DependencyDescriptor.java:229) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1762) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1651) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:764) ~[spring-beans-7.0.7.jar:7.0.7]
+	... 139 common frames omitted
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'usuarioRepository' defined in br.com.jdeverp.pro.repository.UsuarioRepository defined in @EnableJpaRepositories declared on JDevERPPROApplication: Cannot resolve reference to bean 'jpaSharedEM_entityManagerFactory' while setting bean property 'entityManager'
+	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:377) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveValueIfNecessary(BeanDefinitionValueResolver.java:135) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.applyPropertyValues(AbstractAutowireCapableBeanFactory.java:1712) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1461) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:602) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveBean(DefaultListableBeanFactory.java:1225) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1704) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1651) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:764) ~[spring-beans-7.0.7.jar:7.0.7]
+	... 153 common frames omitted
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'jpaSharedEM_entityManagerFactory': Cannot resolve reference to bean 'entityManagerFactory' while setting constructor argument
+	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:377) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveValueIfNecessary(BeanDefinitionValueResolver.java:135) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.ConstructorResolver.resolveConstructorArguments(ConstructorResolver.java:691) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:513) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1362) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1194) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:565) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:356) ~[spring-beans-7.0.7.jar:7.0.7]
+	... 166 common frames omitted
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'flywayInitializer' defined in class path resource [org/springframework/boot/flyway/autoconfigure/FlywayAutoConfiguration$FlywayConfiguration.class]: Failed to execute script V20991231_235900__sql_invalido.sql
+-----------------------------------------------------------
+SQL State  : 42P01
+Error Code : 0
+Message    : ERRO: relação "public.tabela_que_nao_existe" não existe
+  Position: 13
+Location   : db/migracao-teste/invalida/V20991231_235900__sql_invalido.sql (C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev\target\test-classes\db\migracao-teste\invalida\V20991231_235900__sql_invalido.sql)
+Line       : 5
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1817) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:603) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:309) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:365) ~[spring-beans-7.0.7.jar:7.0.7]
+	... 178 common frames omitted
+Caused by: org.flywaydb.core.internal.exception.FlywayMigrateException: Failed to execute script V20991231_235900__sql_invalido.sql
+-----------------------------------------------------------
+SQL State  : 42P01
+Error Code : 0
+Message    : ERRO: relação "public.tabela_que_nao_existe" não existe
+  Position: 13
+Location   : db/migracao-teste/invalida/V20991231_235900__sql_invalido.sql (C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev\target\test-classes\db\migracao-teste\invalida\V20991231_235900__sql_invalido.sql)
+Line       : 5
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+	at org.flywaydb.core.internal.command.DbMigrate.doMigrateGroup(DbMigrate.java:399) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.lambda$applyMigrations$1(DbMigrate.java:283) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.jdbc.TransactionalExecutionTemplate.execute(TransactionalExecutionTemplate.java:59) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.applyMigrations(DbMigrate.java:282) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.migrateGroup(DbMigrate.java:255) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.lambda$migrateAll$0(DbMigrate.java:153) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.database.postgresql.PostgreSQLAdvisoryLockTemplate.execute(PostgreSQLAdvisoryLockTemplate.java:77) ~[flyway-database-postgresql-11.14.1.jar:na]
+	at org.flywaydb.database.postgresql.PostgreSQLAdvisoryLockTemplate.lambda$execute$0(PostgreSQLAdvisoryLockTemplate.java:60) ~[flyway-database-postgresql-11.14.1.jar:na]
+	at org.flywaydb.core.internal.jdbc.TransactionalExecutionTemplate.execute(TransactionalExecutionTemplate.java:59) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.database.postgresql.PostgreSQLAdvisoryLockTemplate.execute(PostgreSQLAdvisoryLockTemplate.java:60) ~[flyway-database-postgresql-11.14.1.jar:na]
+	at org.flywaydb.database.postgresql.PostgreSQLConnection.lock(PostgreSQLConnection.java:105) ~[flyway-database-postgresql-11.14.1.jar:na]
+	at org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory.lock(JdbcTableSchemaHistory.java:164) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.migrateAll(DbMigrate.java:153) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.migrate(DbMigrate.java:104) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.Flyway.lambda$migrate$3(Flyway.java:245) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:240) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.Flyway.migrate(Flyway.java:186) ~[flyway-core-11.14.1.jar:na]
+	at org.springframework.boot.flyway.autoconfigure.FlywayMigrationInitializer.afterPropertiesSet(FlywayMigrationInitializer.java:67) ~[spring-boot-flyway-4.0.6.jar:4.0.6]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1864) ~[spring-beans-7.0.7.jar:7.0.7]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1813) ~[spring-beans-7.0.7.jar:7.0.7]
+	... 187 common frames omitted
+Caused by: org.flywaydb.core.internal.sqlscript.FlywaySqlScriptException: Failed to execute script V20991231_235900__sql_invalido.sql
+-----------------------------------------------------------
+SQL State  : 42P01
+Error Code : 0
+Message    : ERRO: relação "public.tabela_que_nao_existe" não existe
+  Position: 13
+Location   : db/migracao-teste/invalida/V20991231_235900__sql_invalido.sql (C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev\target\test-classes\db\migracao-teste\invalida\V20991231_235900__sql_invalido.sql)
+Line       : 5
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.handleException(DefaultSqlScriptExecutor.java:255) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.executeStatement(DefaultSqlScriptExecutor.java:216) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.execute(DefaultSqlScriptExecutor.java:136) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.resolver.sql.SqlMigrationExecutor.executeOnce(SqlMigrationExecutor.java:75) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.resolver.sql.SqlMigrationExecutor.lambda$execute$0(SqlMigrationExecutor.java:66) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.database.DefaultExecutionStrategy.execute(DefaultExecutionStrategy.java:31) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.resolver.sql.SqlMigrationExecutor.execute(SqlMigrationExecutor.java:65) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.command.DbMigrate.doMigrateGroup(DbMigrate.java:391) ~[flyway-core-11.14.1.jar:na]
+	... 206 common frames omitted
+Caused by: org.postgresql.util.PSQLException: ERRO: relação "public.tabela_que_nao_existe" não existe
+  Position: 13
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2875) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2560) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:429) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:526) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:436) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:358) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.jdbc.PgStatement.executeCachedSql(PgStatement.java:343) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:319) ~[postgresql-42.7.10.jar:42.7.10]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:314) ~[postgresql-42.7.10.jar:42.7.10]
+	at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:94) ~[HikariCP-4.0.3.jar:na]
+	at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java) ~[HikariCP-4.0.3.jar:na]
+	at org.flywaydb.core.internal.jdbc.JdbcTemplate.executeStatement(JdbcTemplate.java:215) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.sqlscript.ParsedSqlStatement.execute(ParsedSqlStatement.java:88) ~[flyway-core-11.14.1.jar:na]
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.executeStatement(DefaultSqlScriptExecutor.java:211) ~[flyway-core-11.14.1.jar:na]
+	... 212 common frames omitted
+2026-12-16 17:27:31.293 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_app_existente_1797452850803_3?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:31.324 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-16 17:27:31.326 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 18 migrations (execution time 00:00.019s)
+2026-12-16 17:27:31.341 [main] INFO  org.flywaydb.core.Flyway - All configured schemas are empty; baseline operation skipped. A baseline or migration script with a lower version than the baseline version may execute if available. Check the Schemas parameter if this is not intended.
+2026-12-16 17:27:31.342 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-16 17:27:31.450 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-12-16 17:27:31.455 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.160000 - criacao estrutura inicial"
+2026-12-16 17:27:31.607 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.161000 - carga inicial"
+2026-12-16 17:27:31.616 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "plano_valor_mensal_check" da relação "plano" não existe, ignorando
+2026-12-16 17:27:31.620 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.620 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 2       |
++---------+
+
+2026-12-16 17:27:31.622 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.623 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.679 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.679 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 2       |
++---------+
+
+2026-12-16 17:27:31.683 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.687 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.690 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +---------+
+| nextval |
++---------+
+| 1       |
++---------+
+
+2026-12-16 17:27:31.701 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.162000 - pessoa documento por tipo"
+2026-12-16 17:27:31.714 [main] INFO  o.f.core.internal.command.DbMigrate - Successfully applied 3 migrations to schema "public", now at version v20261112.162000 (execution time 00:00.240s)
+2026-12-16 17:27:31.904 [main] INFO  o.a.m.surefire.booter.ForkedBooter - Starting ForkedBooter v3.5.5 using Java 25.0.3 with PID 2260 (started by alex_ in C:\Users\alex_\git\jdev-erp-pro-back-end\jdev-erp-pro-back-end-dev)
+2026-12-16 17:27:31.905 [main] INFO  o.a.m.surefire.booter.ForkedBooter - The following 1 profile is active: "dev"
+2026-12-16 17:27:32.215 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-16 17:27:32.216 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-12-16 17:27:32.296 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Starting...
+2026-12-16 17:27:32.353 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool - Start completed.
+2026-12-16 17:27:32.355 [main] INFO  org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5433/jdev_flyway_teste_app_existente_1797452850803_3?reWriteBatchedInserts=true&autoreconnect=true (PostgreSQL 18.1)
+2026-12-16 17:27:32.385 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-16 17:27:32.385 [main] INFO  o.f.core.internal.command.DbValidate - Successfully validated 18 migrations (execution time 00:00.016s)
+2026-12-16 17:27:32.398 [main] INFO  b.c.j.p.c.VerificacaoBaselineFlyway - Banco existente sem flyway_schema_history: conferindo o banco antes do baseline na versão 20261112.162000.
+2026-12-16 17:27:32.448 [main] INFO  b.c.j.p.c.VerificacaoBaselineFlyway - Baseline do Flyway na versão 20261112.162000 conferido: o banco tem a estrutura e os scripts antigos até essa versão.
+2026-12-16 17:27:32.450 [main] INFO  o.f.c.i.s.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" with baseline ...
+2026-12-16 17:27:32.469 [main] INFO  o.f.core.internal.command.DbBaseline - Successfully baselined schema with version: 20261112.162000
+2026-12-16 17:27:32.513 [main] INFO  o.f.core.internal.command.DbMigrate - Current version of schema "public": 20261112.162000
+2026-12-16 17:27:32.516 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.220600 - empresa bloqueio obrigatorio"
+2026-12-16 17:27:32.533 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261112.220700 - usuario liberado obrigatorio"
+2026-12-16 17:27:32.544 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261125.100000 - pedido calculo estoque"
+2026-12-16 17:27:32.555 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +--------+
+| setval |
++--------+
+| 4      |
++--------+
+
+2026-12-16 17:27:32.563 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261125.110000 - produto preco custo"
+2026-12-16 17:27:32.567 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_preco_custo_check" da relação "produto" não existe, ignorando
+2026-12-16 17:27:32.573 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261209.100000 - role atendente"
+2026-12-16 17:27:32.573 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - +--------+
+| setval |
++--------+
+| 5      |
++--------+
+
+2026-12-16 17:27:32.579 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.100000 - pedido status recebido"
+2026-12-16 17:27:32.585 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.110000 - item pedido quantidade recebida"
+2026-12-16 17:27:32.588 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_quantidade_recebida_check" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:32.594 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.120000 - produto estoque reservado"
+2026-12-16 17:27:32.596 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_estoque_reservado_check" da relação "produto" não existe, ignorando
+2026-12-16 17:27:32.603 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.130000 - mensagem autor"
+2026-12-16 17:27:32.604 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "autor_fk" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:32.620 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.140000 - status historico motivo"
+2026-12-16 17:27:32.634 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_chamado_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:32.637 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_usuario_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:32.640 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_empresa_fk" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:32.649 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_pedido_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:32.652 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_usuario_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:32.657 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_empresa_fk" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:32.668 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.150000 - status historico cascata"
+2026-12-16 17:27:32.685 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261210.160000 - movimentacao saida producao cancelamento"
+2026-12-16 17:27:32.686 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_cancelada_fk" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:32.693 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_cancelamento_referencia_check" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:32.708 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.100000 - integridade empresa composta"
+2026-12-16 17:27:32.711 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "usuario_id_empresa_key" da relação "usuario" não existe, ignorando
+2026-12-16 17:27:32.714 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pessoa_id_empresa_key" da relação "pessoa" não existe, ignorando
+2026-12-16 17:27:32.718 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_id_empresa_key" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:32.721 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_id_empresa_key" da relação "produto" não existe, ignorando
+2026-12-16 17:27:32.724 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "categoria_id_empresa_key" da relação "categoria" não existe, ignorando
+2026-12-16 17:27:32.727 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_id_empresa_key" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:32.733 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_id_empresa_key" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:32.738 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_id_empresa_key" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:32.739 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_aberto_user_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:32.746 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_atendente_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:32.749 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_cliente_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:32.751 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_fechado_user_empresa_fkey" da relação "chamado" não existe, ignorando
+2026-12-16 17:27:32.754 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_pessoa_empresa_fkey" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:32.762 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "cliente_funcionario_usuario_empresa_fkey" da relação "cliente_funcionario" não existe, ignorando
+2026-12-16 17:27:32.769 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_pedido_empresa_fkey" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:32.770 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "item_pedido_produto_empresa_fkey" da relação "item_pedido" não existe, ignorando
+2026-12-16 17:27:32.775 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_atendente_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:32.778 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_autor_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:32.783 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_cliente_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:32.785 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "mensagem_chamado_empresa_fkey" da relação "mensagem" não existe, ignorando
+2026-12-16 17:27:32.786 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_cancelada_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:32.791 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_pedido_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:32.795 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "movimentacao_produto_produto_empresa_fkey" da relação "movimentacao_produto" não existe, ignorando
+2026-12-16 17:27:32.800 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_cliente_empresa_fkey" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:32.805 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_vendedor_empresa_fkey" da relação "pedido" não existe, ignorando
+2026-12-16 17:27:32.810 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "produto_categoria_empresa_fkey" da relação "produto" não existe, ignorando
+2026-12-16 17:27:32.812 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "usuario_cliente_funcionario_empresa_fkey" da relação "usuario" não existe, ignorando
+2026-12-16 17:27:32.817 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_chamado_empresa_fkey" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:32.820 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "chamado_status_historico_usuario_empresa_fkey" da relação "chamado_status_historico" não existe, ignorando
+2026-12-16 17:27:32.826 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_pedido_empresa_fkey" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:32.829 [main] INFO  o.f.c.i.s.DefaultSqlScriptExecutor - DB: restrição "pedido_status_historico_usuario_empresa_fkey" da relação "pedido_status_historico" não existe, ignorando
+2026-12-16 17:27:32.839 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.110000 - dinheiro numeric 2 casas"
+2026-12-16 17:27:32.897 [main] INFO  o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "20261216.120000 - versao otimista"
+2026-12-16 17:27:32.913 [main] INFO  o.f.core.internal.command.DbMigrate - Successfully applied 15 migrations to schema "public", now at version v20261216.120000 (execution time 00:00.286s)

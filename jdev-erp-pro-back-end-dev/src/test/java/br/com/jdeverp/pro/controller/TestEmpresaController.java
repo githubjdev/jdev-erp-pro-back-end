@@ -34,7 +34,7 @@ public class TestEmpresaController extends TestContextoApi {
 	}
 
 	private Map<String, Object> empresaJson(Long id, Long pessoaId, String logo) {
-		return mapa("id", id, "plano", ref(plano.getId()), "pessoa", ref(pessoaId), "logoMarca", logo,
+		return mapa("id", id, "version", versaoDe("empresa", id), "plano", ref(plano.getId()), "pessoa", ref(pessoaId), "logoMarca", logo,
 				"planoAtivo", true, "bloqueio", false, "totalUsuario", 3, "totalCliente", 7,
 				"vigenciaPlano", LocalDate.now().plusYears(1).toString());
 	}

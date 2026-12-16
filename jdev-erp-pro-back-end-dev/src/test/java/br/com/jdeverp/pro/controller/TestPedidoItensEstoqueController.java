@@ -47,7 +47,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 	}
 
 	private Map<String, Object> pedidoJson(Long id, String numero, List<Map<String, Object>> itens) {
-		return mapa("id", id, "numeroPedido", numero, "formaPagamento", "PIX", "tipoPedido", "VENDA",
+		return mapa("id", id, "version", versaoDe("pedido", id), "numeroPedido", numero, "formaPagamento", "PIX", "tipoPedido", "VENDA",
 				"dataPedido", LocalDate.now().toString(), "frete", 10, "vendedorId", admin.usuarioId(),
 				"clienteId", cliente.usuarioId(), "itens", itens);
 	}
@@ -367,6 +367,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		/* Atualizar o produto com outro estoque: o valor enviado é ignorado, o do banco é mantido */
 		Map<String, Object> edicao = produtoJson("Cadastro Estoque Editado " + sufixo, "SKU-CE-" + sufixo, 41.0, 999);
 		edicao.put("id", novo);
+		edicao.put("version", versaoDe("produto", novo));
 		post("/api/produto/atualizar", edicao).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.nome").value("Cadastro Estoque Editado " + sufixo))
 				.andExpect(jsonPath("$.data.preco").value(41.0))

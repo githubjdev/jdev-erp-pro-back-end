@@ -13,6 +13,8 @@ import lombok.Setter;
 public class ChamadoDTO {
 
 	private Long id;
+
+	private Long version;
 	private String titulo;
 	private String descricao;
 	private TipoChamado tipoChamado;

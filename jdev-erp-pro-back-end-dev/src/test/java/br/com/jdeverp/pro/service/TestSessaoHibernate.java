@@ -195,7 +195,7 @@ public class TestSessaoHibernate extends TestContextoApi {
 		Produto produto = new Produto();
 		produto.setNome(nomeProduto);
 		produto.setImagem("imagem");
-		produto.setPreco(50.0);
+		produto.setPreco(new BigDecimal("50.00"));
 		produto.setEstoque(10.0);
 		produto.setEstoqueMinimo(1.0);
 		produto.setSku("SKU-SESSAO-" + sufixo);
@@ -289,6 +289,7 @@ public class TestSessaoHibernate extends TestContextoApi {
 
 		Empresa empresa = new Empresa();
 		empresa.setId(empresaId);
+		empresa.setVersion(atual.getVersion());
 		Plano plano = new Plano();
 		plano.setId(atual.getPlanoId());
 		empresa.setPlano(plano);

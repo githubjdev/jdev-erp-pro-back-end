@@ -52,6 +52,7 @@ public class TestCategoriaService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 	}
@@ -59,6 +60,7 @@ public class TestCategoriaService {
 	private Categoria categoria(Long id, String nome) {
 		Categoria categoria = new Categoria();
 		categoria.setId(id);
+		categoria.setVersion(0L);
 		categoria.setNome(nome);
 		return categoria;
 	}
@@ -76,6 +78,7 @@ public class TestCategoriaService {
 		when(categoriaRepository.saveAndFlush(any(Categoria.class))).thenAnswer(i -> {
 			Categoria salva = i.getArgument(0);
 			salva.setId(1L);
+			salva.setVersion(0L);
 			return salva;
 		});
 

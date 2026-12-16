@@ -44,6 +44,7 @@ public class ProdutoService {
 
 	@Transactional
 	public ProdutoDTO salvar(Produto produto) {
+		produto.setVersion(null);
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		if (produtoRepository.existePorNome(produto.getNome(), empresaId)) {
 			throw new MsgApiException("Já existe um produto com o mesmo nome para a empresa logada.");
@@ -67,14 +68,15 @@ public class ProdutoService {
 		Produto existente = produtoRepository.buscarPorId(produto.getId(), empresaId)
 				.orElseThrow(() -> new MsgApiException("Produto não encontrado para a empresa logada."));
 		/*Trava o produto e relê o estoque do banco: uma baixa ou movimentação concorrente não é sobrescrita pelo valor lido antes*/
-		entityManager.lock(existente, LockModeType.PESSIMISTIC_WRITE);
-		entityManager.refresh(existente);
+		entityManager.refresh(existente, LockModeType.PESSIMISTIC_WRITE);
 
 		if (produtoRepository.existePorNomeDiferenteId(produto.getId(), produto.getNome(), empresaId)) {
 			throw new MsgApiException("Já existe outro produto com o mesmo nome para a empresa logada.");
 		}
 
 		produto.setCategoria(validarCategoria(produto.getCategoria(), empresaId));
+		ControleVersao.conferir(produto.getVersion(), existente.getVersion());
+		produto.setVersion(existente.getVersion());
 		/*O estoque do cadastro é ignorado: o valor atual do banco é mantido (só pedido ou movimentação alteram)*/
 		produto.setEstoque(existente.getEstoque());
 		produto.setEstoqueReservado(existente.getEstoqueReservado());
@@ -213,6 +215,7 @@ public class ProdutoService {
 	private ProdutoDTO converterParaDto(Produto produto) {
 		ProdutoDTO dto = new ProdutoDTO();
 		dto.setId(produto.getId());
+		dto.setVersion(produto.getVersion());
 		dto.setNome(produto.getNome());
 		dto.setDescricao(produto.getDescricao());
 		dto.setImagem(produto.getImagem());

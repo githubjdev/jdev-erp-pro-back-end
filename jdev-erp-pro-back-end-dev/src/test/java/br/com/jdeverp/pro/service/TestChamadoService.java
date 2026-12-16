@@ -68,6 +68,7 @@ public class TestChamadoService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 		/* Usuário logado padrão: o atendente (1), que também é quem muda o status nos testes */
@@ -81,6 +82,7 @@ public class TestChamadoService {
 		clienteFuncionario.setPessoa(pessoa);
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		usuario.setClienteFuncionario(clienteFuncionario);
 		return usuario;
 	}
@@ -88,6 +90,7 @@ public class TestChamadoService {
 	private static Usuario referencia(Long id) {
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		return usuario;
 	}
 
@@ -95,6 +98,7 @@ public class TestChamadoService {
 	private static Chamado chamado(Long id, String titulo) {
 		Chamado chamado = new Chamado();
 		chamado.setId(id);
+		chamado.setVersion(0L);
 		chamado.setTitulo(titulo);
 		chamado.setDescricao("Não imprime");
 		chamado.setTipoChamado(TipoChamado.SUPORTE);

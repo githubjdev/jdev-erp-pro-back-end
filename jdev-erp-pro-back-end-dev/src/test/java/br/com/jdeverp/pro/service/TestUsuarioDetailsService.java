@@ -35,10 +35,12 @@ public class TestUsuarioDetailsService {
 	private static Usuario usuario(boolean liberado, boolean empresaBloqueada) {
 		Empresa empresa = new Empresa();
 		empresa.setId(10L);
+		empresa.setVersion(0L);
 		empresa.setBloqueio(empresaBloqueada);
 		empresa.setPlanoAtivo(true);
 		Usuario usuario = new Usuario();
 		usuario.setId(7L);
+		usuario.setVersion(0L);
 		usuario.setLogin("maria");
 		usuario.setLiberado(liberado);
 		usuario.setEmpresa(empresa);

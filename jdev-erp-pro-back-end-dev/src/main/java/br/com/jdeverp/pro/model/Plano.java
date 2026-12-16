@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.model;
 
+import java.math.BigDecimal;
+
 import br.com.jdeverp.pro.enums.TipoPlano;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,6 +10,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
@@ -27,6 +30,9 @@ public class Plano extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_plano")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 
 	@NotBlank(message = "Nome deve ser informado")
 	@NotEmpty(message = "Nome não pode ser nulo")
@@ -49,9 +55,9 @@ public class Plano extends EntidadeBase {
 	@NotNull(message = "Valor mensal não pode ser nulo")
 	@Min(value = 0, message = "Valor mensal do plano não pode ser negativo")
 	@Max(value = 200, message = "Valor do plano deve ser no máximo de R$ 200 reais")
-	@Column(nullable = false)
+	@Column(nullable = false, precision = 19, scale = 2)
 	@ToString.Include
-	private Double valorMensal;
+	private BigDecimal valorMensal;
 
 	@NotNull(message = "Limite de usuário não pode ser nulo")
 	@Min(value = 1, message = "Limite minimo de usuário é 1")
@@ -110,11 +116,11 @@ public class Plano extends EntidadeBase {
 		this.ativo = ativo;
 	}
 
-	public Double getValorMensal() {
+	public BigDecimal getValorMensal() {
 		return valorMensal;
 	}
 
-	public void setValorMensal(Double valorMensal) {
+	public void setValorMensal(BigDecimal valorMensal) {
 		this.valorMensal = valorMensal;
 	}
 
@@ -142,4 +148,12 @@ public class Plano extends EntidadeBase {
 		this.tipoPlano = tipoPlano;
 	}
 
+
+	public Long getVersion() {
+		return version;
+	}
+
+	public void setVersion(Long version) {
+		this.version = version;
+	}
 }

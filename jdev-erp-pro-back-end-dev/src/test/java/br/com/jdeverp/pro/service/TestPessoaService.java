@@ -58,6 +58,7 @@ public class TestPessoaService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 	}
@@ -65,6 +66,7 @@ public class TestPessoaService {
 	private static Pessoa pessoa(Long id, LocalDate dataCadastro) {
 		Pessoa pessoa = new Pessoa();
 		pessoa.setId(id);
+		pessoa.setVersion(0L);
 		pessoa.setNome("Maria da Silva");
 		pessoa.setTipoPessoa(TipoPessoa.FISICA);
 		pessoa.setDataCadastro(dataCadastro);

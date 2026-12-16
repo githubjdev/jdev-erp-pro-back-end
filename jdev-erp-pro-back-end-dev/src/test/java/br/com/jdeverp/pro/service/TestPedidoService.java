@@ -92,6 +92,7 @@ private PedidoService pedidoService;
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 		lenient().when(usuarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(usuario(1L, "Vera Vendedora")));
@@ -99,6 +100,7 @@ private PedidoService pedidoService;
 		/* Usuário logado padrão: a vendedora (1), que registra o histórico de status */
 		Usuario logada = new Usuario();
 		logada.setId(1L);
+		logada.setVersion(0L);
 		lenient().when(usuarioLogadoService.getUsuarioLogado()).thenReturn(logada);
 	}
 
@@ -115,6 +117,7 @@ private PedidoService pedidoService;
 	private static Usuario referencia(Long id) {
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		return usuario;
 	}
 
@@ -122,6 +125,7 @@ private PedidoService pedidoService;
 	private static Pedido pedido(Long id, String numero) {
 		Pedido pedido = new Pedido();
 		pedido.setId(id);
+		pedido.setVersion(0L);
 		pedido.setNumeroPedido(numero);
 		pedido.setStatusPedido(StatusPedido.AGUARDANDO_PAGAMENTO);
 		pedido.setFormaPagamento(FormaPagamento.PIX);
@@ -235,8 +239,7 @@ private PedidoService pedidoService;
 
 		PedidoDTO dto = pedidoService.atualizar(alteracao);
 		/* Trava e relê o pedido antes de checar se é editável */
-		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
-		verify(entityManager).refresh(existente);
+		verify(entityManager).refresh(existente, LockModeType.PESSIMISTIC_WRITE);
 
 		assertEquals("PED-2", dto.getNumeroPedido());
 		/* Status, datas e totais não vêm do cliente */
@@ -301,8 +304,7 @@ public void testAtualizarPedidoAprovadoNaoEdita() {
 		assertThrows(MsgApiException.class, () -> pedidoService.atualizar(pedido(5L, "PED-2")));
 
 		/* Trava antes de checar o status, e não grava nada */
-		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
-		verify(entityManager).refresh(existente);
+		verify(entityManager).refresh(existente, LockModeType.PESSIMISTIC_WRITE);
 		verify(pedidoRepository, never()).saveAndFlush(any());
 	}
 
@@ -326,8 +328,7 @@ public void testAtualizarComItensSemId() {
 		assertThrows(MsgApiException.class, () -> pedidoService.atualizarComItens(dtoComItens(5L, "PED-2", 7L, 1.0)));
 
 		/* Trava antes de checar o status: nada é apagado nem gravado */
-		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
-		verify(entityManager).refresh(existente);
+		verify(entityManager).refresh(existente, LockModeType.PESSIMISTIC_WRITE);
 		verify(pedidoRepository, never()).saveAndFlush(any());
 		verifyNoInteractions(itemPedidoRepository);
 	}
@@ -379,15 +380,16 @@ public void testAtualizarComItensSemId() {
 		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
 		Produto produto = new Produto();
 		produto.setId(7L);
+		produto.setVersion(0L);
 		produto.setNome("Mouse");
-		produto.setPreco(10.0);
+		produto.setPreco(new BigDecimal("10.00"));
 		when(produtoRepository.buscarPorIds(any(), any())).thenReturn(List.of(produto));
 		when(pedidoRepository.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
 
 		PedidoDTO dto = pedidoService.atualizarComItens(dtoComItens(5L, "PED-2", 7L, 2.0));
 
 		/* Itens antigos saem e os novos entram; o total vem do servidor (preço do produto x quantidade) */
-		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		verify(entityManager).refresh(existente, LockModeType.PESSIMISTIC_WRITE);
 		verify(itemPedidoRepository).saveAllAndFlush(any());
 		assertEquals("PED-2", dto.getNumeroPedido());
 		assertEquals(1, dto.getItens().size());
@@ -405,6 +407,7 @@ public void testAtualizarComItensSemId() {
 	private static PedidoComItensDTO dtoComItens(Long id, String numero, Long produtoId, Double quantidade) {
 		PedidoComItensDTO dto = new PedidoComItensDTO();
 		dto.setId(id);
+		dto.setVersion(0L);
 		dto.setNumeroPedido(numero);
 		dto.setFormaPagamento(FormaPagamento.PIX);
 		dto.setTipoPedido(TipoPedido.VENDA);

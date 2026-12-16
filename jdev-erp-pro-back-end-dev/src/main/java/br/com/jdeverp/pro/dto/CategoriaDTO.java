@@ -8,6 +8,8 @@ import lombok.Setter;
 public class CategoriaDTO {
 
 	private Long id;
+
+	private Long version;
 	private String nome;
 	private Long empresaId;
 

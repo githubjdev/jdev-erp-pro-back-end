@@ -31,8 +31,10 @@ public class TestUsuarioLogadoService {
 	public void autenticar() {
 		empresa = new Empresa();
 		empresa.setId(10L);
+		empresa.setVersion(0L);
 		usuario = new Usuario();
 		usuario.setId(7L);
+		usuario.setVersion(0L);
 		usuario.setLogin("maria");
 		usuario.setEmpresa(empresa);
 		usuario.setAcessos(new ArrayList<>(List.of(role("ROLE_USER"))));
@@ -91,6 +93,7 @@ public class TestUsuarioLogadoService {
 	public void testPossuiAcesso() {
 		Role admin = role("ROLE_ADMIN");
 		admin.setId(2L);
+		admin.setVersion(0L);
 		usuario.getAcessos().add(admin);
 
 		assertTrue(usuarioLogadoService.possuiAcesso(2L));

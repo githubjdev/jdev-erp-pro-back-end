@@ -50,12 +50,12 @@ public class TestPermissoesAdmin extends TestContextoApi {
 	}
 
 	private Map<String, Object> planoJson(Long id) {
-		return mapa("id", id, "nome", plano.getNome(), "descricao", "Plano de teste", "ativo", true, "valorMensal", 99,
+		return mapa("id", id, "version", versaoDe("plano", id), "nome", plano.getNome(), "descricao", "Plano de teste", "ativo", true, "valorMensal", 99,
 				"limiteUsuario", 5, "limiteCliente", 5, "tipoPlano", "PRO");
 	}
 
 	private Map<String, Object> empresaJson(Long id) {
-		return mapa("id", id, "plano", ref(plano.getId()), "pessoa", ref(pessoaDaEmpresaId), "logoMarca", "logo");
+		return mapa("id", id, "version", versaoDe("empresa", id), "plano", ref(plano.getId()), "pessoa", ref(pessoaDaEmpresaId), "logoMarca", "logo");
 	}
 
 	private Map<String, Object> roleUsuarioJson(Long id) {
@@ -63,7 +63,7 @@ public class TestPermissoesAdmin extends TestContextoApi {
 	}
 
 	private Map<String, Object> usuarioJson(Long id) {
-		return mapa("id", id, "login", admin.login(), "senha", SENHA, "pessoaId", comum.pessoaId());
+		return mapa("id", id, "version", versaoDe("usuario", id), "login", admin.login(), "senha", SENHA, "pessoaId", comum.pessoaId());
 	}
 
 	/* Exclusão em lote: apaga tudo da empresa, só admin (P21) */

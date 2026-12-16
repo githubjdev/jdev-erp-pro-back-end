@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.contexto;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -162,7 +164,7 @@ public abstract class TestContextoApi {
 		plano.setNome("Teste API " + (System.nanoTime() % 1000000));
 		plano.setDescricao("Plano da empresa de teste");
 		plano.setAtivo(true);
-		plano.setValorMensal(99.0);
+		plano.setValorMensal(new BigDecimal("99.00"));
 		plano.setLimiteUsuario(150);
 		plano.setLimiteCliente(150);
 		plano.setTipoPlano(TipoPlano.ENTERPRISE);
@@ -295,6 +297,18 @@ public abstract class TestContextoApi {
 	}
 
 	/** Corpo JSON de uma pessoa nova para {@code /api/pessoa/salvar}. */
+	/**
+	 * Versão atual do registro, enviada numa atualização (a tela devolve a versão que a API informou).
+	 * Registro inexistente devolve 0: a requisição então falha pela regra do próprio endpoint.
+	 */
+	protected Long versaoDe(String tabela, Long id) {
+		if (id == null || id <= 0) {
+			return 0L;
+		}
+		List<Long> versoes = jdbcTemplate.queryForList("select version from " + tabela + " where id = ?", Long.class, id);
+		return versoes.isEmpty() ? 0L : versoes.get(0);
+	}
+
 	protected Map<String, Object> pessoaJson(String nome) {
 		return mapa("nome", nome + " " + sufixo + " " + CONTADOR.incrementAndGet(), "tipoPessoa", "FISICA",
 				"cpf", gerarCpf(), "cnpj", gerarCnpj(),

@@ -50,6 +50,7 @@ public class RoleService {
 
 	@Transactional
 	public RoleDTO salvar(Role role) {
+		role.setVersion(null);
 		exigirAdmin("cadastrar");
 
 		if (!role.getAcesso().startsWith("ROLE_")) {
@@ -77,6 +78,7 @@ public class RoleService {
 		Role existente = roleRepository.findById(role.getId())
 				.orElseThrow(() -> new MsgApiException("Acesso com id: " + role.getId() + " não foi encontrado."));
 
+		ControleVersao.conferir(role.getVersion(), existente.getVersion());
 		if (!existente.getAcesso().equals(role.getAcesso())) {
 			recusarSeForAcessoDoSistema(existente, "renomeado", "Para usar outro nome, cadastre um acesso novo.");
 			/*P25: renomear um acesso que o admin logado tem tiraria o acesso dele*/
@@ -161,6 +163,7 @@ public class RoleService {
 	private RoleDTO converterParaDto(Role role) {
 		RoleDTO dto = new RoleDTO();
 		dto.setId(role.getId());
+		dto.setVersion(role.getVersion());
 		dto.setAcesso(role.getAcesso());
 		return dto;
 	}

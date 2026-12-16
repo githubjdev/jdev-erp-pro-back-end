@@ -10,6 +10,8 @@ import lombok.Data;
 public class UsuarioDto {
 
 	private Long id;
+
+	private Long version;
 	private String pessoa;
 	private Boolean liberado = true;
 	private String empresa;

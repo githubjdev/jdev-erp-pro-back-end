@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.repository;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,7 +24,7 @@ public class TestPlanoRepository extends TestContextoRepository {
 		plano.setNome(nome);
 		plano.setDescricao("Plano de teste");
 		plano.setAtivo(true);
-		plano.setValorMensal(99.0);
+		plano.setValorMensal(new BigDecimal("99.00"));
 		plano.setLimiteUsuario(5);
 		plano.setLimiteCliente(10);
 		plano.setTipoPlano(TipoPlano.ENTERPRISE);

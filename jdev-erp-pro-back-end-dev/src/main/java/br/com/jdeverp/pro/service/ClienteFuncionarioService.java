@@ -47,6 +47,7 @@ public class ClienteFuncionarioService {
 
 	@Transactional
 	public ClienteFuncionarioDTO salvar(ClienteFuncionario clienteFuncionario ) {
+		clienteFuncionario.setVersion(null);
 
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 
@@ -77,6 +78,7 @@ public class ClienteFuncionarioService {
 	 */
 	@Transactional
 	public ClienteFuncionario salvarClienteFunUser(ClienteFuncionario clienteFuncionario ) {
+		clienteFuncionario.setVersion(null);
 		return clienteFuncionarioRepository.saveAndFlush(clienteFuncionario);
 	}
 
@@ -118,9 +120,10 @@ public class ClienteFuncionarioService {
 		}
 
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
-		if (!clienteFuncionarioRepository.buscarPorId(clienteFuncionario.getId(), empresaId).isPresent()) {
-			throw new MsgApiException("Cliente/funcionário não encontrado para a empresa logada.");
-		}
+		ClienteFuncionario noBanco = clienteFuncionarioRepository.buscarPorId(clienteFuncionario.getId(), empresaId)
+			.orElseThrow(() -> new MsgApiException("Cliente/funcionário não encontrado para a empresa logada."));
+		ControleVersao.conferir(clienteFuncionario.getVersion(), noBanco.getVersion());
+		clienteFuncionario.setVersion(noBanco.getVersion());
 
 		if (clienteFuncionario.getPessoa() == null || clienteFuncionario.getPessoa().getId() == null) {
 			throw new MsgApiException("Pessoa deve ser informada para atualizar o cadastro.");
@@ -276,6 +279,7 @@ public class ClienteFuncionarioService {
 	private ClienteFuncionarioDTO converterParaDto(ClienteFuncionario clienteFuncionario) {
 		ClienteFuncionarioDTO dto = new ClienteFuncionarioDTO();
 		dto.setId(clienteFuncionario.getId());
+		dto.setVersion(clienteFuncionario.getVersion());
 		dto.setTipoClienteFuncionario(clienteFuncionario.getTipoClienteFuncionario());
 		dto.setUsuarioId(clienteFuncionario.getUsuario() != null ? clienteFuncionario.getUsuario().getId() : null);
 		dto.setPessoaId(clienteFuncionario.getPessoa().getId());

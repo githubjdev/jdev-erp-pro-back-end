@@ -49,6 +49,7 @@ public class ItemPedidoService {
 
 	@Transactional
 	public ItemPedidoDTO salvar(ItemPedido itemPedido) {
+		itemPedido.setVersion(null);
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		Pedido pedido = validarPedido(itemPedido.getPedido(), empresaId);
 		Produto produto = validarProduto(itemPedido.getProduto(), empresaId);
@@ -90,6 +91,7 @@ public class ItemPedidoService {
 		}
 		pedidoCalculoService.exigirEditavel(pedido);
 
+		ControleVersao.conferir(itemPedido.getVersion(), existente.getVersion());
 		existente.setQuantidade(itemPedido.getQuantidade());
 		existente.setDesconto(itemPedido.getDesconto());
 		existente.setProduto(produto);
@@ -257,6 +259,7 @@ public class ItemPedidoService {
 	private ItemPedidoDTO converterParaDto(ItemPedido itemPedido) {
 		ItemPedidoDTO dto = new ItemPedidoDTO();
 		dto.setId(itemPedido.getId());
+		dto.setVersion(itemPedido.getVersion());
 		dto.setQuantidade(itemPedido.getQuantidade());
 		dto.setPrecoUnitario(itemPedido.getPrecoUnitario());
 		dto.setSubTotal(itemPedido.getSubTotal());

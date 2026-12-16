@@ -10,6 +10,8 @@ import lombok.Setter;
 public class EmpresaDTO {
 	
 	private Long id;
+
+	private Long version;
 	private Long planoId;
 	private String planoNome;
 	private Integer totalUsuario = 0;

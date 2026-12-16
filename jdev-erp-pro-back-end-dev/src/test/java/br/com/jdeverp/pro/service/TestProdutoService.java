@@ -1,5 +1,7 @@
 package br.com.jdeverp.pro.service;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -65,8 +67,10 @@ public class TestProdutoService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		categoriaDoBanco = new Categoria();
 		categoriaDoBanco.setId(4L);
+		categoriaDoBanco.setVersion(0L);
 		categoriaDoBanco.setNome("Informática");
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
@@ -76,10 +80,11 @@ public class TestProdutoService {
 	private static Produto produto(Long id, String nome, Long categoriaId) {
 		Produto produto = new Produto();
 		produto.setId(id);
+		produto.setVersion(0L);
 		produto.setNome(nome);
 		produto.setDescricao("Descrição");
 		produto.setImagem("imagem-base64");
-		produto.setPreco(10.0);
+		produto.setPreco(new BigDecimal("10.00"));
 		produto.setEstoque(5.0);
 		produto.setEstoqueMinimo(1.0);
 		produto.setSku("SKU-" + nome);
@@ -88,6 +93,7 @@ public class TestProdutoService {
 		if (categoriaId != null) {
 			Categoria categoria = new Categoria();
 			categoria.setId(categoriaId);
+			categoria.setVersion(0L);
 			produto.setCategoria(categoria);
 		}
 		return produto;
@@ -117,7 +123,7 @@ public class TestProdutoService {
 		assertEquals(4L, dto.getCategoriaId());
 		assertEquals("Informática", dto.getCategoriaNome());
 		assertEquals(EMPRESA_ID, dto.getEmpresaId());
-		assertEquals(10.0, dto.getPreco());
+		assertEquals(new BigDecimal("10.00"), dto.getPreco());
 		/* Estoque do request é ignorado: produto novo começa em 0 */
 		assertEquals(0.0, dto.getEstoque());
 		assertEquals(1.0, dto.getEstoqueMinimo());
@@ -172,8 +178,7 @@ public class TestProdutoService {
 				ProdutoDTO dto = produtoService.atualizar(alteracao);
 
 		/* Trava e relê o produto antes de gravar, para não sobrescrever estoque concorrente */
-		verify(entityManager).lock(antigo, LockModeType.PESSIMISTIC_WRITE);
-		verify(entityManager).refresh(antigo);
+		verify(entityManager).refresh(antigo, LockModeType.PESSIMISTIC_WRITE);
 
 		/* Estoque do cadastro é ignorado: mantém o do banco */
 		assertEquals(7.0, dto.getEstoque());

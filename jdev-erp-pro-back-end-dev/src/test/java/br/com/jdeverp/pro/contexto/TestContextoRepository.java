@@ -140,7 +140,7 @@ public abstract class TestContextoRepository extends TestContextoSpring {
 		produto.setNome(nome);
 		produto.setDescricao("Produto de teste");
 		produto.setImagem("imagem-base64");
-		produto.setPreco(10.0);
+		produto.setPreco(new BigDecimal("10.00"));
 		produto.setEstoque(5.0);
 		produto.setEstoqueMinimo(1.0);
 		produto.setSku("SKU-" + sufixo + "-" + CONTADOR.incrementAndGet());

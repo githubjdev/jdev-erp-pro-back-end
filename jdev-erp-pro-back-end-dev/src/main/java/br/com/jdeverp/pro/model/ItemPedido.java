@@ -10,6 +10,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
@@ -32,6 +33,9 @@ public class ItemPedido extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_item_pedido")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 	
 	@DecimalMin(value = "0.1", message = "Valor mínimo de 0.1 deve ser informado")
 	@Column(nullable = false)

@@ -81,7 +81,7 @@ public class TestUsuarioController extends TestContextoApi {
 	}
 
 	private Map<String, Object> usuarioJson(Long id, String login) {
-		return mapa("id", id, "login", login, "senha", SENHA, "liberado", true, "pessoaId", pessoa.getId());
+		return mapa("id", id, "version", versaoDe("usuario", id), "login", login, "senha", SENHA, "liberado", true, "pessoaId", pessoa.getId());
 	}
 
 	@Test
@@ -247,7 +247,7 @@ public class TestUsuarioController extends TestContextoApi {
 	@Test
 	@Order(13)
 	public void testAtualizarBloqueandoOProprioUsuario() throws Exception {
-		post("/api/usuario/atualizar", mapa("id", admin.usuarioId(), "login", admin.login(), "liberado", false,
+		post("/api/usuario/atualizar", mapa("id", admin.usuarioId(), "version", versaoDe("usuario", admin.usuarioId()), "login", admin.login(), "liberado", false,
 				"pessoaId", admin.pessoaId()))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.message").value(startsWith("Você não pode bloquear o seu próprio usuário")));
@@ -300,7 +300,7 @@ public class TestUsuarioController extends TestContextoApi {
 	public void testBloquearOutroAdministrador() throws Exception {
 		UsuarioTeste outroAdmin = criarUsuario("AdminBloqueio", true);
 
-		post("/api/usuario/atualizar", mapa("id", outroAdmin.usuarioId(), "login", outroAdmin.login(), "liberado", false,
+		post("/api/usuario/atualizar", mapa("id", outroAdmin.usuarioId(), "version", versaoDe("usuario", outroAdmin.usuarioId()), "login", outroAdmin.login(), "liberado", false,
 				"pessoaId", outroAdmin.pessoaId()))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Usuário administrador não pode ser bloqueado por outro administrador. "
@@ -310,7 +310,7 @@ public class TestUsuarioController extends TestContextoApi {
 				outroAdmin.usuarioId()));
 
 		/* Editar outro admin sem bloqueá-lo continua permitido */
-		post("/api/usuario/atualizar", mapa("id", outroAdmin.usuarioId(), "login", outroAdmin.login() + ".novo", "liberado", true,
+		post("/api/usuario/atualizar", mapa("id", outroAdmin.usuarioId(), "version", versaoDe("usuario", outroAdmin.usuarioId()), "login", outroAdmin.login() + ".novo", "liberado", true,
 				"pessoaId", outroAdmin.pessoaId()))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.login").value(outroAdmin.login() + ".novo"));

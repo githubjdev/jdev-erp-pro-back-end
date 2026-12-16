@@ -33,7 +33,7 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 	}
 
 	private Map<String, Object> clienteFuncionarioJson(Long id, String tipo, Long pessoa, Long usuario) {
-		return mapa("id", id, "tipoClienteFuncionario", tipo, "pessoa", ref(pessoa),
+		return mapa("id", id, "version", versaoDe("cliente_funcionario", id), "tipoClienteFuncionario", tipo, "pessoa", ref(pessoa),
 				"usuario", usuario == null ? null : ref(usuario));
 	}
 

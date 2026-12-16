@@ -10,6 +10,8 @@ import lombok.Setter;
 public class ItemPedidoDTO {
 
 	private Long id;
+
+	private Long version;
 	private Double quantidade;
 	/*Só compra: quanto já entrou no estoque e quanto ainda falta receber*/
 	private Double quantidadeRecebida;

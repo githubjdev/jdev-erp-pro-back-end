@@ -16,6 +16,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
@@ -38,6 +39,9 @@ public class Pedido extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_pedido")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 	
 	@NotBlank(message = "Inform o número do pedido")
 	@Column(nullable = false)

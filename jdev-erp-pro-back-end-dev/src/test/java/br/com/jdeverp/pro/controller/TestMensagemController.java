@@ -35,7 +35,7 @@ public class TestMensagemController extends TestContextoApi {
 	}
 
 	private Map<String, Object> mensagemJson(Long id, String conteudo, boolean lida) {
-		return mapa("id", id, "conteudo", conteudo, "arquivo", "anexo.pdf", "lida", lida, "chamado", ref(idChamado),
+		return mapa("id", id, "version", versaoDe("mensagem", id), "conteudo", conteudo, "arquivo", "anexo.pdf", "lida", lida, "chamado", ref(idChamado),
 				"atendente", ref(admin.usuarioId()), "cliente", ref(cliente.usuarioId()));
 	}
 

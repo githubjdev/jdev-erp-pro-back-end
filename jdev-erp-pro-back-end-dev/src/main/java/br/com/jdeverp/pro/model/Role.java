@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -33,6 +34,9 @@ public class Role extends EntidadeBase implements GrantedAuthority {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_role")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 
 	@NotBlank(message = "Acesso deve ser informado")
 	@Column(nullable = false)

@@ -66,6 +66,7 @@ public class EmpresaService {
 
 	@Transactional
 	public EmpresaDTO salvar(Empresa empresa) {
+		empresa.setVersion(null);
 
 		/*Permissão antes de tudo: usuário comum não pode nem descobrir se a pessoa já tem empresa*/
 		exigirAdmin("cadastrar");
@@ -118,6 +119,7 @@ public class EmpresaService {
 			throw new MsgApiException("Pessoa deve ser informada para atualizar a empresa.");
 		}
 
+		ControleVersao.conferir(empresa.getVersion(), existente.getVersion());
 		existente.setPlano(validarPlano(empresa.getPlano()));
 		existente.setPessoa(entityManager.getReference(Pessoa.class, empresa.getPessoa().getId()));
 		existente.setPlanoAtivo(empresa.getPlanoAtivo());
@@ -196,6 +198,7 @@ public class EmpresaService {
 	private EmpresaDTO converterParaDto(Empresa empresa) {
 		EmpresaDTO dto = new EmpresaDTO();
 		dto.setId(empresa.getId());
+		dto.setVersion(empresa.getVersion());
 		dto.setPlanoId(empresa.getPlano().getId());
 		dto.setPlanoNome(empresa.getPlano().getNome());
 		/*Totais calculados ao ler, com a contagem da empresa (P16, decidido em 2026-12-10)*/

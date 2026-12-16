@@ -57,14 +57,14 @@ public class TestJDevERPPROApplication {
 	public void testMainBancoVazio() {
 		try (ConfigurableApplicationContext contexto = subir(banco)) {
 			Flyway flyway = contexto.getBean(Flyway.class);
-			assertEquals(15, flyway.info().applied().length);
+			assertEquals(18, flyway.info().applied().length);
 			assertEquals(0, flyway.info().pending().length);
-			assertEquals("20261210.160000", flyway.info().current().getVersion().getVersion());
+			assertEquals("20261216.120000", flyway.info().current().getVersion().getVersion());
 		}
 
 		historico = banco.historicoFlyway();
 		estrutura = banco.estrutura();
-		assertEquals(15, historico.size());
+		assertEquals(18, historico.size());
 
 		try (BancoTemporarioTeste soFlyway = BancoTemporarioTeste.criar("so_flyway")) {
 			soFlyway.flyway().migrate();
@@ -116,7 +116,7 @@ public class TestJDevERPPROApplication {
 				assertEquals(0, contexto.getBean(Flyway.class).info().pending().length);
 			}
 
-			assertEquals(List.of("20261112.162000|BASELINE", "20261112.220600|SQL", "20261112.220700|SQL", "20261125.100000|SQL", "20261125.110000|SQL", "20261209.100000|SQL", "20261210.100000|SQL", "20261210.110000|SQL", "20261210.120000|SQL", "20261210.130000|SQL", "20261210.140000|SQL", "20261210.150000|SQL", "20261210.160000|SQL"),
+			assertEquals(List.of("20261112.162000|BASELINE", "20261112.220600|SQL", "20261112.220700|SQL", "20261125.100000|SQL", "20261125.110000|SQL", "20261209.100000|SQL", "20261210.100000|SQL", "20261210.110000|SQL", "20261210.120000|SQL", "20261210.130000|SQL", "20261210.140000|SQL", "20261210.150000|SQL", "20261210.160000|SQL", "20261216.100000|SQL", "20261216.110000|SQL", "20261216.120000|SQL"),
 					existente.consultar("SELECT version || '|' || type FROM public.flyway_schema_history ORDER BY installed_rank"));
 			assertEquals(estrutura, existente.estrutura(), "o banco existente ficou diferente de um banco novo: "
 					+ BancoTemporarioTeste.diferencas(estrutura, existente.estrutura()));

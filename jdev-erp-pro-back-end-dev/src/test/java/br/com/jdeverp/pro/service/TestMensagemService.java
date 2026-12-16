@@ -71,6 +71,7 @@ public class TestMensagemService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 		/* Usuário logado padrão: o atendente (1), que é quem escreve nos testes */
@@ -90,12 +91,14 @@ public class TestMensagemService {
 	private static Usuario referencia(Long id) {
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		return usuario;
 	}
 
 	private static Chamado chamado(Long id, String titulo) {
 		Chamado chamado = new Chamado();
 		chamado.setId(id);
+		chamado.setVersion(0L);
 		chamado.setTitulo(titulo);
 		return chamado;
 	}
@@ -104,6 +107,7 @@ public class TestMensagemService {
 	private static Mensagem mensagem(Long id) {
 		Mensagem mensagem = new Mensagem();
 		mensagem.setId(id);
+		mensagem.setVersion(0L);
 		mensagem.setConteudo("A impressora voltou?");
 		mensagem.setArquivo("arquivo-base64");
 		mensagem.setLida(false);

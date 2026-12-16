@@ -8,6 +8,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
@@ -31,6 +32,9 @@ public class Categoria extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_categoria")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 
 	@NotBlank(message = "Nome deve ser informado")
 	@NotEmpty(message = "Nome não pode ser nulo")

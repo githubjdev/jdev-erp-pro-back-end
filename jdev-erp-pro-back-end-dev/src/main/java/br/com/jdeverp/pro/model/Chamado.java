@@ -15,6 +15,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
@@ -37,6 +38,9 @@ public class Chamado extends EntidadeBase {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_chamado")
 	@ToString.Include
 	private Long id;
+
+	@Version
+	private Long version;
 	
 	@NotNull(message = "Título do chamado deve ser informado")
 	@Column(nullable = false)

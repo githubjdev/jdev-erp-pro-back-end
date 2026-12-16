@@ -45,6 +45,7 @@ public class ChamadoService {
 
 	@Transactional
 	public ChamadoDTO salvar(Chamado chamado) {
+		chamado.setVersion(null);
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		if (chamadoRepository.existePorTitulo(chamado.getTitulo(), empresaId)) {
 			throw new MsgApiException("Já existe um chamado com o mesmo título para a empresa logada.");
@@ -85,6 +86,7 @@ public class ChamadoService {
 			throw new MsgApiException("Já existe outro chamado com o mesmo título para a empresa logada.");
 		}
 
+		ControleVersao.conferir(chamado.getVersion(), existente.getVersion());
 		existente.setTitulo(chamado.getTitulo());
 		existente.setDescricao(chamado.getDescricao());
 		existente.setTipoChamado(chamado.getTipoChamado());
@@ -207,6 +209,7 @@ public class ChamadoService {
 	private ChamadoDTO converterParaDto(Chamado chamado) {
 		ChamadoDTO dto = new ChamadoDTO();
 		dto.setId(chamado.getId());
+		dto.setVersion(chamado.getVersion());
 		dto.setTitulo(chamado.getTitulo());
 		dto.setDescricao(chamado.getDescricao());
 		dto.setTipoChamado(chamado.getTipoChamado());

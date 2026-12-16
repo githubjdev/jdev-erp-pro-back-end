@@ -34,13 +34,13 @@ public class PedidoCalculoService {
 	/*Preço do item: pedido de COMPRA usa o preço de custo do produto; os demais, o preço de venda*/
 	public BigDecimal precoDoItem(Produto produto, TipoPedido tipoPedido) {
 		if (TipoPedido.COMPRA.equals(tipoPedido)) {
-			if (produto.getPrecoCusto() == null || produto.getPrecoCusto() <= 0) {
+			if (produto.getPrecoCusto() == null || produto.getPrecoCusto().signum() <= 0) {
 				throw new MsgApiException("O produto " + produto.getNome()
 						+ " não tem preço de custo. Informe o custo no cadastro do produto para usá-lo em pedido de compra.");
 			}
-			return BigDecimal.valueOf(produto.getPrecoCusto());
+			return produto.getPrecoCusto();
 		}
-		return BigDecimal.valueOf(produto.getPreco());
+		return produto.getPreco();
 	}
 
 	public static BigDecimal valor(BigDecimal v) {

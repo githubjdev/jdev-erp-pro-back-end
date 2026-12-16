@@ -33,6 +33,7 @@ public class CategoriaService {
 
 	@Transactional
 	public CategoriaDTO salvar(Categoria categoria) {
+		categoria.setVersion(null);
 
 		if (this.existePorNome(categoria.getNome(), usuarioLogadoService.getEmpresaIdLogada())) {
 			throw new MsgApiException("Já existe uma categoria com o mesmo nome para a empresa logada.");
@@ -61,6 +62,7 @@ public class CategoriaService {
 			throw new MsgApiException("Já existe uma categoria com o mesmo nome desta que sendo informada para atualizar, informe outro nome.");
 		}
 
+		ControleVersao.conferir(categoria.getVersion(), existente.getVersion());
 		existente.setNome(categoria.getNome());
 
 		return converterParaDto(categoriaRepository.saveAndFlush(existente));
@@ -121,6 +123,7 @@ public class CategoriaService {
 	private CategoriaDTO converterParaDto(Categoria categoria) {
 		CategoriaDTO dto = new CategoriaDTO();
 		dto.setId(categoria.getId());
+		dto.setVersion(categoria.getVersion());
 		dto.setNome(categoria.getNome());
 		dto.setEmpresaId(categoria.getEmpresa().getId());
 		return dto;

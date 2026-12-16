@@ -97,15 +97,18 @@ public class TestUsuarioService {
 		pessoaEmpresa.setNome("JDev Treinamento");
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		empresa.setPessoa(pessoaEmpresa);
 		empresa.setBloqueio(false);
 		empresa.setPlanoAtivo(true);
 
 		Pessoa pessoa = new Pessoa();
 		pessoa.setId(PESSOA_ID);
+		pessoa.setVersion(0L);
 		pessoa.setNome("Maria da Silva");
 		clienteFuncionario = new ClienteFuncionario();
 		clienteFuncionario.setId(6L);
+		clienteFuncionario.setVersion(0L);
 		clienteFuncionario.setPessoa(pessoa);
 		clienteFuncionario.setEmpresa(empresa);
 		clienteFuncionario.setTipoClienteFuncionario(TipoClienteFuncionario.FUNCIONARIO);
@@ -117,6 +120,7 @@ public class TestUsuarioService {
 	private Usuario usuario(Long id, String login) {
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		usuario.setLogin(login);
 		usuario.setSenha(HASH_ATUAL);
 		usuario.setLiberado(true);
@@ -133,10 +137,10 @@ public class TestUsuarioService {
 		dto.setConfirmarSenha("Senha@Nova1");
 		return dto;
 	}
-
 	private static UsuarioDto usuarioDto(Long id, String login) {
 		UsuarioDto dto = new UsuarioDto();
 		dto.setId(id);
+		dto.setVersion(0L);
 		dto.setLogin(login);
 		dto.setSenha("Senha@123");
 		dto.setLiberado(true);
@@ -300,6 +304,7 @@ public class TestUsuarioService {
 	public void testSalvar() {
 		Role roleUser = new Role();
 		roleUser.setId(1L);
+		roleUser.setVersion(0L);
 		roleUser.setAcesso("ROLE_USER");
 		when(usuarioLogadoService.isAdmin()).thenReturn(true);
 		when(usuarioRepository.existePorLogin("maria", EMPRESA_ID)).thenReturn(false);
@@ -310,6 +315,7 @@ public class TestUsuarioService {
 		when(usuarioRepository.saveAndFlush(any(Usuario.class))).thenAnswer(i -> {
 			Usuario salvo = i.getArgument(0);
 			salvo.setId(9L);
+			salvo.setVersion(0L);
 			return salvo;
 		});
 

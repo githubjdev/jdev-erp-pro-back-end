@@ -61,8 +61,10 @@ public class TestChatService {
 	private static Usuario usuario(Long id) {
 		Empresa empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		usuario.setLogin("u" + id);
 		usuario.setEmpresa(empresa);
 		return usuario;
@@ -77,6 +79,7 @@ public class TestChatService {
 	private static ChamadoDTO chamado() {
 		ChamadoDTO dto = new ChamadoDTO();
 		dto.setId(CHAMADO_ID);
+		dto.setVersion(0L);
 		dto.setAtendenteId(ATENDENTE_ID);
 		dto.setClienteId(CLIENTE_ID);
 		return dto;

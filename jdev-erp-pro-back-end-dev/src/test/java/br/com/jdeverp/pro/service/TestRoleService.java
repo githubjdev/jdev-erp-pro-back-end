@@ -48,6 +48,7 @@ public class TestRoleService {
 	private static Role role(Long id, String acesso) {
 		Role role = new Role();
 		role.setId(id);
+		role.setVersion(0L);
 		role.setAcesso(acesso);
 		return role;
 	}
@@ -59,6 +60,7 @@ public class TestRoleService {
 		when(roleRepository.saveAndFlush(any(Role.class))).thenAnswer(i -> {
 			Role salva = i.getArgument(0);
 			salva.setId(9L);
+			salva.setVersion(0L);
 			return salva;
 		});
 

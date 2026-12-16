@@ -68,8 +68,10 @@ public class TestClienteFuncionarioService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		pessoaDoBanco = new Pessoa();
 		pessoaDoBanco.setId(3L);
+		pessoaDoBanco.setVersion(0L);
 		pessoaDoBanco.setNome("Maria da Silva");
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
@@ -82,6 +84,7 @@ public class TestClienteFuncionarioService {
 		if (pessoaId != null) {
 			Pessoa pessoa = new Pessoa();
 			pessoa.setId(pessoaId);
+			pessoa.setVersion(0L);
 			clienteFuncionario.setPessoa(pessoa);
 		}
 		if (usuarioId != null) {
@@ -93,6 +96,7 @@ public class TestClienteFuncionarioService {
 	private static Usuario usuario(Long id) {
 		Usuario usuario = new Usuario();
 		usuario.setId(id);
+		usuario.setVersion(0L);
 		return usuario;
 	}
 
@@ -100,6 +104,7 @@ public class TestClienteFuncionarioService {
 	private ClienteFuncionario salvo(Long id) {
 		ClienteFuncionario clienteFuncionario = doRequest(null, null);
 		clienteFuncionario.setId(id);
+		clienteFuncionario.setVersion(0L);
 		clienteFuncionario.setPessoa(pessoaDoBanco);
 		clienteFuncionario.setEmpresa(empresa);
 		return clienteFuncionario;
@@ -130,6 +135,7 @@ public class TestClienteFuncionarioService {
 		when(clienteFuncionarioRepository.saveAndFlush(any(ClienteFuncionario.class))).thenAnswer(i -> {
 			ClienteFuncionario salvo = i.getArgument(0);
 			salvo.setId(1L);
+			salvo.setVersion(0L);
 			return salvo;
 		});
 
@@ -235,6 +241,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizar() {
 		ClienteFuncionario requisicao = doRequest(3L, 7L);
 		requisicao.setId(1L);
+		requisicao.setVersion(0L);
 		requisicao.setTipoClienteFuncionario(TipoClienteFuncionario.FUNCIONARIO);
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
@@ -262,6 +269,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizarDeOutraEmpresa() {
 		ClienteFuncionario requisicao = doRequest(3L, 7L);
 		requisicao.setId(99L);
+		requisicao.setVersion(0L);
 		when(clienteFuncionarioRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> clienteFuncionarioService.atualizar(requisicao));
@@ -274,6 +282,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizarSemPessoa() {
 		ClienteFuncionario requisicao = doRequest(null, 7L);
 		requisicao.setId(1L);
+		requisicao.setVersion(0L);
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> clienteFuncionarioService.atualizar(requisicao));
@@ -285,6 +294,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizarPessoaDeOutraEmpresa() {
 		ClienteFuncionario requisicao = doRequest(99L, 7L);
 		requisicao.setId(1L);
+		requisicao.setVersion(0L);
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 		when(pessoaRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
 
@@ -299,6 +309,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizarSemUsuario() {
 		ClienteFuncionario requisicao = doRequest(3L, null);
 		requisicao.setId(1L);
+		requisicao.setVersion(0L);
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
 		when(clienteFuncionarioRepository.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
@@ -314,6 +325,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizarUsuarioDeOutraEmpresa() {
 		ClienteFuncionario requisicao = doRequest(3L, 99L);
 		requisicao.setId(1L);
+		requisicao.setVersion(0L);
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 		when(pessoaRepository.buscarPorId(3L, EMPRESA_ID)).thenReturn(Optional.of(pessoaDoBanco));
 		when(usuarioRepository.buscarPorId(99L, EMPRESA_ID)).thenReturn(Optional.empty());
@@ -563,6 +575,7 @@ public class TestClienteFuncionarioService {
 	public void testAtualizarPessoaSemId() {
 		ClienteFuncionario requisicao = doRequest(null, 7L);
 		requisicao.setId(1L);
+		requisicao.setVersion(0L);
 		requisicao.setPessoa(new Pessoa());
 		when(clienteFuncionarioRepository.buscarPorId(1L, EMPRESA_ID)).thenReturn(Optional.of(salvo(1L)));
 

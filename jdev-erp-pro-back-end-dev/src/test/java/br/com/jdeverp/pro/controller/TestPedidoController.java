@@ -29,7 +29,7 @@ public class TestPedidoController extends TestContextoApi {
 	}
 
 	private Map<String, Object> pedidoJson(Long id, String numero, String status) {
-		return mapa("id", id, "numeroPedido", numero, "statusPedido", status, "formaPagamento", "CARTAO_CREDITO",
+		return mapa("id", id, "version", versaoDe("pedido", id), "numeroPedido", numero, "statusPedido", status, "formaPagamento", "CARTAO_CREDITO",
 				"tipoPedido", "VENDA", "dataPedido", LocalDate.now().toString(), "subTotal", 100.0, "desconto", 0,
 				"frete", 10.5, "taxas", 0, "total", 110.5, "observacao", "Pedido de teste",
 				"vendedor", ref(admin.usuarioId()), "cliente", ref(cliente.usuarioId()));

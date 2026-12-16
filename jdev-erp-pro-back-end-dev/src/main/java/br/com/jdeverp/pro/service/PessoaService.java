@@ -42,6 +42,7 @@ public class PessoaService {
 
 	@Transactional
 	public PessoaDTO salvar(Pessoa pessoa) {
+		pessoa.setVersion(null);
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		if (pessoaRepository.existePorNome(pessoa.getNome(), empresaId)) {
 			throw new MsgApiException("Já existe uma pessoa com o mesmo nome para a empresa logada.");
@@ -75,6 +76,8 @@ public class PessoaService {
 
 		pessoa.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		/*A data de cadastro não muda na edição (P20)*/
+		ControleVersao.conferir(pessoa.getVersion(), existente.getVersion());
+		pessoa.setVersion(existente.getVersion());
 		pessoa.setDataCadastro(existente.getDataCadastro());
 		return converterParaDto(pessoaRepository.saveAndFlush(pessoa));
 	}
@@ -192,6 +195,7 @@ public class PessoaService {
 	private PessoaDTO converterParaDto(Pessoa pessoa) {
 		PessoaDTO dto = new PessoaDTO();
 		dto.setId(pessoa.getId());
+		dto.setVersion(pessoa.getVersion());
 		dto.setNome(pessoa.getNome());
 		dto.setRazaoSocial(pessoa.getRazaoSocial());
 		dto.setNomeFantasia(pessoa.getNomeFantasia());

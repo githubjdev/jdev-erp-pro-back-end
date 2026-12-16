@@ -72,6 +72,7 @@ public class TestItemPedidoService {
 	public void configurar() {
 		empresa = new Empresa();
 		empresa.setId(EMPRESA_ID);
+		empresa.setVersion(0L);
 		lenient().when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
 		lenient().when(usuarioLogadoService.getEmpresaLogada()).thenReturn(empresa);
 	}
@@ -79,6 +80,7 @@ public class TestItemPedidoService {
 	private static Pedido pedido(Long id, String numero) {
 		Pedido pedido = new Pedido();
 		pedido.setId(id);
+		pedido.setVersion(0L);
 		pedido.setNumeroPedido(numero);
 		pedido.setStatusPedido(br.com.jdeverp.pro.enums.StatusPedido.AGUARDANDO_PAGAMENTO);
 		return pedido;
@@ -87,8 +89,9 @@ public class TestItemPedidoService {
 	private static Produto produto(Long id, String nome) {
 		Produto produto = new Produto();
 		produto.setId(id);
+		produto.setVersion(0L);
 		produto.setNome(nome);
-		produto.setPreco(10.0);
+		produto.setPreco(new BigDecimal("10.00"));
 		return produto;
 	}
 
@@ -96,6 +99,7 @@ public class TestItemPedidoService {
 	private static ItemPedido item(Long id) {
 		ItemPedido item = new ItemPedido();
 		item.setId(id);
+		item.setVersion(0L);
 		item.setQuantidade(2.0);
 		item.setSubTotal(new BigDecimal("20.00"));
 		item.setDesconto(new BigDecimal("1.00"));
@@ -125,6 +129,7 @@ public class TestItemPedidoService {
 		when(itemPedidoRepository.saveAndFlush(any(ItemPedido.class))).thenAnswer(i -> {
 			ItemPedido salvo = i.getArgument(0);
 			salvo.setId(1L);
+			salvo.setVersion(0L);
 			return salvo;
 		});
 

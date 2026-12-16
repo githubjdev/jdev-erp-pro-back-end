@@ -47,7 +47,7 @@ public class TestItemPedidoController extends TestContextoApi {
 	}
 
 	private Map<String, Object> itemJson(Long id, Long produto, double quantidade) {
-		return mapa("id", id, "quantidade", quantidade, "subTotal", 50.0 * quantidade, "desconto", 0,
+		return mapa("id", id, "version", versaoDe("item_pedido", id), "quantidade", quantidade, "subTotal", 50.0 * quantidade, "desconto", 0,
 				"total", 50.0 * quantidade, "produto", ref(produto), "pedido", ref(idPedido));
 	}
 

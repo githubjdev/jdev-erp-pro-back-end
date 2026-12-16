@@ -30,7 +30,7 @@ public class TestProdutoController extends TestContextoApi {
 	}
 
 	private Map<String, Object> produtoJson(Long id, String nome, String sku, Long categoria) {
-		return mapa("id", id, "nome", nome, "descricao", "Produto de teste", "imagem", "imagem-base64",
+		return mapa("id", id, "version", versaoDe("produto", id), "nome", nome, "descricao", "Produto de teste", "imagem", "imagem-base64",
 				"preco", 25.9, "precoCusto", 12.5, "estoque", 10, "estoqueMinimo", 2, "sku", sku, "codigoBarra", "789" + sufixo,
 				"unidadeMedida", "UNIDADE", "categoria", ref(categoria));
 	}

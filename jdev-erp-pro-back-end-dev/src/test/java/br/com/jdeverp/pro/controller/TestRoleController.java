@@ -51,7 +51,7 @@ public class TestRoleController extends TestContextoApi {
 	@Order(3)
 	public void testAtualizar() throws Exception {
 		acesso = acesso + "_EDITADO";
-		post("/api/role/atualizar", mapa("id", idRole, "acesso", acesso))
+		post("/api/role/atualizar", mapa("id", idRole, "version", versaoDe("role", idRole), "acesso", acesso))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.id").value(idRole))
 				.andExpect(jsonPath("$.data.acesso").value(acesso));
@@ -83,7 +83,7 @@ public class TestRoleController extends TestContextoApi {
 	public void testAtualizarAcessoInexistente() throws Exception {
 		String novo = "ROLE_INEXISTENTE_" + sufixo.toUpperCase();
 
-		post("/api/role/atualizar", mapa("id", 0, "acesso", novo))
+		post("/api/role/atualizar", mapa("id", 0, "version", versaoDe("role", 0L), "acesso", novo))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Acesso com id: 0 não foi encontrado."));
 
@@ -99,10 +99,10 @@ public class TestRoleController extends TestContextoApi {
 		Long roleUser = role("ROLE_USER").getId();
 		try {
 			/* ROLE_USER e ROLE_ADMIN são do sistema: ninguém renomeia */
-			post("/api/role/atualizar", mapa("id", roleAdmin, "acesso", "ROLE_ADMIN_RENOMEADO"))
+			post("/api/role/atualizar", mapa("id", roleAdmin, "version", versaoDe("role", roleAdmin), "acesso", "ROLE_ADMIN_RENOMEADO"))
 					.andExpect(status().isBadRequest())
 					.andExpect(jsonPath("$.message").value(startsWith("O acesso ROLE_ADMIN é do sistema e não pode ser renomeado")));
-			post("/api/role/atualizar", mapa("id", roleUser, "acesso", "ROLE_USER_RENOMEADO"))
+			post("/api/role/atualizar", mapa("id", roleUser, "version", versaoDe("role", roleUser), "acesso", "ROLE_USER_RENOMEADO"))
 					.andExpect(status().isBadRequest())
 					.andExpect(jsonPath("$.message").value(startsWith("O acesso ROLE_USER é do sistema e não pode ser renomeado")));
 			/* Nem são apagadas. Garantia extra: a ROLE_USER está em uso, então a FK também barraria a exclusão */

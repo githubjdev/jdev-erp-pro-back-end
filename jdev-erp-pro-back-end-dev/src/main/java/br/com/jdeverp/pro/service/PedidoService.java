@@ -85,6 +85,7 @@ public class PedidoService {
 	/*Endpoint antigo: o servidor define status inicial, datas e totais (não aceita do cliente)*/
 	@Transactional
 	public PedidoDTO salvar(Pedido pedido) {
+		pedido.setVersion(null);
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		if (pedidoRepository.existePorNumeroPedido(pedido.getNumeroPedido(), empresaId)) {
 			throw new MsgApiException("Já existe um pedido com o mesmo número para a empresa logada.");
@@ -114,9 +115,9 @@ public class PedidoService {
 		Pedido existente = pedidoRepository.buscarPorId(pedido.getId(), empresaId)
 .orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
 		/*Trava antes de checar se é editável: sem isso, uma aprovação concorrente deixaria mudar itens já movimentados no estoque*/
-		entityManager.lock(existente, LockModeType.PESSIMISTIC_WRITE);
-		entityManager.refresh(existente);
+		entityManager.refresh(existente, LockModeType.PESSIMISTIC_WRITE);
 
+		ControleVersao.conferir(pedido.getVersion(), existente.getVersion());
 		if (pedidoRepository.existePorNumeroPedidoDiferenteId(pedido.getId(), pedido.getNumeroPedido(), empresaId)) {
 			throw new MsgApiException("Já existe outro pedido com o mesmo número para a empresa logada.");
 		}
@@ -179,9 +180,9 @@ public class PedidoService {
 		Pedido pedido = pedidoRepository.buscarPorId(dto.getId(), empresaId)
 .orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
 		/*Trava antes de checar se é editável (mesmo motivo de atualizar)*/
-		entityManager.lock(pedido, LockModeType.PESSIMISTIC_WRITE);
-		entityManager.refresh(pedido);
+		entityManager.refresh(pedido, LockModeType.PESSIMISTIC_WRITE);
 
+		ControleVersao.conferir(dto.getVersion(), pedido.getVersion());
 		if (pedidoRepository.existePorNumeroPedidoDiferenteId(dto.getId(), dto.getNumeroPedido(), empresaId)) {
 			throw new MsgApiException("Já existe outro pedido com o mesmo número para a empresa logada.");
 		}
@@ -223,8 +224,7 @@ public class PedidoService {
 		Pedido pedido = pedidoRepository.buscarPorId(id, empresaId)
 				.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
 		/*Trava o pedido: dois pedidos de mudança de status simultâneos não baixam o estoque duas vezes*/
-		entityManager.lock(pedido, LockModeType.PESSIMISTIC_WRITE);
-		entityManager.refresh(pedido);
+		entityManager.refresh(pedido, LockModeType.PESSIMISTIC_WRITE);
 
 		StatusPedido atual = pedido.getStatusPedido();
 		/*A matriz depende do tipo: compra e venda têm fluxos diferentes (ver StatusPedido.proximosPermitidos)*/
@@ -283,8 +283,7 @@ public class PedidoService {
 		Pedido pedido = pedidoRepository.buscarPorId(id, empresaId)
 				.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
 		/*Trava o pedido: dois recebimentos simultâneos não recebem a mesma quantidade duas vezes*/
-		entityManager.lock(pedido, LockModeType.PESSIMISTIC_WRITE);
-		entityManager.refresh(pedido);
+		entityManager.refresh(pedido, LockModeType.PESSIMISTIC_WRITE);
 
 		if (pedido.getTipoPedido() != TipoPedido.COMPRA) {
 			throw new MsgApiException("Só pedido de compra tem recebimento de itens.");
@@ -389,6 +388,7 @@ public class PedidoService {
 		dto.setItens(itens.stream().map(i -> {
 			ItemPedidoDTO d = new ItemPedidoDTO();
 			d.setId(i.getId());
+			d.setVersion(i.getVersion());
 			d.setQuantidade(i.getQuantidade());
 				d.setQuantidadeRecebida(EstoquePedidoService.quantidadeRecebida(i));
 				d.setQuantidadePendente(EstoquePedidoService.quantidadePendente(i));
@@ -543,6 +543,7 @@ public class PedidoService {
 	private PedidoDTO converterParaDto(Pedido pedido) {
 		PedidoDTO dto = new PedidoDTO();
 		dto.setId(pedido.getId());
+		dto.setVersion(pedido.getVersion());
 		dto.setNumeroPedido(pedido.getNumeroPedido());
 		dto.setStatusPedido(pedido.getStatusPedido());
 		dto.setFormaPagamento(pedido.getFormaPagamento());

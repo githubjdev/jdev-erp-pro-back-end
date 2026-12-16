@@ -65,7 +65,7 @@ public class TestChamadoController extends TestContextoApi {
 	}
 
 	private Map<String, Object> chamadoJson(Long id, String titulo, String status, Long clienteId) {
-		return mapa("id", id, "titulo", titulo, "descricao", "Descrição do chamado de teste",
+		return mapa("id", id, "version", versaoDe("chamado", id), "titulo", titulo, "descricao", "Descrição do chamado de teste",
 				"tipoChamado", "DUVIDA", "prioridadeChamado", "ALTA", "statusChamado", status,
 				"atendente", ref(admin.usuarioId()), "cliente", ref(clienteId));
 	}
