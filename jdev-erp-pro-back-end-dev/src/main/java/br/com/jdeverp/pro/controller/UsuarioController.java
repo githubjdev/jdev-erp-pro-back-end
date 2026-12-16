@@ -80,6 +80,16 @@ public class UsuarioController {
 	}
 	
 	
+	/*Encerra a sessão de quem chama: o token deixa de valer na hora, sem esperar a expiração*/
+	@PostMapping("/logout")
+	public ResponseEntity<RespostaApi<Void>> logout(){
+
+		usuarioService.logout();
+
+		return ResponseEntity.ok(RespostaApi.mensagem("Sessão encerrada com sucesso!"));
+	}
+
+
 	@PostMapping("/alterarSenha")
 	public ResponseEntity<RespostaApi<Void>> alterarSenha(@RequestBody  @Valid AlterarSenhaDTO dto){
 		

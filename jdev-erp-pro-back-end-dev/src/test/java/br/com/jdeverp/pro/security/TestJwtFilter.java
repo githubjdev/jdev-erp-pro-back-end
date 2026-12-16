@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDateTime;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
@@ -56,7 +57,7 @@ public class TestJwtFilter extends TestContextoApi {
 		mockMvc.perform(MockMvcRequestBuilders.post(LOGIN).contentType(MediaType.APPLICATION_JSON)
 				.content(json(mapa("login", admin.login(), "senha", "senha-errada"))))
 				.andExpect(status().isUnauthorized())
-				.andExpect(jsonPath("$.message").value("Senha digitada é inválida."));
+				.andExpect(jsonPath("$.message").value("Login ou senha inválidos."));
 	}
 
 	@Test
@@ -65,7 +66,7 @@ public class TestJwtFilter extends TestContextoApi {
 		mockMvc.perform(MockMvcRequestBuilders.post(LOGIN).contentType(MediaType.APPLICATION_JSON)
 				.content(json(mapa("login", "nao.existe." + sufixo, "senha", SENHA))))
 				.andExpect(status().isUnauthorized())
-				.andExpect(jsonPath("$.message").value("Usuário não encontrado."));
+				.andExpect(jsonPath("$.message").value("Login ou senha inválidos."));
 	}
 
 	@Test
@@ -99,6 +100,92 @@ public class TestJwtFilter extends TestContextoApi {
 				.content(json(mapa("login", usuario.login(), "senha", SENHA))))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.message").value("Empresa bloqueada, entre em contato com o administrador do sistema."));
+	}
+
+	@Test
+	@Order(40)
+	public void testLoginComSenhaErradaEmContaBloqueadaNaoRevelaOBloqueio() throws Exception {
+		UsuarioTeste bloqueado = criarUsuario("BloqueadoSenhaErrada", false);
+		executarSql("update usuario set liberado = false where id = ?", bloqueado.usuarioId());
+
+		/* Sem a senha certa, a conta bloqueada responde igual a login inexistente */
+		mockMvc.perform(MockMvcRequestBuilders.post(LOGIN).contentType(MediaType.APPLICATION_JSON)
+				.content(json(mapa("login", bloqueado.login(), "senha", "senha-errada"))))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("Login ou senha inválidos."));
+	}
+
+	@Test
+	@Order(41)
+	public void testLogoutEncerraATokenNaHora() throws Exception {
+		UsuarioTeste usuario = criarUsuario("Logout", false);
+		String tokenUsuario = logar(usuario.login(), SENHA);
+
+		comToken(tokenUsuario, MockMvcRequestBuilders.post("/api/usuario/logout"), null)
+				.andExpect(status().isOk());
+
+		esperar401(comToken(tokenUsuario, MockMvcRequestBuilders.get(ROTA_PROTEGIDA), null), SESSAO_ENCERRADA);
+	}
+
+	@Test
+	@Order(42)
+	public void testTrocaDeSenhaEncerraSessaoAnterior() throws Exception {
+		UsuarioTeste usuario = criarUsuario("TrocaSenha", false);
+		String tokenUsuario = logar(usuario.login(), SENHA);
+
+		comToken(tokenUsuario, MockMvcRequestBuilders.post("/api/usuario/alterarSenha"),
+				mapa("id", usuario.usuarioId(), "senhaAtual", SENHA, "novaSenha", "Nova@1234", "confirmarSenha", "Nova@1234"))
+				.andExpect(status().isOk());
+
+		esperar401(comToken(tokenUsuario, MockMvcRequestBuilders.get(ROTA_PROTEGIDA), null), SESSAO_ENCERRADA);
+		assertFalse(logar(usuario.login(), "Nova@1234").isBlank());
+	}
+
+	@Test
+	@Order(43)
+	public void testContaBloqueadaAposCincoSenhasErradas() throws Exception {
+		UsuarioTeste usuario = criarUsuario("Tentativas", false);
+
+		for (int i = 0; i < 4; i++) {
+			tentarSenhaErrada(usuario.login(), "Login ou senha inválidos.");
+		}
+		tentarSenhaErrada(usuario.login(), MSG_BLOQUEIO);
+
+		/* Bloqueada: nem a senha certa entra */
+		mockMvc.perform(MockMvcRequestBuilders.post(LOGIN).contentType(MediaType.APPLICATION_JSON)
+				.content(json(mapa("login", usuario.login(), "senha", SENHA))))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value(MSG_BLOQUEIO));
+
+		/* Passado o prazo do bloqueio, a conta volta a entrar */
+		executarSql("update usuario set bloqueado_ate_login = ? where id = ?", LocalDateTime.now().minusMinutes(1), usuario.usuarioId());
+		assertFalse(logar(usuario.login(), SENHA).isBlank());
+	}
+
+	@Test
+	@Order(44)
+	public void testAcertoAntesDoLimiteZeraAContagem() throws Exception {
+		UsuarioTeste usuario = criarUsuario("ZeraContagem", false);
+
+		for (int i = 0; i < 4; i++) {
+			tentarSenhaErrada(usuario.login(), "Login ou senha inválidos.");
+		}
+		assertFalse(logar(usuario.login(), SENHA).isBlank());
+
+		/* Depois do acerto, são 4 erros novos: ainda não chega a 5, então nada de bloqueio */
+		for (int i = 0; i < 4; i++) {
+			tentarSenhaErrada(usuario.login(), "Login ou senha inválidos.");
+		}
+		assertFalse(logar(usuario.login(), SENHA).isBlank());
+	}
+
+	private static final String MSG_BLOQUEIO = "Muitas tentativas de senha erradas: a conta foi bloqueada por 15 minutos. Tente de novo depois.";
+
+	private void tentarSenhaErrada(String login, String mensagem) throws Exception {
+		mockMvc.perform(MockMvcRequestBuilders.post(LOGIN).contentType(MediaType.APPLICATION_JSON)
+				.content(json(mapa("login", login, "senha", "senha-errada"))))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value(mensagem));
 	}
 
 	@Test

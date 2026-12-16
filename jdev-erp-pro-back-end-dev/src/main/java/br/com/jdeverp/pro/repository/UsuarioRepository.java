@@ -2,6 +2,7 @@ package br.com.jdeverp.pro.repository;
 
 import java.util.List;
 
+import java.time.LocalDateTime;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -78,7 +79,21 @@ public interface UsuarioRepository extends JpaJdevRepository<Usuario, Long> {
 	@Query("update Usuario set tokenSessao = :token where id = :id and empresa.id = :idEmpresa")
 	void updateTokenSessaoLogin(@Param("id") Long id, @Param("token") String token, @Param("idEmpresa") Long idEmpresa);
 
-	/* Grava o par da sessão (acesso e refresh) de uma vez: login e renovação */
+	/* Conta uma senha errada. No limite, o banco zera o contador e grava até quando a conta fica bloqueada: uma instrução só, atômica */
+	@Transactional
+	@Modifying(flushAutomatically = true)
+	@Query("update Usuario set tentativasLoginFalhas = case when tentativasLoginFalhas + 1 >= :limite then 0 else tentativasLoginFalhas + 1 end, bloqueadoAteLogin = case when tentativasLoginFalhas + 1 >= :limite then :bloqueadoAte else bloqueadoAteLogin end where id = :id and empresa.id = :idEmpresa")
+	void registrarFalhaLogin(@Param("id") Long id, @Param("limite") int limite,
+			@Param("bloqueadoAte") LocalDateTime bloqueadoAte, @Param("idEmpresa") Long idEmpresa);
+
+	/* Senha certa: zera o contador de erros e o bloqueio */
+	@Transactional
+	@Modifying(flushAutomatically = true)
+	@Query("update Usuario set tentativasLoginFalhas = 0, bloqueadoAteLogin = null where id = :id and empresa.id = :idEmpresa")
+	void zerarTentativasLogin(@Param("id") Long id, @Param("idEmpresa") Long idEmpresa);
+
+	
+/* Grava o par da sessão (acesso e refresh) de uma vez: login e renovação */
 	@Transactional
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("update Usuario set tokenSessao = :token, refreshToken = :refresh where id = :id and empresa.id = :idEmpresa")

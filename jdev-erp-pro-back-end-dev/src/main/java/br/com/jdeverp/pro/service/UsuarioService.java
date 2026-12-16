@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -64,19 +65,66 @@ public class UsuarioService {
 	@Autowired
 	private RoleUsuarioService roleUsuarioService;
 
+	static final String MSG_LOGIN_INVALIDO = "Login ou senha inválidos.";
+
+	static final int LIMITE_TENTATIVAS_LOGIN = 5;
+	static final int MINUTOS_BLOQUEIO_LOGIN = 15;
+	static final String MSG_LOGIN_BLOQUEADO = "Muitas tentativas de senha erradas: a conta foi bloqueada por " + MINUTOS_BLOQUEIO_LOGIN + " minutos. Tente de novo depois.";
+
+	private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UsuarioService.class);
+
+	/* Hash de uma senha aleatória, gerado uma vez: confere a senha de login inexistente sem revelar o login */
+	private volatile String hashSenhaFalsa;
+
+	private String hashSenhaFalsa() {
+		if (hashSenhaFalsa == null) {
+			hashSenhaFalsa = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
+		}
+		return hashSenhaFalsa;
+	}
+
 	/**
 	 * Retorna o token de acesso para o usuário que fez o login
 	 * @param dto
 	 * @return TokenDTO
 	 */
-	@Transactional
+	@Transactional(noRollbackFor = MsgApiException.class)
 	public TokenDTO login(LoginDTO dto) {
 
 		Usuario usuario = buscaPorLogin(dto.getLogin());
+		LocalDateTime agora = LocalDateTime.now();
 
-		if(usuario == null) {
-			throw new MsgApiException("Usuário não encontrado.", HttpStatus.UNAUTHORIZED);
+		/* Conta em bloqueio por tentativas: nem confere a senha */
+		if (usuario != null && usuario.getBloqueadoAteLogin() != null && usuario.getBloqueadoAteLogin().isAfter(agora)) {
+			log.warn("Login recusado: conta em bloqueio por tentativas.");
+			throw new MsgApiException(MSG_LOGIN_BLOQUEADO, HttpStatus.UNAUTHORIZED);
 		}
+
+		/* Login inexistente e senha errada: mesmo custo de BCrypt (ver hashSenhaFalsa) */
+		boolean senhaValida = usuario != null
+				? passwordEncoder.matches(dto.getSenha(), usuario.getSenha())
+				: passwordEncoder.matches(dto.getSenha(), hashSenhaFalsa());
+
+		if (usuario == null) {
+			log.warn("Login recusado: credenciais inválidas.");
+			throw new MsgApiException(MSG_LOGIN_INVALIDO, HttpStatus.UNAUTHORIZED);
+		}
+
+		if (!senhaValida) {
+			/* Conta o erro. No limite, o banco zera o contador e grava o bloqueio: a resposta avisa do bloqueio */
+			boolean bloqueia = usuario.getTentativasLoginFalhas() + 1 >= LIMITE_TENTATIVAS_LOGIN;
+			usuarioRepository.registrarFalhaLogin(usuario.getId(), LIMITE_TENTATIVAS_LOGIN,
+					agora.plusMinutes(MINUTOS_BLOQUEIO_LOGIN), usuario.getEmpresa().getId());
+			log.warn("Login recusado: credenciais inválidas.");
+			if (bloqueia) {
+				log.warn("Conta bloqueada por {} tentativas de login erradas.", LIMITE_TENTATIVAS_LOGIN);
+				throw new MsgApiException(MSG_LOGIN_BLOQUEADO, HttpStatus.UNAUTHORIZED);
+			}
+			throw new MsgApiException(MSG_LOGIN_INVALIDO, HttpStatus.UNAUTHORIZED);
+		}
+
+		/* Senha certa: zera o contador de erros e o bloqueio */
+		usuarioRepository.zerarTentativasLogin(usuario.getId(), usuario.getEmpresa().getId());
 
 		if(!usuario.isEnabled()) {
 			throw new MsgApiException("Usuário bloqueado, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
@@ -88,13 +136,6 @@ public class UsuarioService {
 
 		if(usuario.bloqueadoPorPlano(java.time.LocalDate.now())) {
 			throw new MsgApiException("Plano da empresa inativo ou vencido, entre em contato com o administrador do sistema.", HttpStatus.UNAUTHORIZED);
-		}
-
-
-		boolean senhaValida = passwordEncoder.matches(dto.getSenha(), usuario.getSenha());
-
-		if(!senhaValida) {
-			throw new MsgApiException("Senha digitada é inválida.", HttpStatus.UNAUTHORIZED);
 		}
 
 		authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(dto.getLogin(), dto.getSenha()));
@@ -367,6 +408,19 @@ public class UsuarioService {
 
 	  usuarioRepository.saveAndFlush(usuario);
 
+	  /* Trocar a senha encerra as sessões: o token atual e o refresh deixam de valer */
+	  usuarioRepository.updateSessaoLogin(usuario.getId(), null, null, usuario.getEmpresa().getId());
+
+	}
+
+	/**
+	 * Encerra a sessão do usuário logado: o token de acesso e o refresh deixam de valer na hora,
+	 * sem esperar a expiração. Só afeta quem chamou.
+	 */
+	@Transactional
+	public void logout() {
+		usuarioRepository.updateSessaoLogin(usuarioLogadoService.getUsuarioLogadoId(), null, null,
+				usuarioLogadoService.getEmpresaIdLogada());
 	}
 
 

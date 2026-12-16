@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
@@ -79,6 +80,13 @@ public class Usuario extends EntidadeBase implements UserDetails {
 	@JsonIgnore
 	@Column(columnDefinition = "text")
 	private String tokenSessao;
+	@JsonIgnore
+	private Integer tentativasLoginFalhas = 0;
+
+	/*Bloqueio por senhas erradas: até este momento a conta não aceita login. Nulo = sem bloqueio*/
+	@JsonIgnore
+	private LocalDateTime bloqueadoAteLogin;
+
 	
 	@NotNull(message = "Cliente ou funcionário deve ser informado para cadastrar o usuário de acesso ao sistema")
 	@OneToOne(fetch = FetchType.LAZY)

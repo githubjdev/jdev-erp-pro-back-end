@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.service;
 
+import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -7,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -255,9 +257,11 @@ public class TestUsuarioService {
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("ninguem", "x")));
 
-		assertEquals("Usuário não encontrado.", erro.getMessage());
+		assertEquals("Login ou senha inválidos.", erro.getMessage());
 		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
-		verifyNoInteractions(passwordEncoder, authenticationManager, jwtService);
+		/* Mesmo custo de BCrypt para login inexistente, e nenhuma sessão gerada */
+		verify(passwordEncoder).matches(eq("x"), any());
+		verifyNoInteractions(authenticationManager, jwtService);
 	}
 
 	@Test
@@ -265,6 +269,7 @@ public class TestUsuarioService {
 		Usuario usuario = usuario(9L, "maria");
 		usuario.setLiberado(false);
 		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+		when(passwordEncoder.matches("Senha@123", HASH_ATUAL)).thenReturn(true);
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("maria", "Senha@123")));
 
@@ -277,6 +282,7 @@ public class TestUsuarioService {
 	public void testLoginEmpresaBloqueada() {
 		empresa.setBloqueio(true);
 		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario(9L, "maria"));
+		when(passwordEncoder.matches("Senha@123", HASH_ATUAL)).thenReturn(true);
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("maria", "Senha@123")));
 
@@ -292,13 +298,82 @@ public class TestUsuarioService {
 
 		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("maria", "errada")));
 
-		assertEquals("Senha digitada é inválida.", erro.getMessage());
+		assertEquals("Login ou senha inválidos.", erro.getMessage());
 		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
 		verifyNoInteractions(authenticationManager, jwtService);
 		verify(usuarioRepository, never()).updateTokenSessaoLogin(anyLong(), anyString(), anyLong());
+		verify(usuarioRepository).registrarFalhaLogin(eq(9L), eq(5), any(LocalDateTime.class), eq(EMPRESA_ID));
 	}
 
-	// ==================== salvar ====================
+		@Test
+	public void testLoginBloqueadoPorTentativasNaoConfereSenha() {
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setBloqueadoAteLogin(LocalDateTime.now().plusMinutes(10));
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("maria", "Senha@123")));
+
+		assertEquals(UsuarioService.MSG_LOGIN_BLOQUEADO, erro.getMessage());
+		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
+		verifyNoInteractions(passwordEncoder, jwtService, authenticationManager);
+	}
+
+	@Test
+	public void testQuintaSenhaErradaBloqueiaAConta() {
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setTentativasLoginFalhas(4);
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+		when(passwordEncoder.matches("errada", HASH_ATUAL)).thenReturn(false);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("maria", "errada")));
+
+		assertEquals(UsuarioService.MSG_LOGIN_BLOQUEADO, erro.getMessage());
+		assertEquals(HttpStatus.UNAUTHORIZED, erro.getStatus());
+		verify(usuarioRepository).registrarFalhaLogin(eq(9L), eq(5), any(LocalDateTime.class), eq(EMPRESA_ID));
+		verifyNoInteractions(authenticationManager, jwtService);
+	}
+
+	@Test
+	public void testQuartaSenhaErradaAindaRespondeGenerico() {
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setTentativasLoginFalhas(3);
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+		when(passwordEncoder.matches("errada", HASH_ATUAL)).thenReturn(false);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> usuarioService.login(login("maria", "errada")));
+
+		assertEquals(UsuarioService.MSG_LOGIN_INVALIDO, erro.getMessage());
+		verify(usuarioRepository).registrarFalhaLogin(eq(9L), eq(5), any(LocalDateTime.class), eq(EMPRESA_ID));
+	}
+
+	@Test
+	public void testLoginCertoZeraAsTentativas() {
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setTentativasLoginFalhas(2);
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+		when(passwordEncoder.matches("Senha@123", HASH_ATUAL)).thenReturn(true);
+		when(jwtService.gerarToken(usuario)).thenReturn("token-novo");
+		when(jwtService.gerarRefreshToken(usuario)).thenReturn("refresh-novo");
+
+		usuarioService.login(login("maria", "Senha@123"));
+
+		verify(usuarioRepository).zerarTentativasLogin(9L, EMPRESA_ID);
+		verify(usuarioRepository, never()).registrarFalhaLogin(anyLong(), anyInt(), any(), anyLong());
+	}
+
+	@Test
+	public void testBloqueioVencidoNaoImpedeLogin() {
+		Usuario usuario = usuario(9L, "maria");
+		usuario.setBloqueadoAteLogin(LocalDateTime.now().minusMinutes(1));
+		when(usuarioRepository.buscaPorLogin("maria")).thenReturn(usuario);
+		when(passwordEncoder.matches("Senha@123", HASH_ATUAL)).thenReturn(true);
+		when(jwtService.gerarToken(usuario)).thenReturn("token-novo");
+		when(jwtService.gerarRefreshToken(usuario)).thenReturn("refresh-novo");
+
+		assertEquals("token-novo", usuarioService.login(login("maria", "Senha@123")).getToken());
+	}
+
+    // ==================== salvar ====================
 
 	@Test
 	public void testSalvar() {
@@ -663,6 +738,18 @@ public class TestUsuarioService {
 
 		assertEquals("hash-da-senha-nova", usuario.getSenha());
 		verify(usuarioRepository).saveAndFlush(usuario);
+		/* Trocar a senha encerra a sessão: token e refresh deixam de valer */
+		verify(usuarioRepository).updateSessaoLogin(9L, null, null, EMPRESA_ID);
+	}
+
+	@Test
+	public void testLogoutEncerraSessaoDoUsuarioLogado() {
+		when(usuarioLogadoService.getUsuarioLogadoId()).thenReturn(9L);
+		when(usuarioLogadoService.getEmpresaIdLogada()).thenReturn(EMPRESA_ID);
+
+		usuarioService.logout();
+
+		verify(usuarioRepository).updateSessaoLogin(9L, null, null, EMPRESA_ID);
 	}
 
 	@Test
