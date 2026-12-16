@@ -110,8 +110,9 @@ Observações:
    - O caminho é `@Query` JPQL com `empresa.id`, ou um método genérico de `repository/JpaJdevRepositoryImpl` (`buscarPorId(id, empresaId)`, `listarPaginado`...).
    - Daí segue para o Hibernate (funções `unaccent`/`similarity` de `config/PostgreSQLFunctionContributor`) → HikariCP → PostgreSQL.
 8. **Resposta:**
-   - sucesso: `ResponseEntity.ok(...)`, serializado pelo Jackson;
-   - exceção dentro do MVC: `exception/GlobalExceptionHandler` → `ResponseApi` `{localDateTime, status, error, message, path}`;
+   - sucesso: `ResponseEntity.ok(...)`, envelopado pelo `RespostaApiAdvice` em `RespostaApi` `{success, message, data, timestamp}` e serializado pelo Jackson;
+   - sucesso: `exception/RespostaApiAdvice` envelopa o retorno em `dto/RespostaApi` `{success, message, data, timestamp}` (o DTO vai em `data`);
+   - exceção dentro do MVC: `exception/GlobalExceptionHandler` → `ResponseApi` `{success, localDateTime, timestamp, status, error, message, data, path, errors}`, em que `errors` é `[{field, message}]` nas validações de campo e `[]` nos demais erros; `success` é sempre `false` e `data` é `null`;
    - token recusado: 401 do `JwtAuthenticationEntryPoint`; erro inesperado no `JwtFilter`: 500 pelo `GlobalExceptionHandler` (passos 2.6 e 2.7).
 - Transações: `spring.jpa.open-in-view=false`. Cada service tem `@Transactional(readOnly = true)` na classe e `@Transactional` nos métodos de escrita; a sessão do Hibernate só existe dentro do método do service, que já devolve DTO ao controller. O usuário do `JwtFilter` é carregado fora dessa sessão (relacionamentos LAZY não podem ser lidos nele).
 - Enum no JSON: sempre pelo nome (`CARTAO_CREDITO`), não pelo `toString()`, por causa do `config/ConfiguracaoJackson` (o padrão do Jackson 3 seria o `toString()`).

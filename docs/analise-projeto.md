@@ -135,10 +135,12 @@ Ver `CLAUDE.md` (Comandos).
   - `EmpresaContext` é código morto;
   - `ConfiguracaoProducao` está anotada com `@Profile("dev")` e usa `System.out`.
 - **Status HTTP inadequados:**
-  - `ConstraintViolationException` devolve 500, quando deveria ser 400;
+  - `ConstraintViolationException` devolvia 500 e agora devolve 400 (corrigido na auditoria de 2026-12-16, `GlobalExceptionHandler`);
+  - erro inesperado devolvia a mensagem técnica ao cliente; agora devolve texto genérico e o detalhe fica só no log (corrigido em 2026-12-16);
+  - caminho inexistente devolvia 500; agora 404 (`NoResourceFoundException`, corrigido em 2026-12-16);
   - criar devolve 200, não 201.
 - **Concorrência e log:**
-  - não há `@Version` nas entidades.
+  - não há `@Version` nas entidades. Mitigado em 2026-12-16: `ProdutoService.atualizar` e `PedidoService.atualizar`/`atualizarComItens` travam a linha (`PESSIMISTIC_WRITE` + `refresh`) antes de ler o estoque ou o status. Evita que uma edição sobrescreva baixa ou movimentação concorrente.
 - **`toString()`/`equals()` das entidades:** resolvido em 2026-11-11. O `@Data` saiu, e as entidades estendem `model/EntidadeBase`.
   - O `toString` lista só os campos simples, sem dados sensíveis.
   - O `equals`/`hashCode` é pelo id e não carrega proxy LAZY.

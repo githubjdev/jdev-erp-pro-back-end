@@ -81,7 +81,9 @@ Java 25 · Spring Boot 4.0.6 · Spring Data JPA/Hibernate · Spring Security + J
 - **ObjectMapper:** onde o código precisar de um, injete o bean `util/ObjectMapperUtil` (`@Autowired`), nunca `new ObjectMapper()`. Ele já ignora propriedade desconhecida e grava datas em ISO.
   - Cuidado: `jsonParaHashMap` e `valorAtributo` guardam o último JSON lido no próprio bean, que é compartilhado entre requisições. Em código concorrente, prefira `jsonForMap`.
 - **Erro de negócio:** `throw new MsgApiException("mensagem")` devolve 400. Para outro status, `new MsgApiException("mensagem", HttpStatus.FORBIDDEN)`.
-  - O handler responde `ResponseApi {localDateTime, status, error, message, path}`.
+  - O handler responde `ResponseApi {success, localDateTime, timestamp, status, error, message, data, path, errors}`. Em validação de campo, `errors` traz `[{field, message}]`; nos demais erros, `errors` é `[]`.
+  - Erro inesperado (500) devolve texto genérico ao cliente; o detalhe técnico fica só no log.
+  - Sucesso: `exception/RespostaApiAdvice` envelopa toda resposta de sucesso dos controllers em `dto/RespostaApi` `{success, message, data, timestamp}`. O controller continua devolvendo o DTO direto; mensagem de texto (ex.: exclusão) vai como `RespostaApi.mensagem("...")`. Não envelopa 204 nem erros.
 - **Detalhes por camada:** ficam em `.claude/rules/` (controllers, services, entidades, segurança, testes). Cada regra carrega sozinha quando o arquivo correspondente é aberto.
 
 ## Regras que nunca podem ser quebradas
