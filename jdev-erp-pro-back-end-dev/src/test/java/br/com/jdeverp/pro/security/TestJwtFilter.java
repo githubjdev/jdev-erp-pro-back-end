@@ -196,7 +196,7 @@ public class TestJwtFilter extends TestContextoApi {
 		mockMvc.perform(MockMvcRequestBuilders.post(LOGIN).header(HttpHeaders.AUTHORIZATION, "Bearer token-invalido")
 				.contentType(MediaType.APPLICATION_JSON).content(json(mapa("login", usuario.login(), "senha", SENHA))))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.token").isNotEmpty());
+				.andExpect(jsonPath("$.data.token").isNotEmpty());
 	}
 
 	private ResultActions comCabecalho(String authorization) throws Exception {

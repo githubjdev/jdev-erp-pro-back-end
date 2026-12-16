@@ -24,8 +24,8 @@ public class TestCategoriaController extends TestContextoApi {
 		nome = "Categoria API " + sufixo;
 		idCategoria = id(post("/api/categoria/salvar", mapa("nome", nome))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.nome").value(nome))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 	}
 
 	@Test
@@ -42,8 +42,8 @@ public class TestCategoriaController extends TestContextoApi {
 		nome = nome + " Editada";
 		post("/api/categoria/atualizar", mapa("id", idCategoria, "nome", nome))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idCategoria))
-				.andExpect(jsonPath("$.nome").value(nome));
+				.andExpect(jsonPath("$.data.id").value(idCategoria))
+				.andExpect(jsonPath("$.data.nome").value(nome));
 	}
 
 	@Test
@@ -68,7 +68,7 @@ public class TestCategoriaController extends TestContextoApi {
 	public void testListar() throws Exception {
 		get("/api/categoria/listar")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem(idCategoria.intValue())));
+				.andExpect(jsonPath("$.data[*].id", hasItem(idCategoria.intValue())));
 	}
 
 	@Test
@@ -76,7 +76,7 @@ public class TestCategoriaController extends TestContextoApi {
 	public void testBuscaPorNome() throws Exception {
 		get("/api/categoria/buscaPorNome/{nome}", nome)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].id").value(idCategoria));
+				.andExpect(jsonPath("$.data[0].id").value(idCategoria));
 	}
 
 	@Test
@@ -84,8 +84,8 @@ public class TestCategoriaController extends TestContextoApi {
 	public void testBuscarPorId() throws Exception {
 		get("/api/categoria/buscarPorId/" + idCategoria)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome))
-				.andExpect(jsonPath("$.empresaId").value(empresaId));
+				.andExpect(jsonPath("$.data.nome").value(nome))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId));
 	}
 
 	@Test
@@ -99,26 +99,26 @@ public class TestCategoriaController extends TestContextoApi {
 	@Test
 	@Order(9)
 	public void testExistePorNome() throws Exception {
-		get("/api/categoria/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/categoria/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
 	@Order(10)
 	public void testExistePorNomeDiferenteId() throws Exception {
 		get("/api/categoria/existePorNomeDiferenteId/{id}/{nome}", idCategoria, nome)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(11)
 	public void testExistePorId() throws Exception {
-		get("/api/categoria/existePorId/" + idCategoria).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/categoria/existePorId/" + idCategoria).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
 	@Order(12)
 	public void testTotal() throws Exception {
-		get("/api/categoria/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(1));
+		get("/api/categoria/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(1));
 	}
 
 	@Test
@@ -126,8 +126,8 @@ public class TestCategoriaController extends TestContextoApi {
 	public void testListarPaginado() throws Exception {
 		get("/api/categoria/paginado?page=0&size=5&sort=id&direction=desc")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].id").value(idCategoria))
-				.andExpect(jsonPath("$.content[0].nome").value(nome));
+				.andExpect(jsonPath("$.data.content[0].id").value(idCategoria))
+				.andExpect(jsonPath("$.data.content[0].nome").value(nome));
 	}
 
 	@Test
@@ -135,7 +135,10 @@ public class TestCategoriaController extends TestContextoApi {
 	public void testDeletar() throws Exception {
 		delete("/api/categoria/deletar/" + idCategoria)
 				.andExpect(status().isOk())
-				.andExpect(content().string("Categoria deletada com sucesso."));
+				.andExpect(jsonPath("$.message").value("Categoria deletada com sucesso."))
+				/* Envelope de sucesso: success verdadeiro e data de quando ocorreu */
+				.andExpect(jsonPath("$.success").value(true))
+				.andExpect(jsonPath("$.timestamp").exists());
 
 		delete("/api/categoria/deletar/" + idCategoria)
 				.andExpect(status().isBadRequest());

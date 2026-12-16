@@ -53,18 +53,18 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idMovimentacao = id(post("/api/movimentacaoProduto/salvar", movimentacaoJson(null, "SAIDA_VENDA", 1, idPedido))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.tipoMovimentacaoProduto").value("SAIDA_VENDA"))
-				.andExpect(jsonPath("$.dataMovimento").value(LocalDate.now().toString()))
-				.andExpect(jsonPath("$.produtoNome").value(nomeProduto))
-				.andExpect(jsonPath("$.pedidoId").value(idPedido))
-				.andExpect(jsonPath("$.numeroPedido").value(numeroPedido))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.tipoMovimentacaoProduto").value("SAIDA_VENDA"))
+				.andExpect(jsonPath("$.data.dataMovimento").value(LocalDate.now().toString()))
+				.andExpect(jsonPath("$.data.produtoNome").value(nomeProduto))
+				.andExpect(jsonPath("$.data.pedidoId").value(idPedido))
+				.andExpect(jsonPath("$.data.numeroPedido").value(numeroPedido))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 
 		/* Pedido é opcional (perda, extravio, descarte) */
 		idMovimentacaoSemPedido = id(post("/api/movimentacaoProduto/salvar", movimentacaoJson(null, "SAIDA_PERDA", 1, null))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.tipoMovimentacaoProduto").value("SAIDA_PERDA"))
-				.andExpect(jsonPath("$.pedidoId").value(nullValue())));
+				.andExpect(jsonPath("$.data.tipoMovimentacaoProduto").value("SAIDA_PERDA"))
+				.andExpect(jsonPath("$.data.pedidoId").value(nullValue())));
 	}
 
 	@Test
@@ -85,33 +85,33 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 	@Test
 	@Order(4)
 	public void testListar() throws Exception {
-		get("/api/movimentacaoProduto/listar").andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
+		get("/api/movimentacaoProduto/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
 		get("/api/movimentacaoProduto/listarTodos").andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem(idMovimentacao.intValue())));
+				.andExpect(jsonPath("$.data[*].id", hasItem(idMovimentacao.intValue())));
 		get("/api/movimentacaoProduto/listarPorPedido/{idPedido}", idPedido).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1)));
+				.andExpect(jsonPath("$.data", hasSize(1)));
 	}
 
 	@Test
 	@Order(5)
 	public void testBuscaPorNome() throws Exception {
 		get("/api/movimentacaoProduto/buscaPorNome/{nome}", nomeProduto).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(jsonPath("$.data", hasSize(2)));
 		get("/api/movimentacaoProduto/buscaPorNomePorPedido/{idPedido}/{nome}", idPedido, nomeProduto)
-				.andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(idMovimentacao));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(idMovimentacao));
 	}
 
 	@Test
 	@Order(6)
 	public void testExistePorNome() throws Exception {
 		get("/api/movimentacaoProduto/existePorNome/{nome}", nomeProduto).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data").value(true));
 		get("/api/movimentacaoProduto/existePorNomeDiferenteId/{id}/{nome}", idMovimentacao, nomeProduto)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/movimentacaoProduto/existePorNomePorPedido/{idPedido}/{nome}", idPedido, nomeProduto)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/movimentacaoProduto/existePorNomeDiferenteIdPorPedido/{id}/{idPedido}/{nome}", idMovimentacao, idPedido,
-				nomeProduto).andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+				nomeProduto).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
@@ -119,21 +119,21 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 	public void testBuscarPorId() throws Exception {
 		get("/api/movimentacaoProduto/buscarPorId/{id}", idMovimentacaoSemPedido)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.tipoMovimentacaoProduto").value("SAIDA_PERDA"));
+				.andExpect(jsonPath("$.data.tipoMovimentacaoProduto").value("SAIDA_PERDA"));
 		get("/api/movimentacaoProduto/buscarPorId/0").andExpect(status().isNotFound());
 		get("/api/movimentacaoProduto/existePorId/{id}", idMovimentacao).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
 	@Order(8)
 	public void testBuscarPorIdsTotalEPaginado() throws Exception {
 		post("/api/movimentacaoProduto/buscarPorIds", ids(idMovimentacao, idMovimentacaoSemPedido))
-				.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
-		get("/api/movimentacaoProduto/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(2));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
+		get("/api/movimentacaoProduto/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(2));
 		get("/api/movimentacaoProduto/paginado?page=0&size=10&sort=id&direction=desc")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].id").value(idMovimentacaoSemPedido));
+				.andExpect(jsonPath("$.data.content[0].id").value(idMovimentacaoSemPedido));
 	}
 
 	@Test
@@ -142,7 +142,7 @@ public class TestMovimentacaoProdutoController extends TestContextoApi {
 		/* Exclusão em lote bloqueada: a movimentação continua existindo */
 		delete("/api/movimentacaoProduto/deletarTodosPorIds", ids(idMovimentacaoSemPedido)).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Exclusão em lote de movimentações de estoque não é permitida. Exclua um registro por vez."));
-		get("/api/movimentacaoProduto/existePorId/{id}", idMovimentacaoSemPedido).andExpect(jsonPath("$").value(true));
+		get("/api/movimentacaoProduto/existePorId/{id}", idMovimentacaoSemPedido).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test

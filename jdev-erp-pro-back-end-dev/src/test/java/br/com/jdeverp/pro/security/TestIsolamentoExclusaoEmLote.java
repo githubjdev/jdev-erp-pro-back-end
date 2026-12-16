@@ -174,7 +174,7 @@ public class TestIsolamentoExclusaoEmLote extends TestContextoApi {
 
 		/* Só mensagem tem exclusão em lote liberada: o total devolvido é só o da empresa logada */
 		long mensagensAntes = registrosDaEmpresa(MENSAGEM.tabela());
-		delete("/api/mensagem/deletarTodos").andExpect(status().isOk()).andExpect(jsonPath("$").value(mensagensAntes));
+		delete("/api/mensagem/deletarTodos").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(mensagensAntes));
 		assertEquals(0L, registrosDaEmpresa(MENSAGEM.tabela()));
 		assertEquals(antes, registrosForaDaEmpresa());
 

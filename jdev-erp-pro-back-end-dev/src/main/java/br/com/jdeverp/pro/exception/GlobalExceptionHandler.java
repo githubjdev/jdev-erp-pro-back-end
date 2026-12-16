@@ -24,6 +24,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import br.com.jdeverp.pro.security.JwtAccessDeniedHandler;
 import br.com.jdeverp.pro.util.ExceptionUtil;
@@ -199,13 +200,29 @@ public class GlobalExceptionHandler {
 	}
 	
 	
+	/* Caminho que não existe no mapeamento: 404, não 500 */
+	@ExceptionHandler(NoResourceFoundException.class)
+	public ResponseEntity<ResponseApi> recursoNaoEncontrado(NoResourceFoundException ex, HttpServletRequest request) {
+
+		logException(ex, request);
+		ResponseApi responseApi = new ResponseApi(new Date(),
+												  HttpStatus.NOT_FOUND.value(),
+												  "URL Inválida",
+												  "Endpoint não encontrado ou parâmetro obrigatório não informado.",
+												  request.getRequestURI());
+
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				             .contentType(MediaType.APPLICATION_JSON)
+				             .body(responseApi);
+	}
+
 	@ExceptionHandler({Exception.class})
 	public ResponseEntity<ResponseApi> erroGeralRuntime(Exception ex, HttpServletRequest request) {
 		
 		logException(ex, request);
 		
-		/* Erro inesperado: o detalhe técnico (SQL, classe, caminho) fica no log, não na resposta. */
-String msgRetorno = "Ocorreu um erro inesperado ao processar a requisição. Tente novamente; se persistir, informe o suporte.";
+					/* Erro inesperado: o detalhe técnico (SQL, classe, caminho) fica no log, não na resposta. */
+			String msgRetorno = "Ocorreu um erro inesperado ao processar a requisição. Tente novamente; se persistir, informe o suporte.";
 
 		
 		ResponseApi responseApi = new ResponseApi(new Date(),HttpStatus.INTERNAL_SERVER_ERROR.value(),
@@ -217,43 +234,43 @@ String msgRetorno = "Ocorreu um erro inesperado ao processar a requisição. Ten
 	}
 	
 	
-	/* Violação de Bean Validation é dado inválido do cliente: 400, não 500. */
-@ExceptionHandler(ConstraintViolationException.class)
-public ResponseEntity<ResponseApi> erroGeralConstrainBv(ConstraintViolationException ex, HttpServletRequest request) {
-logException(ex, request);
-ResponseApi responseApi = new ResponseApi(new Date(),HttpStatus.BAD_REQUEST.value(),
-"Valores não passaram nas validações do sistema.",
- 
-								                ExceptionUtil.getMensagemValidacaoConstraint(ex), 
-								                request.getRequestURI());
+			/* Violação de Bean Validation é dado inválido do cliente: 400, não 500. */
+		@ExceptionHandler(ConstraintViolationException.class)
+		public ResponseEntity<ResponseApi> erroGeralConstrainBv(ConstraintViolationException ex, HttpServletRequest request) {
+			logException(ex, request);
 
-		
-		return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
-.body(responseApi);
+			ResponseApi responseApi = new ResponseApi(new Date(),HttpStatus.BAD_REQUEST.value(),
+									                "Valores não passaram nas validações do sistema.",
+									                ExceptionUtil.getMensagemValidacaoConstraint(ex),
+									                request.getRequestURI());
 
-	}
+
+			return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
+					                             .body(responseApi);
+		}
 	
 	
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ResponseApi> methodArgumentNotValidException(MethodArgumentNotValidException ex, HttpServletRequest request) {
 		logException(ex, request);
 		
-		List<String> lista = new ArrayList<String>();
+				List<String> lista = new ArrayList<String>();
+		List<ResponseApi.ErroCampo> campos = new ArrayList<>();
 
 		for (ObjectError erro : ex.getAllErrors()) {
-/* Com campo, a mensagem começa pelo nome do campo, para o front marcar o input certo. */
-if (erro instanceof FieldError campo) {
-lista.add(campo.getField() + ": " + campo.getDefaultMessage());
-} else {
-lista.add(erro.getDefaultMessage());
-}
-}
+			lista.add(erro.getDefaultMessage());
+			/* Erro de campo vai também em errors, com o nome do campo, para o front marcar o input certo. */
+			if (erro instanceof FieldError campo) {
+				campos.add(new ResponseApi.ErroCampo(campo.getField(), campo.getDefaultMessage()));
+			}
+		}
 
 		
 		ResponseApi responseApi = new ResponseApi(new Date(), HttpStatus.BAD_REQUEST.value(),
 								                 "Valores não correspodem e não passaram nas validações do sistema.", 
-								                  String.join(", ", lista), 
-								                  request.getRequestURI());
+								                  			String.join(", ", lista),
+			request.getRequestURI(),
+			campos);
 
 		return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(responseApi);
 	}

@@ -160,7 +160,7 @@ public class TestPermissoesAdmin extends TestContextoApi {
 	public void testUsuarioComumConsultaSoAPropriaEmpresa() throws Exception {
 		comToken(tokenComum, MockMvcRequestBuilders.get("/api/empresa/buscarPorId/{id}", empresaId), null)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(empresaId));
+				.andExpect(jsonPath("$.data.id").value(empresaId));
 
 		Long outraEmpresa = criarEmpresa();
 		comToken(tokenComum, MockMvcRequestBuilders.get("/api/empresa/buscarPorId/{id}", outraEmpresa), null)
@@ -207,7 +207,7 @@ public class TestPermissoesAdmin extends TestContextoApi {
 		comToken(tokenComum, MockMvcRequestBuilders.post("/api/usuario/alterarSenha"),
 				mapa("id", comum.usuarioId(), "senhaAtual", SENHA, "novaSenha", "Outra@Senha1", "confirmarSenha", "Outra@Senha1"))
 				.andExpect(status().isOk())
-				.andExpect(content().string("Senha alterada com sucesso!"));
+				.andExpect(jsonPath("$.message").value("Senha alterada com sucesso!"));
 	}
 
 }

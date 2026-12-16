@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,11 +56,11 @@ public class CategoriaController {
 	}
 	
 	@DeleteMapping("/deletar/{id}")
-	public ResponseEntity<String> deletePorId(@PathVariable(required = true, value = "id") Long idCategoria){
+	public ResponseEntity<RespostaApi<Void>> deletePorId(@PathVariable(required = true, value = "id") Long idCategoria){
 		
 		categoriaService.deleteById(idCategoria, usuarioLogadoService.getEmpresaIdLogada());
 		
-		return ResponseEntity.ok("Categoria deletada com sucesso.");
+		return ResponseEntity.ok(RespostaApi.mensagem("Categoria deletada com sucesso."));
 	}
 	
 	

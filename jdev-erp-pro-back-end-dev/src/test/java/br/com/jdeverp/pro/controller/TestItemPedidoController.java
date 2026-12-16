@@ -56,13 +56,13 @@ public class TestItemPedidoController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idItem = id(post("/api/itemPedido/salvar", itemJson(null, idProdutoA, 2))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.quantidade").value(2.0))
-				.andExpect(jsonPath("$.total").value(100.0))
-				.andExpect(jsonPath("$.produtoId").value(idProdutoA))
-				.andExpect(jsonPath("$.produtoNome").value(nomeProdutoA))
-				.andExpect(jsonPath("$.pedidoId").value(idPedido))
-				.andExpect(jsonPath("$.numeroPedido").value(numeroPedido))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.quantidade").value(2.0))
+				.andExpect(jsonPath("$.data.total").value(100.0))
+				.andExpect(jsonPath("$.data.produtoId").value(idProdutoA))
+				.andExpect(jsonPath("$.data.produtoNome").value(nomeProdutoA))
+				.andExpect(jsonPath("$.data.pedidoId").value(idPedido))
+				.andExpect(jsonPath("$.data.numeroPedido").value(numeroPedido))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 
 		idItem2 = id(post("/api/itemPedido/salvar", itemJson(null, idProdutoB, 1)).andExpect(status().isOk()));
 	}
@@ -80,40 +80,40 @@ public class TestItemPedidoController extends TestContextoApi {
 	public void testAtualizar() throws Exception {
 		post("/api/itemPedido/atualizar", itemJson(idItem, idProdutoA, 3))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idItem))
-				.andExpect(jsonPath("$.quantidade").value(3.0))
-				.andExpect(jsonPath("$.produtoNome").value(nomeProdutoA));
+				.andExpect(jsonPath("$.data.id").value(idItem))
+				.andExpect(jsonPath("$.data.quantidade").value(3.0))
+				.andExpect(jsonPath("$.data.produtoNome").value(nomeProdutoA));
 	}
 
 	@Test
 	@Order(4)
 	public void testListar() throws Exception {
-		get("/api/itemPedido/listar/{idPedido}", idPedido).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
-		get("/api/itemPedido/listarTodos").andExpect(status().isOk()).andExpect(jsonPath("$[*].id", hasItem(idItem.intValue())));
+		get("/api/itemPedido/listar/{idPedido}", idPedido).andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
+		get("/api/itemPedido/listarTodos").andExpect(status().isOk()).andExpect(jsonPath("$.data[*].id", hasItem(idItem.intValue())));
 		get("/api/itemPedido/listarPorPedido/{idPedido}", idPedido).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(jsonPath("$.data", hasSize(2)));
 	}
 
 	@Test
 	@Order(5)
 	public void testBuscaPorNome() throws Exception {
 		get("/api/itemPedido/buscaPorNome/{idPedido}/{nome}", idPedido, nomeProdutoB)
-				.andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(idItem2));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(idItem2));
 		get("/api/itemPedido/buscaPorNomePorPedido/{idPedido}/{nome}", idPedido, nomeProdutoA)
-				.andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(idItem));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(idItem));
 	}
 
 	@Test
 	@Order(6)
 	public void testExistePorNome() throws Exception {
 		get("/api/itemPedido/existePorNome/{idPedido}/{nome}", idPedido, nomeProdutoA)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/itemPedido/existePorNomeDiferenteId/{id}/{idPedido}/{nome}", idItem, idPedido, nomeProdutoA)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(false));
 		get("/api/itemPedido/existePorNomePorPedido/{idPedido}/{nome}", idPedido, nomeProdutoB)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/itemPedido/existePorNomeDiferenteIdPorPedido/{id}/{idPedido}/{nome}", idItem, idPedido, nomeProdutoB)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
@@ -121,9 +121,9 @@ public class TestItemPedidoController extends TestContextoApi {
 	public void testBuscarPorId() throws Exception {
 		get("/api/itemPedido/buscarPorId/{id}", idItem)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.numeroPedido").value(numeroPedido));
+				.andExpect(jsonPath("$.data.numeroPedido").value(numeroPedido));
 		get("/api/itemPedido/buscarPorId/0").andExpect(status().isNotFound());
-		get("/api/itemPedido/existePorId/{id}", idItem).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/itemPedido/existePorId/{id}", idItem).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
@@ -131,17 +131,17 @@ public class TestItemPedidoController extends TestContextoApi {
 	public void testBuscarPorIds() throws Exception {
 		post("/api/itemPedido/buscarPorIds", ids(idItem, idItem2))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(jsonPath("$.data", hasSize(2)));
 	}
 
 	@Test
 	@Order(9)
 	public void testTotalEPaginado() throws Exception {
-		get("/api/itemPedido/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(2));
+		get("/api/itemPedido/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(2));
 		get("/api/itemPedido/paginado?page=0&size=10&sort=id&direction=asc")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content", hasSize(2)))
-				.andExpect(jsonPath("$.content[0].produtoNome").value(nomeProdutoA));
+				.andExpect(jsonPath("$.data.content", hasSize(2)))
+				.andExpect(jsonPath("$.data.content[0].produtoNome").value(nomeProdutoA));
 	}
 
 	@Test
@@ -150,7 +150,7 @@ public class TestItemPedidoController extends TestContextoApi {
 		/* Exclusão em lote bloqueada: o item continua existindo */
 		delete("/api/itemPedido/deletarTodosPorIds", ids(idItem2)).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Exclusão em lote de itens de pedido não é permitida. Exclua um registro por vez."));
-		get("/api/itemPedido/existePorId/{id}", idItem2).andExpect(jsonPath("$").value(true));
+		get("/api/itemPedido/existePorId/{id}", idItem2).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
@@ -158,7 +158,7 @@ public class TestItemPedidoController extends TestContextoApi {
 	public void testDeletar() throws Exception {
 		delete("/api/itemPedido/deletar/" + idItem + "/" + idPedido)
 				.andExpect(status().isOk())
-				.andExpect(content().string("Item do pedido deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Item do pedido deletado com sucesso."));
 		delete("/api/itemPedido/deletar/" + idItem + "/" + idPedido).andExpect(status().isBadRequest());
 	}
 
@@ -168,7 +168,7 @@ public class TestItemPedidoController extends TestContextoApi {
 		Long item = id(post("/api/itemPedido/salvar", itemJson(null, idProdutoA, 1)).andExpect(status().isOk()));
 		delete("/api/itemPedido/deletarPorPedido/" + item + "/" + idPedido)
 				.andExpect(status().isOk())
-				.andExpect(content().string("Item do pedido deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Item do pedido deletado com sucesso."));
 	}
 
 	@Test

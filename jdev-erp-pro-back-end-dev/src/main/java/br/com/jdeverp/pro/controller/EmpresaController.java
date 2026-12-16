@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,8 +66,8 @@ public class EmpresaController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 empresaService.deleteById(id);
-                return ResponseEntity.ok("Empresa deletada com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Empresa deletada com sucesso."));
         }
 }

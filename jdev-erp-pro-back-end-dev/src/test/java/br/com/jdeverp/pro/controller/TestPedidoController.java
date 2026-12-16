@@ -40,15 +40,15 @@ public class TestPedidoController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idPedido = id(post("/api/pedido/salvar", pedidoJson(null, numero, "AGUARDANDO_PAGAMENTO"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.numeroPedido").value(numero))
-				.andExpect(jsonPath("$.statusPedido").value("AGUARDANDO_PAGAMENTO"))
-				.andExpect(jsonPath("$.formaPagamento").value("CARTAO_CREDITO"))
-				.andExpect(jsonPath("$.tipoPedido").value("VENDA"))
-				.andExpect(jsonPath("$.total").value(10.5))
-				.andExpect(jsonPath("$.vendedorId").value(admin.usuarioId()))
-				.andExpect(jsonPath("$.vendedorNome").value(admin.nome()))
-				.andExpect(jsonPath("$.clienteNome").value(cliente.nome()))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.numeroPedido").value(numero))
+				.andExpect(jsonPath("$.data.statusPedido").value("AGUARDANDO_PAGAMENTO"))
+				.andExpect(jsonPath("$.data.formaPagamento").value("CARTAO_CREDITO"))
+				.andExpect(jsonPath("$.data.tipoPedido").value("VENDA"))
+				.andExpect(jsonPath("$.data.total").value(10.5))
+				.andExpect(jsonPath("$.data.vendedorId").value(admin.usuarioId()))
+				.andExpect(jsonPath("$.data.vendedorNome").value(admin.nome()))
+				.andExpect(jsonPath("$.data.clienteNome").value(cliente.nome()))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 
 		idPedido2 = id(post("/api/pedido/salvar", pedidoJson(null, numero + "-2", "AGUARDANDO_PAGAMENTO"))
 				.andExpect(status().isOk()));
@@ -74,17 +74,17 @@ public class TestPedidoController extends TestContextoApi {
 	public void testAtualizar() throws Exception {
 		post("/api/pedido/atualizar", pedidoJson(idPedido, numero, "PAGAMENTO_APROVADO"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idPedido))
-				.andExpect(jsonPath("$.statusPedido").value("AGUARDANDO_PAGAMENTO"))
-				.andExpect(jsonPath("$.vendedorNome").value(admin.nome()));
+				.andExpect(jsonPath("$.data.id").value(idPedido))
+				.andExpect(jsonPath("$.data.statusPedido").value("AGUARDANDO_PAGAMENTO"))
+				.andExpect(jsonPath("$.data.vendedorNome").value(admin.nome()));
 	}
 
 	@Test
 	@Order(5)
 	public void testListar() throws Exception {
-		get("/api/pedido/listar").andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
+		get("/api/pedido/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
 		get("/api/pedido/listarTodos").andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem(idPedido.intValue())));
+				.andExpect(jsonPath("$.data[*].id", hasItem(idPedido.intValue())));
 	}
 
 	@Test
@@ -92,15 +92,15 @@ public class TestPedidoController extends TestContextoApi {
 	public void testBuscaPorNumeroPedido() throws Exception {
 		get("/api/pedido/buscaPorNumeroPedido/{n}", numero + "-2")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].id").value(idPedido2));
+				.andExpect(jsonPath("$.data[0].id").value(idPedido2));
 	}
 
 	@Test
 	@Order(7)
 	public void testExistePorNumeroPedido() throws Exception {
-		get("/api/pedido/existePorNumeroPedido/{n}", numero).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/pedido/existePorNumeroPedido/{n}", numero).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/pedido/existePorNumeroPedidoDiferenteId/{id}/{n}", idPedido2, numero + "-2")
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
@@ -108,8 +108,8 @@ public class TestPedidoController extends TestContextoApi {
 	public void testBuscarPorId() throws Exception {
 		get("/api/pedido/buscarPorId/{id}", idPedido)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.numeroPedido").value(numero))
-				.andExpect(jsonPath("$.clienteId").value(cliente.usuarioId()));
+				.andExpect(jsonPath("$.data.numeroPedido").value(numero))
+				.andExpect(jsonPath("$.data.clienteId").value(cliente.usuarioId()));
 
 		get("/api/pedido/buscarPorId/0").andExpect(status().isNotFound());
 	}
@@ -117,7 +117,7 @@ public class TestPedidoController extends TestContextoApi {
 	@Test
 	@Order(9)
 	public void testExistePorId() throws Exception {
-		get("/api/pedido/existePorId/{id}", idPedido).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/pedido/existePorId/{id}", idPedido).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
@@ -125,25 +125,25 @@ public class TestPedidoController extends TestContextoApi {
 	public void testBuscarPorIds() throws Exception {
 		post("/api/pedido/buscarPorIds", ids(idPedido, idPedido2))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)))
-				.andExpect(jsonPath("$[0].vendedorNome").value(admin.nome()));
+				.andExpect(jsonPath("$.data", hasSize(2)))
+				.andExpect(jsonPath("$.data[0].vendedorNome").value(admin.nome()));
 	}
 
 	@Test
 	@Order(11)
 	public void testTotalEPaginado() throws Exception {
-		get("/api/pedido/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(2));
+		get("/api/pedido/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(2));
 		get("/api/pedido/paginado?page=0&size=1&sort=id&direction=desc")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content", hasSize(1)))
-				.andExpect(jsonPath("$.content[0].id").value(idPedido2));
+				.andExpect(jsonPath("$.data.content", hasSize(1)))
+				.andExpect(jsonPath("$.data.content[0].id").value(idPedido2));
 	}
 
 	@Test
 	@Order(12)
 	public void testDeletarTodosPorIds() throws Exception {
 		delete("/api/pedido/deletarTodosPorIds", ids(idPedido2)).andExpect(status().isNoContent());
-		get("/api/pedido/existePorId/{id}", idPedido2).andExpect(jsonPath("$").value(false));
+		get("/api/pedido/existePorId/{id}", idPedido2).andExpect(jsonPath("$.data").value(false));
 
 		delete("/api/pedido/deletarTodosPorIds", ids(idPedido2))
 				.andExpect(status().isBadRequest())
@@ -155,7 +155,7 @@ public class TestPedidoController extends TestContextoApi {
 	public void testDeletar() throws Exception {
 		delete("/api/pedido/deletar/" + idPedido)
 				.andExpect(status().isOk())
-				.andExpect(content().string("Pedido deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Pedido deletado com sucesso."));
 		delete("/api/pedido/deletar/" + idPedido).andExpect(status().isBadRequest());
 	}
 
@@ -164,8 +164,8 @@ public class TestPedidoController extends TestContextoApi {
 	public void testDeletarTodos() throws Exception {
 		post("/api/pedido/salvar", pedidoJson(null, numero + "-3", "AGUARDANDO_PAGAMENTO")).andExpect(status().isOk());
 
-		delete("/api/pedido/deletarTodos").andExpect(status().isOk()).andExpect(jsonPath("$").value(1));
-		get("/api/pedido/total").andExpect(jsonPath("$").value(0));
+		delete("/api/pedido/deletarTodos").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(1));
+		get("/api/pedido/total").andExpect(jsonPath("$.data").value(0));
 		delete("/api/pedido/deletarTodos").andExpect(status().isBadRequest());
 	}
 
@@ -182,10 +182,10 @@ public class TestPedidoController extends TestContextoApi {
 		/* Período antigo: nenhum pedido da empresa de teste */
 		get("/api/pedido/filtrar?dataInicio={inicio}&dataFim={fim}", "1900-01-01", "1900-12-31")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(0)));
+				.andExpect(jsonPath("$.data", hasSize(0)));
 		get("/api/pedido/filtrar?status={status}", "CANCELADO")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray());
+				.andExpect(jsonPath("$.data").isArray());
 		get("/api/pedido/filtrar?dataInicio={inicio}&dataFim={fim}", "2030-02-01", "2030-01-01")
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("A data inicial não pode ser depois da data final."));

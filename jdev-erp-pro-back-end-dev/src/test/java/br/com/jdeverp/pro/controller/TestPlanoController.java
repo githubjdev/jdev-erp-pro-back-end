@@ -39,9 +39,9 @@ public class TestPlanoController extends TestContextoApi {
 		nome = "Plano Teste API " + sufixo;
 		idPlano = id(post("/api/plano/salvar", planoJson(null, nome, 99.9))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome))
-				.andExpect(jsonPath("$.valorMensal").value(99.9))
-				.andExpect(jsonPath("$.tipoPlano").value("PRO")));
+				.andExpect(jsonPath("$.data.nome").value(nome))
+				.andExpect(jsonPath("$.data.valorMensal").value(99.9))
+				.andExpect(jsonPath("$.data.tipoPlano").value("PRO")));
 	}
 
 	@Test
@@ -79,27 +79,27 @@ public class TestPlanoController extends TestContextoApi {
 	public void testAtualizar() throws Exception {
 		post("/api/plano/atualizar", planoJson(idPlano, nome, 120))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idPlano))
-				.andExpect(jsonPath("$.valorMensal").value(120.0));
+				.andExpect(jsonPath("$.data.id").value(idPlano))
+				.andExpect(jsonPath("$.data.valorMensal").value(120.0));
 	}
 
 	@Test
 	@Order(5)
 	public void testListarEBuscas() throws Exception {
-		get("/api/plano/listar").andExpect(status().isOk()).andExpect(jsonPath("$[*].id", hasItem(idPlano.intValue())));
-		get("/api/plano/buscarPorId/{id}", idPlano).andExpect(status().isOk()).andExpect(jsonPath("$.nome").value(nome));
+		get("/api/plano/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data[*].id", hasItem(idPlano.intValue())));
+		get("/api/plano/buscarPorId/{id}", idPlano).andExpect(status().isOk()).andExpect(jsonPath("$.data.nome").value(nome));
 		get("/api/plano/buscarPorId/0").andExpect(status().isNotFound());
-		get("/api/plano/buscaPorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(idPlano));
-		get("/api/plano/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/plano/buscaPorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(idPlano));
+		get("/api/plano/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/plano/existePorNomeDiferenteId/{id}/{nome}", idPlano, nome).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(false));
+				.andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(6)
 	public void testDeletar() throws Exception {
 		delete("/api/plano/deletar/" + idPlano).andExpect(status().isOk())
-				.andExpect(content().string("Plano deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Plano deletado com sucesso."));
 		delete("/api/plano/deletar/" + idPlano).andExpect(status().isBadRequest());
 		idPlano = null;
 	}

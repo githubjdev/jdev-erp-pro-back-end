@@ -33,7 +33,7 @@ public class TestRoleController extends TestContextoApi {
 		acesso = "ROLE_TESTE_API_" + sufixo.toUpperCase();
 		idRole = id(post("/api/role/salvar", mapa("acesso", acesso))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.acesso").value(acesso)));
+				.andExpect(jsonPath("$.data.acesso").value(acesso)));
 	}
 
 	@Test
@@ -53,27 +53,27 @@ public class TestRoleController extends TestContextoApi {
 		acesso = acesso + "_EDITADO";
 		post("/api/role/atualizar", mapa("id", idRole, "acesso", acesso))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idRole))
-				.andExpect(jsonPath("$.acesso").value(acesso));
+				.andExpect(jsonPath("$.data.id").value(idRole))
+				.andExpect(jsonPath("$.data.acesso").value(acesso));
 	}
 
 	@Test
 	@Order(4)
 	public void testListarEBuscas() throws Exception {
-		get("/api/role/listar").andExpect(status().isOk()).andExpect(jsonPath("$[*].id", hasItem(idRole.intValue())));
-		get("/api/role/buscarPorId/{id}", idRole).andExpect(status().isOk()).andExpect(jsonPath("$.acesso").value(acesso));
+		get("/api/role/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data[*].id", hasItem(idRole.intValue())));
+		get("/api/role/buscarPorId/{id}", idRole).andExpect(status().isOk()).andExpect(jsonPath("$.data.acesso").value(acesso));
 		get("/api/role/buscarPorId/0").andExpect(status().isNotFound());
-		get("/api/role/buscaPorAcesso/{acesso}", acesso).andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(idRole));
-		get("/api/role/existePorAcesso/{acesso}", acesso).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/role/buscaPorAcesso/{acesso}", acesso).andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(idRole));
+		get("/api/role/existePorAcesso/{acesso}", acesso).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/role/existePorAcessoDiferenteId/{id}/{acesso}", idRole, acesso).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(false));
+				.andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(5)
 	public void testDeletar() throws Exception {
 		delete("/api/role/deletar/" + idRole).andExpect(status().isOk())
-				.andExpect(content().string("Role deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Role deletado com sucesso."));
 		delete("/api/role/deletar/" + idRole).andExpect(status().isBadRequest());
 		idRole = null;
 	}
@@ -88,7 +88,7 @@ public class TestRoleController extends TestContextoApi {
 				.andExpect(jsonPath("$.message").value("Acesso com id: 0 não foi encontrado."));
 
 		/* Não criou um acesso novo com o id inexistente */
-		get("/api/role/existePorAcesso/{acesso}", novo).andExpect(jsonPath("$").value(false));
+		get("/api/role/existePorAcesso/{acesso}", novo).andExpect(jsonPath("$.data").value(false));
 	}
 
 	/** ROLE_USER e ROLE_ADMIN são do sistema: ninguém renomeia nem apaga. */
@@ -114,8 +114,8 @@ public class TestRoleController extends TestContextoApi {
 					.andExpect(status().isBadRequest())
 					.andExpect(jsonPath("$.message").value(startsWith("O acesso ROLE_USER é do sistema e não pode ser apagado")));
 
-			get("/api/role/buscarPorId/{id}", roleAdmin).andExpect(jsonPath("$.acesso").value("ROLE_ADMIN"));
-			get("/api/role/buscarPorId/{id}", roleUser).andExpect(jsonPath("$.acesso").value("ROLE_USER"));
+			get("/api/role/buscarPorId/{id}", roleAdmin).andExpect(jsonPath("$.data.acesso").value("ROLE_ADMIN"));
+			get("/api/role/buscarPorId/{id}", roleUser).andExpect(jsonPath("$.data.acesso").value("ROLE_USER"));
 		} finally {
 			/* Se a proteção falhar, o banco dev não pode ficar sem a ROLE_ADMIN e a ROLE_USER */
 			executarSql("update role set acesso = 'ROLE_ADMIN' where id = ?", roleAdmin);

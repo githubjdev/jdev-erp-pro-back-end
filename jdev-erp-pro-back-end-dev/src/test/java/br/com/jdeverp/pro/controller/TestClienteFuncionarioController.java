@@ -42,11 +42,11 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idClienteFuncionario = id(post("/api/clienteFuncionario/salvar", clienteFuncionarioJson(null, "CLIENTE", pessoa.getId(), null))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.tipoClienteFuncionario").value("CLIENTE"))
-				.andExpect(jsonPath("$.pessoaId").value(pessoa.getId()))
-				.andExpect(jsonPath("$.nomePessoa").value(pessoa.getNome()))
-				.andExpect(jsonPath("$.usuarioId").value(nullValue()))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.tipoClienteFuncionario").value("CLIENTE"))
+				.andExpect(jsonPath("$.data.pessoaId").value(pessoa.getId()))
+				.andExpect(jsonPath("$.data.nomePessoa").value(pessoa.getNome()))
+				.andExpect(jsonPath("$.data.usuarioId").value(nullValue()))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 	}
 
 	@Test
@@ -75,7 +75,7 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 		/*P14 (decidido em 2026-12-10): o usuário é opcional também na edição*/
 		post("/api/clienteFuncionario/atualizar", clienteFuncionarioJson(idClienteFuncionario, "FUNCIONARIO", pessoa.getId(), null))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.usuarioId").doesNotExist());
+				.andExpect(jsonPath("$.data.usuarioId").doesNotExist());
 	}
 
 	@Test
@@ -87,47 +87,47 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 
 		post("/api/clienteFuncionario/atualizar", clienteFuncionarioJson(idClienteFuncionario, "FUNCIONARIO", pessoa.getId(), idUsuario))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idClienteFuncionario))
-				.andExpect(jsonPath("$.tipoClienteFuncionario").value("FUNCIONARIO"))
-				.andExpect(jsonPath("$.usuarioId").value(idUsuario))
-				.andExpect(jsonPath("$.nomePessoa").value(pessoa.getNome()));
+				.andExpect(jsonPath("$.data.id").value(idClienteFuncionario))
+				.andExpect(jsonPath("$.data.tipoClienteFuncionario").value("FUNCIONARIO"))
+				.andExpect(jsonPath("$.data.usuarioId").value(idUsuario))
+				.andExpect(jsonPath("$.data.nomePessoa").value(pessoa.getNome()));
 	}
 
 	@Test
 	@Order(6)
 	public void testListarEBuscas() throws Exception {
 		get("/api/clienteFuncionario/listar").andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem(idClienteFuncionario.intValue())));
+				.andExpect(jsonPath("$.data[*].id", hasItem(idClienteFuncionario.intValue())));
 		get("/api/clienteFuncionario/buscaPorNome/{nome}", pessoa.getNome()).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].id").value(idClienteFuncionario));
+				.andExpect(jsonPath("$.data", hasSize(1))).andExpect(jsonPath("$.data[0].id").value(idClienteFuncionario));
 		get("/api/clienteFuncionario/existePorNome/{nome}", pessoa.getNome()).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data").value(true));
 		get("/api/clienteFuncionario/existePorNomeDiferenteId/{id}/{nome}", idClienteFuncionario, pessoa.getNome())
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(7)
 	public void testBuscarPorId() throws Exception {
 		get("/api/clienteFuncionario/buscarPorId/{id}", idClienteFuncionario).andExpect(status().isOk())
-				.andExpect(jsonPath("$.nomePessoa").value(pessoa.getNome()))
-				.andExpect(jsonPath("$.usuarioId").value(idUsuario));
+				.andExpect(jsonPath("$.data.nomePessoa").value(pessoa.getNome()))
+				.andExpect(jsonPath("$.data.usuarioId").value(idUsuario));
 		get("/api/clienteFuncionario/buscarPorId/0").andExpect(status().isNotFound());
 		get("/api/clienteFuncionario/existePorId/{id}", idClienteFuncionario).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data").value(true));
 		get("/api/clienteFuncionario/buscarPorPessoa/{id}", pessoa.getId()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idClienteFuncionario));
+				.andExpect(jsonPath("$.data.id").value(idClienteFuncionario));
 	}
 
 	@Test
 	@Order(8)
 	public void testBuscarPorIdsTotalEPaginado() throws Exception {
 		post("/api/clienteFuncionario/buscarPorIds", ids(idClienteFuncionario, admin.clienteFuncionarioId()))
-				.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
 		long total = jdbcTemplate.queryForObject("select count(*) from cliente_funcionario where empresa_id = ?", Long.class, empresaId);
-		get("/api/clienteFuncionario/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(total));
+		get("/api/clienteFuncionario/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(total));
 		get("/api/clienteFuncionario/paginado?page=0&size=1&sort=id&direction=desc").andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].id").value(idClienteFuncionario));
+				.andExpect(jsonPath("$.data.content[0].id").value(idClienteFuncionario));
 	}
 
 	@Test
@@ -135,7 +135,7 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 	public void testRemoverUsuario() throws Exception {
 		delete("/api/clienteFuncionario/removerUsuario/" + idUsuario).andExpect(status().isNoContent());
 		get("/api/clienteFuncionario/buscarPorId/{id}", idClienteFuncionario)
-				.andExpect(jsonPath("$.usuarioId").value(nullValue()));
+				.andExpect(jsonPath("$.data.usuarioId").value(nullValue()));
 
 		/* O usuário ainda aponta para o cadastro: apaga antes de apagar o cadastro */
 		delete("/api/usuario/deletar/" + idUsuario).andExpect(status().isOk());
@@ -147,14 +147,14 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 		idClienteFuncionario2 = id(post("/api/clienteFuncionario/salvar",
 				clienteFuncionarioJson(null, "PRESTADOR_SERVICO", pessoa2.getId(), null)).andExpect(status().isOk()));
 		delete("/api/clienteFuncionario/deletarTodosPorIds", ids(idClienteFuncionario2)).andExpect(status().isNoContent());
-		get("/api/clienteFuncionario/existePorId/{id}", idClienteFuncionario2).andExpect(jsonPath("$").value(false));
+		get("/api/clienteFuncionario/existePorId/{id}", idClienteFuncionario2).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(11)
 	public void testDeletar() throws Exception {
 		delete("/api/clienteFuncionario/deletar/" + idClienteFuncionario).andExpect(status().isOk())
-				.andExpect(content().string("Cliente funcionário deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Cliente funcionário deletado com sucesso."));
 		delete("/api/clienteFuncionario/deletar/" + idClienteFuncionario).andExpect(status().isBadRequest());
 	}
 
@@ -163,7 +163,7 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 	public void testDeletarTodosComCadastroEmUso() throws Exception {
 		/* O cadastro do administrador está ligado ao usuário dele: o banco recusa e nada é apagado */
 		delete("/api/clienteFuncionario/deletarTodos").andExpect(status().isBadRequest());
-		get("/api/clienteFuncionario/existePorId/{id}", admin.clienteFuncionarioId()).andExpect(jsonPath("$").value(true));
+		get("/api/clienteFuncionario/existePorId/{id}", admin.clienteFuncionarioId()).andExpect(jsonPath("$.data").value(true));
 	}
 
 
@@ -185,12 +185,12 @@ public class TestClienteFuncionarioController extends TestContextoApi {
 
 		get("/api/clienteFuncionario/buscaPorEmail/{email}", contato.getEmail())
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1)))
-				.andExpect(jsonPath("$[0].id").value(idNovo));
+				.andExpect(jsonPath("$.data", hasSize(1)))
+				.andExpect(jsonPath("$.data[0].id").value(idNovo));
 		/* Telefone guardado com formatação; a busca usa só os dígitos */
 		get("/api/clienteFuncionario/buscaPorTelefone/{telefone}", "4691234")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].id").value(idNovo));
+				.andExpect(jsonPath("$.data[0].id").value(idNovo));
 		get("/api/clienteFuncionario/buscaPorTelefone/{telefone}", "--")
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Informe ao menos um dígito do telefone para a busca."));

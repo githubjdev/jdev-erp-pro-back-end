@@ -57,7 +57,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 	}
 
 	private double estoque(Long produtoId) throws Exception {
-		return numero(get("/api/produto/buscarPorId/{id}", produtoId).andExpect(status().isOk()), "$.estoque").doubleValue();
+		return numero(get("/api/produto/buscarPorId/{id}", produtoId).andExpect(status().isOk()), "$.data.estoque").doubleValue();
 	}
 
 	@Test
@@ -67,13 +67,13 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		idPedido = id(post("/api/pedido/salvarComItens", pedidoJson(null, "PED-IE-" + sufixo,
 				List.of(item(idProdutoA, 3, 10), item(idProdutoB, 1, 0))))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.statusPedido").value("AGUARDANDO_PAGAMENTO"))
-				.andExpect(jsonPath("$.subTotal").value(160.0))
-				.andExpect(jsonPath("$.total").value(170.0))
-				.andExpect(jsonPath("$.estoqueBaixado").value(false))
-				.andExpect(jsonPath("$.itens", hasSize(2)))
-				.andExpect(jsonPath("$.itens[0].precoUnitario").value(50.0))
-				.andExpect(jsonPath("$.itens[0].total").value(140.0)));
+				.andExpect(jsonPath("$.data.statusPedido").value("AGUARDANDO_PAGAMENTO"))
+				.andExpect(jsonPath("$.data.subTotal").value(160.0))
+				.andExpect(jsonPath("$.data.total").value(170.0))
+				.andExpect(jsonPath("$.data.estoqueBaixado").value(false))
+				.andExpect(jsonPath("$.data.itens", hasSize(2)))
+				.andExpect(jsonPath("$.data.itens[0].precoUnitario").value(50.0))
+				.andExpect(jsonPath("$.data.itens[0].total").value(140.0)));
 
 		/* Criar o pedido não mexe no estoque */
 		assertEquals(10.0, estoque(idProdutoA));
@@ -97,13 +97,13 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 	public void testAtualizarComItens() throws Exception {
 		post("/api/pedido/atualizarComItens", pedidoJson(idPedido, "PED-IE-" + sufixo, List.of(item(idProdutoA, 3, 10))))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.itens", hasSize(1)))
-				.andExpect(jsonPath("$.total").value(150.0));
+				.andExpect(jsonPath("$.data.itens", hasSize(1)))
+				.andExpect(jsonPath("$.data.total").value(150.0));
 		/* Volta para os dois itens */
 		post("/api/pedido/atualizarComItens", pedidoJson(idPedido, "PED-IE-" + sufixo,
 				List.of(item(idProdutoA, 3, 10), item(idProdutoB, 1, 0))))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.total").value(170.0));
+				.andExpect(jsonPath("$.data.total").value(170.0));
 	}
 
 	@Test
@@ -131,9 +131,9 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 			
 			patchStatus(idPedido, "PAGAMENTO_APROVADO", logar(vendedor.login(), SENHA))
 					.andExpect(status().isOk())
-					.andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"))
-					.andExpect(jsonPath("$.estoqueBaixado").value(false))
-					.andExpect(jsonPath("$.dataPagamento").value(LocalDate.now().toString()));
+					.andExpect(jsonPath("$.data.statusPedido").value("PAGAMENTO_APROVADO"))
+					.andExpect(jsonPath("$.data.estoqueBaixado").value(false))
+					.andExpect(jsonPath("$.data.dataPagamento").value(LocalDate.now().toString()));
 			
 			/* Pagamento aprovado não mexe no estoque: a baixa é no faturamento (regra de mercado, 2026-12-10) */
 			assertEquals(10.0, estoque(idProdutoA));
@@ -142,7 +142,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 			avancarAte(idPedido, "EM_SEPARACAO", "SEPARADO");
 			patchStatus(idPedido, "FATURADO", token)
 					.andExpect(status().isOk())
-					.andExpect(jsonPath("$.estoqueBaixado").value(true));
+					.andExpect(jsonPath("$.data.estoqueBaixado").value(true));
 			
 			assertEquals(7.0, estoque(idProdutoA));
 			assertEquals(1.0, estoque(idProdutoB));
@@ -166,9 +166,9 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		/* Cancelar depois de faturado devolve o estoque, sem nota fiscal (decisão de 2026-12-10, P34) */
 		patchStatus(idPedido, "CANCELADO", token)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.statusPedido").value("CANCELADO"))
-				.andExpect(jsonPath("$.estoqueBaixado").value(false))
-				.andExpect(jsonPath("$.dataCancelamento").value(LocalDate.now().toString()));
+				.andExpect(jsonPath("$.data.statusPedido").value("CANCELADO"))
+				.andExpect(jsonPath("$.data.estoqueBaixado").value(false))
+				.andExpect(jsonPath("$.data.dataCancelamento").value(LocalDate.now().toString()));
 
 		assertEquals(10.0, estoque(idProdutoA));
 		assertEquals(2.0, estoque(idProdutoB));
@@ -191,7 +191,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 			/* Transação desfeita: nenhum produto foi baixado e o status continua SEPARADO */
 			assertEquals(10.0, estoque(idProdutoA));
 			assertEquals(2.0, estoque(idProdutoB));
-			get("/api/pedido/buscarPorId/{id}", pedido).andExpect(jsonPath("$.statusPedido").value("SEPARADO"));
+			get("/api/pedido/buscarPorId/{id}", pedido).andExpect(jsonPath("$.data.statusPedido").value("SEPARADO"));
 	}
 
 		@Test
@@ -204,7 +204,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 			assertEquals(0.0, estoque(idProdutoB));
 			
 			get("/api/produto/estoqueBaixo").andExpect(status().isOk())
-					.andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.hasItem(idProdutoB.intValue())));
+					.andExpect(jsonPath("$.data[*].id", org.hamcrest.Matchers.hasItem(idProdutoB.intValue())));
 	}
 
 		@Test
@@ -217,10 +217,10 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		post("/api/itemPedido/salvar", mapa("quantidade", 2, "subTotal", 1, "total", 1, "desconto", 0,
 				"produto", ref(idProdutoB), "pedido", ref(pedido)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.precoUnitario").value(20.0))
-				.andExpect(jsonPath("$.total").value(40.0));
-		get("/api/pedido/buscarPorId/{id}", pedido).andExpect(jsonPath("$.subTotal").value(90.0))
-				.andExpect(jsonPath("$.total").value(100.0));
+				.andExpect(jsonPath("$.data.precoUnitario").value(20.0))
+				.andExpect(jsonPath("$.data.total").value(40.0));
+		get("/api/pedido/buscarPorId/{id}", pedido).andExpect(jsonPath("$.data.subTotal").value(90.0))
+				.andExpect(jsonPath("$.data.total").value(100.0));
 	}
 
 
@@ -250,8 +250,8 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 					List.of(item(idProdutoB, 5, 0)))).andExpect(status().isOk()));
 			
 			/* Item de compra usa o preço de custo (10,00), não o de venda (20,00) */
-			get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.subTotal").value(50.0))
-					.andExpect(jsonPath("$.total").value(60.0));
+			get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.data.subTotal").value(50.0))
+					.andExpect(jsonPath("$.data.total").value(60.0));
 			
 			/* Compra paga não mexe no estoque: a entrada é no recebimento (regra de mercado, 2026-12-10) */
 			patchStatus(compra, "PAGAMENTO_APROVADO", token).andExpect(status().isOk());
@@ -259,7 +259,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 			
 			patchStatus(compra, "RECEBIDO", token)
 					.andExpect(status().isOk())
-					.andExpect(jsonPath("$.estoqueBaixado").value(true));
+					.andExpect(jsonPath("$.data.estoqueBaixado").value(true));
 			assertEquals(antes + 5, estoque(idProdutoB));
 			assertEquals(1, jdbcTemplate.queryForObject(
 					"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'ENTRADA_COMPRA'",
@@ -268,7 +268,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 			/* Devolução ao fornecedor: o estoque volta a sair (decisão de 2026-12-10, P35) */
 		patchStatus(compra, "DEVOLVIDO", token)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.estoqueBaixado").value(false));
+				.andExpect(jsonPath("$.data.estoqueBaixado").value(false));
 		assertEquals(antes, estoque(idProdutoB));
 		assertEquals(1, jdbcTemplate.queryForObject(
 				"select count(*) from movimentacao_produto where pedido_id = ? and tipo_movimentacao_produto = 'SAIDA_DEVOLUCAO_FORNECEDOR'",
@@ -318,15 +318,15 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 
 		/* Produto A tem item de pedido e movimentação: nada é apagado */
 		delete("/api/produto/deletarTodosPorIds", List.of(idProdutoA, livre)).andExpect(status().isBadRequest());
-		get("/api/produto/existePorId/{id}", livre).andExpect(jsonPath("$").value(true));
+		get("/api/produto/existePorId/{id}", livre).andExpect(jsonPath("$.data").value(true));
 
 		/* Só o produto sem uso sai em lote */
 		delete("/api/produto/deletarTodosPorIds", List.of(livre)).andExpect(status().isNoContent());
-		get("/api/produto/existePorId/{id}", livre).andExpect(jsonPath("$").value(false));
+		get("/api/produto/existePorId/{id}", livre).andExpect(jsonPath("$.data").value(false));
 
 		/* Sobraram só produtos em uso: deletarTodos não apaga nenhum */
 		delete("/api/produto/deletarTodos").andExpect(status().isBadRequest());
-		get("/api/produto/existePorId/{id}", idProdutoA).andExpect(jsonPath("$").value(true));
+		get("/api/produto/existePorId/{id}", idProdutoA).andExpect(jsonPath("$.data").value(true));
 	}
 
 
@@ -357,7 +357,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 	public void testEstoqueNaoMudaPeloCadastroDoProduto() throws Exception {
 		/* Produto novo: o estoque enviado é ignorado, começa em 0 */
 		Long novo = id(post("/api/produto/salvar", produtoJson("Cadastro Estoque " + sufixo, "SKU-CE-" + sufixo, 40.0, 50))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(0.0)));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data.estoque").value(0.0)));
 		assertEquals(0.0, estoque(novo));
 
 		/* Só a movimentação lançada altera o estoque */
@@ -368,9 +368,9 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		Map<String, Object> edicao = produtoJson("Cadastro Estoque Editado " + sufixo, "SKU-CE-" + sufixo, 41.0, 999);
 		edicao.put("id", novo);
 		post("/api/produto/atualizar", edicao).andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value("Cadastro Estoque Editado " + sufixo))
-				.andExpect(jsonPath("$.preco").value(41.0))
-				.andExpect(jsonPath("$.estoque").value(7.0));
+				.andExpect(jsonPath("$.data.nome").value("Cadastro Estoque Editado " + sufixo))
+				.andExpect(jsonPath("$.data.preco").value(41.0))
+				.andExpect(jsonPath("$.data.estoque").value(7.0));
 		assertEquals(7.0, estoque(novo));
 	}
 
@@ -386,16 +386,16 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 
 		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 2))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"))
-				.andExpect(jsonPath("$.itens[0].quantidadeRecebida").value(2.0))
-				.andExpect(jsonPath("$.itens[0].quantidadePendente").value(3.0));
+				.andExpect(jsonPath("$.data.statusPedido").value("PAGAMENTO_APROVADO"))
+				.andExpect(jsonPath("$.data.itens[0].quantidadeRecebida").value(2.0))
+				.andExpect(jsonPath("$.data.itens[0].quantidadePendente").value(3.0));
 		assertEquals(antes + 2, estoque(idProdutoB));
 
 		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 3))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.statusPedido").value("RECEBIDO"))
-				.andExpect(jsonPath("$.estoqueBaixado").value(true))
-				.andExpect(jsonPath("$.itens[0].quantidadePendente").value(0.0));
+				.andExpect(jsonPath("$.data.statusPedido").value("RECEBIDO"))
+				.andExpect(jsonPath("$.data.estoqueBaixado").value(true))
+				.andExpect(jsonPath("$.data.itens[0].quantidadePendente").value(0.0));
 		assertEquals(antes + 5, estoque(idProdutoB));
 		assertEquals(2, movimentosDoPedido(compra, "ENTRADA_COMPRA"));
 
@@ -420,7 +420,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		post("/api/pedido/receberItens/" + compra, recebimento(itemId, 1)).andExpect(status().isOk());
 		/* Com parte já no estoque, não cancela: o que entrou não tem como sair pelo cancelamento */
 		patchStatus(compra, "CANCELADO", token).andExpect(status().isBadRequest());
-		get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.statusPedido").value("PAGAMENTO_APROVADO"));
+		get("/api/pedido/buscarPorId/{id}", compra).andExpect(jsonPath("$.data.statusPedido").value("PAGAMENTO_APROVADO"));
 		assertEquals(antes + 1, estoque(idProdutoB));
 
 		/* RECEBIDO manual recebe o que falta, de uma vez */
@@ -461,7 +461,7 @@ public class TestPedidoItensEstoqueController extends TestContextoApi {
 		patchStatus(pago, "CANCELADO", token).andExpect(status().isOk());
 		patchStatus(pago, "REEMBOLSADO", token)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.statusPedido").value("REEMBOLSADO"));
+				.andExpect(jsonPath("$.data.statusPedido").value("REEMBOLSADO"));
 	}
 
 	/*Reserva tira do disponível para venda sem sair do físico; liberar devolve ao disponível (regra 113)*/

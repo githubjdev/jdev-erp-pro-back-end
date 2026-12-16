@@ -54,14 +54,14 @@ public class TestUsuarioController extends TestContextoApi {
 	public void testRefreshToken() throws Exception {
 		UsuarioTeste usuario = criarUsuario("Renova", false);
 		String login1 = loginCompleto(usuario.login(), SENHA);
-		String acesso1 = JsonPath.read(login1, "$.token");
-		String refresh1 = JsonPath.read(login1, "$.refreshToken");
+		String acesso1 = JsonPath.read(login1, "$.data.token");
+		String refresh1 = JsonPath.read(login1, "$.data.refreshToken");
 
 		String renovado = post("/api/usuario/refresh", mapa("refreshToken", refresh1))
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-		String acesso2 = JsonPath.read(renovado, "$.token");
-		String refresh2 = JsonPath.read(renovado, "$.refreshToken");
+		String acesso2 = JsonPath.read(renovado, "$.data.token");
+		String refresh2 = JsonPath.read(renovado, "$.data.refreshToken");
 		assertNotEquals(acesso1, acesso2);
 		assertNotEquals(refresh1, refresh2);
 
@@ -89,12 +89,12 @@ public class TestUsuarioController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idUsuario = id(post("/api/usuario/salvar", usuarioJson(null, login))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.login").value(login))
-				.andExpect(jsonPath("$.senha").value("***Ocultada***"))
-				.andExpect(jsonPath("$.pessoa").value(pessoa.getNome()))
-				.andExpect(jsonPath("$.pessoaId").value(pessoa.getId()))
-				.andExpect(jsonPath("$.clienteFuncionarioId").value(idClienteFuncionario))
-				.andExpect(jsonPath("$.tipoClienteFuncionario").value("CLIENTE")));
+				.andExpect(jsonPath("$.data.login").value(login))
+				.andExpect(jsonPath("$.data.senha").value("***Ocultada***"))
+				.andExpect(jsonPath("$.data.pessoa").value(pessoa.getNome()))
+				.andExpect(jsonPath("$.data.pessoaId").value(pessoa.getId()))
+				.andExpect(jsonPath("$.data.clienteFuncionarioId").value(idClienteFuncionario))
+				.andExpect(jsonPath("$.data.tipoClienteFuncionario").value("CLIENTE")));
 
 		/* Recebe a ROLE_USER e fica ligado ao cadastro */
 		assertEquals(1L, jdbcTemplate.queryForObject("select count(*) from role_usuario where usuario_id = ?", Long.class, idUsuario));
@@ -140,7 +140,7 @@ public class TestUsuarioController extends TestContextoApi {
 		post("/api/usuario/alterarSenha", mapa("id", idUsuario, "senhaAtual", SENHA, "novaSenha", NOVA_SENHA,
 				"confirmarSenha", NOVA_SENHA))
 				.andExpect(status().isOk())
-				.andExpect(content().string("Senha alterada com sucesso!"));
+				.andExpect(jsonPath("$.message").value("Senha alterada com sucesso!"));
 
 		logar(login, NOVA_SENHA);
 	}
@@ -151,9 +151,9 @@ public class TestUsuarioController extends TestContextoApi {
 		login = login + ".editado";
 		post("/api/usuario/atualizar", usuarioJson(idUsuario, login))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idUsuario))
-				.andExpect(jsonPath("$.login").value(login))
-				.andExpect(jsonPath("$.senha").value("***Ocultada***"));
+				.andExpect(jsonPath("$.data.id").value(idUsuario))
+				.andExpect(jsonPath("$.data.login").value(login))
+				.andExpect(jsonPath("$.data.senha").value("***Ocultada***"));
 
 		post("/api/usuario/atualizar", usuarioJson(0L, login + ".x"))
 				.andExpect(status().isBadRequest())
@@ -166,15 +166,17 @@ public class TestUsuarioController extends TestContextoApi {
 		/* O retorno do buscarPorId precisa servir para editar: login e pessoaId vêm preenchidos */
 		String json = corpo(get("/api/usuario/buscarPorId/{id}", idUsuario)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.login").value(login))
-				.andExpect(jsonPath("$.pessoaId").value(pessoa.getId()))
-				.andExpect(jsonPath("$.clienteFuncionarioId").value(idClienteFuncionario))
-				.andExpect(jsonPath("$.tipoClienteFuncionario").value("CLIENTE"))
-				.andExpect(jsonPath("$.senha").doesNotExist()));
+				.andExpect(jsonPath("$.data.login").value(login))
+				.andExpect(jsonPath("$.data.pessoaId").value(pessoa.getId()))
+				.andExpect(jsonPath("$.data.clienteFuncionarioId").value(idClienteFuncionario))
+				.andExpect(jsonPath("$.data.tipoClienteFuncionario").value("CLIENTE"))
+				.andExpect(jsonPath("$.data.senha").doesNotExist()));
+		/* O DTO vem dentro de data: é ele que volta na edição */
+		String dados = json(JsonPath.read(json, "$.data"));
 
 		mockMvc.perform(MockMvcRequestBuilders.post("/api/usuario/atualizar")
 				.header("Authorization", "Bearer " + token)
-				.contentType("application/json").content(json))
+				.contentType("application/json").content(dados))
 				.andExpect(status().isOk());
 
 		get("/api/usuario/buscarPorId/0").andExpect(status().isBadRequest())
@@ -184,15 +186,15 @@ public class TestUsuarioController extends TestContextoApi {
 	@Test
 	@Order(8)
 	public void testListarEBuscas() throws Exception {
-		get("/api/usuario/listar").andExpect(status().isOk()).andExpect(jsonPath("$[*].id", hasItem(idUsuario.intValue())));
+		get("/api/usuario/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data[*].id", hasItem(idUsuario.intValue())));
 		get("/api/usuario/paginado?page=0&size=1&sort=id&direction=desc").andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1)));
+				.andExpect(jsonPath("$.data", hasSize(1)));
 		get("/api/usuario/buscar-por-nome?nome={nome}", pessoa.getNome()).andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].id").value(idUsuario));
-		get("/api/usuario/buscar-por-login/{login}", login).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(idUsuario));
+				.andExpect(jsonPath("$.data[0].id").value(idUsuario));
+		get("/api/usuario/buscar-por-login/{login}", login).andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(idUsuario));
 		get("/api/usuario/buscar-por-login/{login}", "nao.existe." + sufixo).andExpect(status().isNotFound());
 		post("/api/usuario/buscar-por-ids", ids(idUsuario, admin.usuarioId())).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(jsonPath("$.data", hasSize(2)));
 	}
 
 	@Test
@@ -206,21 +208,21 @@ public class TestUsuarioController extends TestContextoApi {
 	@Order(10)
 	public void testTotalEExistencia() throws Exception {
 		long total = jdbcTemplate.queryForObject("select count(*) from usuario where empresa_id = ?", Long.class, empresaId);
-		get("/api/usuario/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(total));
-		get("/api/usuario/existe/{id}", idUsuario).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
-		get("/api/usuario/existe-por-nome?nome={nome}", pessoa.getNome()).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/usuario/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(total));
+		get("/api/usuario/existe/{id}", idUsuario).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
+		get("/api/usuario/existe-por-nome?nome={nome}", pessoa.getNome()).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/usuario/existe-por-nome-diferente-id/{id}?nome={nome}", idUsuario, pessoa.getNome()).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(false));
+				.andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(11)
 	public void testDeletar() throws Exception {
 		delete("/api/usuario/deletar/" + idUsuario).andExpect(status().isOk())
-				.andExpect(content().string("Usuário deletado com sucesso!"));
+				.andExpect(jsonPath("$.message").value("Usuário deletado com sucesso!"));
 
 		assertEquals(0L, jdbcTemplate.queryForObject("select count(*) from role_usuario where usuario_id = ?", Long.class, idUsuario));
-		get("/api/usuario/existe/{id}", idUsuario).andExpect(jsonPath("$").value(false));
+		get("/api/usuario/existe/{id}", idUsuario).andExpect(jsonPath("$.data").value(false));
 		delete("/api/usuario/deletar/" + idUsuario).andExpect(status().isBadRequest());
 	}
 
@@ -238,8 +240,8 @@ public class TestUsuarioController extends TestContextoApi {
 		delete("/api/usuario/deletar/" + admin.usuarioId()).andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.message").value(startsWith("Você não pode apagar o seu próprio usuário")));
 
-		get("/api/usuario/existe/{id}", outroAdmin.usuarioId()).andExpect(jsonPath("$").value(true));
-		get("/api/usuario/existe/{id}", admin.usuarioId()).andExpect(jsonPath("$").value(true));
+		get("/api/usuario/existe/{id}", outroAdmin.usuarioId()).andExpect(jsonPath("$.data").value(true));
+		get("/api/usuario/existe/{id}", admin.usuarioId()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
@@ -273,10 +275,10 @@ public class TestUsuarioController extends TestContextoApi {
 				empresaId) - naoAdministradores;
 
 		delete("/api/usuario/deletar-todos").andExpect(status().isOk())
-				.andExpect(content().string("Total de " + naoAdministradores + " usuários deletados com sucesso! Os administradores foram mantidos."));
+				.andExpect(jsonPath("$.message").value("Total de " + naoAdministradores + " usuários deletados com sucesso! Os administradores foram mantidos."));
 
 		/* Os usuários comuns saíram, com os acessos; o cadastro de cliente/funcionário fica, sem usuário */
-		get("/api/usuario/existe/{id}", comum.usuarioId()).andExpect(jsonPath("$").value(false));
+		get("/api/usuario/existe/{id}", comum.usuarioId()).andExpect(jsonPath("$.data").value(false));
 		assertEquals(0L, jdbcTemplate.queryForObject("select count(*) from role_usuario where usuario_id = ?", Long.class,
 				comum.usuarioId()));
 		assertNull(jdbcTemplate.queryForObject("select usuario_id from cliente_funcionario where id = ?", Long.class,
@@ -311,7 +313,7 @@ public class TestUsuarioController extends TestContextoApi {
 		post("/api/usuario/atualizar", mapa("id", outroAdmin.usuarioId(), "login", outroAdmin.login() + ".novo", "liberado", true,
 				"pessoaId", outroAdmin.pessoaId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.login").value(outroAdmin.login() + ".novo"));
+				.andExpect(jsonPath("$.data.login").value(outroAdmin.login() + ".novo"));
 	}
 
 	@Test

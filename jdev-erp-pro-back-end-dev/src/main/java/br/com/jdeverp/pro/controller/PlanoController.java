@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,8 +66,8 @@ public class PlanoController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 planoService.deleteById(id);
-                return ResponseEntity.ok("Plano deletado com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Plano deletado com sucesso."));
         }
 }

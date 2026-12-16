@@ -40,13 +40,13 @@ public class TestProdutoController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idProduto = id(post("/api/produto/salvar", produtoJson(null, nome, "SKU-" + sufixo, idCategoria))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome))
-				.andExpect(jsonPath("$.unidadeMedida").value("UNIDADE"))
-				.andExpect(jsonPath("$.preco").value(25.9))
-				.andExpect(jsonPath("$.precoCusto").value(12.5))
-				.andExpect(jsonPath("$.categoriaId").value(idCategoria))
-				.andExpect(jsonPath("$.categoriaNome").value(nomeCategoria))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.nome").value(nome))
+				.andExpect(jsonPath("$.data.unidadeMedida").value("UNIDADE"))
+				.andExpect(jsonPath("$.data.preco").value(25.9))
+				.andExpect(jsonPath("$.data.precoCusto").value(12.5))
+				.andExpect(jsonPath("$.data.categoriaId").value(idCategoria))
+				.andExpect(jsonPath("$.data.categoriaNome").value(nomeCategoria))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 
 		idProduto2 = id(post("/api/produto/salvar", produtoJson(null, "Outro " + nome, "SKU2-" + sufixo, idCategoria))
 				.andExpect(status().isOk()));
@@ -111,17 +111,17 @@ public class TestProdutoController extends TestContextoApi {
 		json.put("preco", 30.0);
 		post("/api/produto/atualizar", json)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idProduto))
-				.andExpect(jsonPath("$.preco").value(30.0))
-				.andExpect(jsonPath("$.categoriaNome").value(nomeCategoria));
+				.andExpect(jsonPath("$.data.id").value(idProduto))
+				.andExpect(jsonPath("$.data.preco").value(30.0))
+				.andExpect(jsonPath("$.data.categoriaNome").value(nomeCategoria));
 	}
 
 	@Test
 	@Order(5)
 	public void testListar() throws Exception {
-		get("/api/produto/listar").andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
+		get("/api/produto/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
 		get("/api/produto/listarTodos").andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem(idProduto.intValue())));
+				.andExpect(jsonPath("$.data[*].id", hasItem(idProduto.intValue())));
 	}
 
 	@Test
@@ -129,16 +129,16 @@ public class TestProdutoController extends TestContextoApi {
 	public void testBuscaPorNome() throws Exception {
 		get("/api/produto/buscaPorNome/{nome}", "Outro " + nome)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1)))
-				.andExpect(jsonPath("$[0].id").value(idProduto2));
+				.andExpect(jsonPath("$.data", hasSize(1)))
+				.andExpect(jsonPath("$.data[0].id").value(idProduto2));
 	}
 
 	@Test
 	@Order(7)
 	public void testExistePorNome() throws Exception {
-		get("/api/produto/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/produto/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/produto/existePorNomeDiferenteId/{id}/{nome}", idProduto2, "Outro " + nome)
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(false));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
@@ -146,8 +146,8 @@ public class TestProdutoController extends TestContextoApi {
 	public void testBuscarPorId() throws Exception {
 		get("/api/produto/buscarPorId/{id}", idProduto)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome))
-				.andExpect(jsonPath("$.categoriaId").value(idCategoria));
+				.andExpect(jsonPath("$.data.nome").value(nome))
+				.andExpect(jsonPath("$.data.categoriaId").value(idCategoria));
 
 		get("/api/produto/buscarPorId/0").andExpect(status().isNotFound());
 	}
@@ -155,27 +155,27 @@ public class TestProdutoController extends TestContextoApi {
 	@Test
 	@Order(9)
 	public void testExistePorIdEBuscarPorIds() throws Exception {
-		get("/api/produto/existePorId/{id}", idProduto).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/produto/existePorId/{id}", idProduto).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		post("/api/produto/buscarPorIds", ids(idProduto, idProduto2))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(jsonPath("$.data", hasSize(2)));
 	}
 
 	@Test
 	@Order(10)
 	public void testTotalEPaginado() throws Exception {
-		get("/api/produto/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(2));
+		get("/api/produto/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(2));
 		get("/api/produto/paginado?page=0&size=10&sort=nome&direction=asc")
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content", hasSize(2)))
-				.andExpect(jsonPath("$.content[0].id").value(idProduto2));
+				.andExpect(jsonPath("$.data.content", hasSize(2)))
+				.andExpect(jsonPath("$.data.content[0].id").value(idProduto2));
 	}
 
 	@Test
 	@Order(11)
 	public void testDeletarTodosPorIds() throws Exception {
 		delete("/api/produto/deletarTodosPorIds", ids(idProduto2)).andExpect(status().isNoContent());
-		get("/api/produto/existePorId/{id}", idProduto2).andExpect(jsonPath("$").value(false));
+		get("/api/produto/existePorId/{id}", idProduto2).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
@@ -183,7 +183,7 @@ public class TestProdutoController extends TestContextoApi {
 	public void testDeletar() throws Exception {
 		delete("/api/produto/deletar/" + idProduto)
 				.andExpect(status().isOk())
-				.andExpect(content().string("Produto deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Produto deletado com sucesso."));
 		delete("/api/produto/deletar/" + idProduto).andExpect(status().isBadRequest());
 	}
 
@@ -193,7 +193,7 @@ public class TestProdutoController extends TestContextoApi {
 		post("/api/produto/salvar", produtoJson(null, "Terceiro " + nome, "SKU5-" + sufixo, idCategoria))
 				.andExpect(status().isOk());
 
-		delete("/api/produto/deletarTodos").andExpect(status().isOk()).andExpect(jsonPath("$").value(1));
+		delete("/api/produto/deletarTodos").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(1));
 		delete("/api/produto/deletarTodos").andExpect(status().isBadRequest());
 	}
 
@@ -214,8 +214,8 @@ public class TestProdutoController extends TestContextoApi {
 
 		get("/api/produto/buscaPorCategoria/{idCategoria}", idCategoriaNova)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1)))
-				.andExpect(jsonPath("$[0].id").value(idNovo));
+				.andExpect(jsonPath("$.data", hasSize(1)))
+				.andExpect(jsonPath("$.data[0].id").value(idNovo));
 		get("/api/produto/buscaPorCategoria/{idCategoria}", 999999999L)
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Categoria não encontrada para a empresa logada."));

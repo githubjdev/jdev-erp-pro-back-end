@@ -269,7 +269,7 @@ public abstract class TestContextoApi {
 				.perform(MockMvcRequestBuilders.post("/api/usuario/login").contentType(MediaType.APPLICATION_JSON)
 						.content(json(mapa("login", login, "senha", senha))))
 				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-		return JsonPath.read(resposta, "$.token");
+		return JsonPath.read(resposta, "$.data.token");
 	}
 
 	// ==================== Pessoas ====================
@@ -416,7 +416,7 @@ public abstract class TestContextoApi {
 
 	/** Lê o {@code id} da resposta. */
 	protected static Long id(ResultActions resultado) throws Exception {
-		return ((Number) JsonPath.read(corpo(resultado), "$.id")).longValue();
+		return ((Number) JsonPath.read(corpo(resultado), "$.data.id")).longValue();
 	}
 
 	protected static Long numero(ResultActions resultado, String caminho) throws Exception {

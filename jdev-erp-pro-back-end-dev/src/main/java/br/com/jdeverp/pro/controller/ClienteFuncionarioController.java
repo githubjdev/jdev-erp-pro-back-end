@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -128,9 +129,9 @@ public class ClienteFuncionarioController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 clienteFuncionarioService.deleteById(id, usuarioLogadoService.getEmpresaIdLogada());
-                return ResponseEntity.ok("Cliente funcionário deletado com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Cliente funcionário deletado com sucesso."));
         }
 
         @PreAuthorize("hasAuthority('ROLE_ADMIN')")

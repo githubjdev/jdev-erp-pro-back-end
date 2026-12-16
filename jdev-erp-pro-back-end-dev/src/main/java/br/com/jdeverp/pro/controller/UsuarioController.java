@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,11 +81,11 @@ public class UsuarioController {
 	
 	
 	@PostMapping("/alterarSenha")
-	public ResponseEntity<String> alterarSenha(@RequestBody  @Valid AlterarSenhaDTO dto){
+	public ResponseEntity<RespostaApi<Void>> alterarSenha(@RequestBody  @Valid AlterarSenhaDTO dto){
 		
 		usuarioService.alterarSenha(dto);
 		
-		return ResponseEntity.ok("Senha alterada com sucesso!");
+		return ResponseEntity.ok(RespostaApi.mensagem("Senha alterada com sucesso!"));
 	}
 	
 	
@@ -103,11 +104,11 @@ public class UsuarioController {
 	
 	@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 	@DeleteMapping("/deletar/{id}")
-	public ResponseEntity<String> deletePorId(@PathVariable(required = true, value = "id") Long idUser){
+	public ResponseEntity<RespostaApi<Void>> deletePorId(@PathVariable(required = true, value = "id") Long idUser){
 		
 		usuarioService.deleteById(idUser, usuarioLogadoService.getEmpresaIdLogada());
 		
-		return ResponseEntity.ok("Usuário deletado com sucesso!");
+		return ResponseEntity.ok(RespostaApi.mensagem("Usuário deletado com sucesso!"));
 	}
 	
 	
@@ -192,11 +193,11 @@ public class UsuarioController {
 	
 	@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 	@DeleteMapping("/deletar-todos")
-	public ResponseEntity<String> deletarTodosUsuarios(){
+	public ResponseEntity<RespostaApi<Void>> deletarTodosUsuarios(){
 		
 		long deletados = usuarioService.deleteAll(usuarioLogadoService.getEmpresaIdLogada());
 		
-		return ResponseEntity.ok("Total de " + deletados + " usuários deletados com sucesso! Os administradores foram mantidos.");
+		return ResponseEntity.ok(RespostaApi.mensagem("Total de " + deletados + " usuários deletados com sucesso! Os administradores foram mantidos."));
 	}
 	
 }

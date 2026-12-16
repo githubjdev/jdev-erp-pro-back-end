@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -115,9 +116,9 @@ public class PessoaController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 pessoaService.deleteById(id, usuarioLogadoService.getEmpresaIdLogada());
-                return ResponseEntity.ok("Pessoa deletada com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Pessoa deletada com sucesso."));
         }
 
         @PreAuthorize("hasAuthority('ROLE_ADMIN')")

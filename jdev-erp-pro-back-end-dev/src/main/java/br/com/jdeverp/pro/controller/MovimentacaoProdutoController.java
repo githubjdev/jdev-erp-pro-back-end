@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -115,9 +116,9 @@ public class MovimentacaoProdutoController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 movimentacaoProdutoService.deleteById(id, usuarioLogadoService.getEmpresaIdLogada());
-                return ResponseEntity.ok("Movimentação de produto deletada com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Movimentação de produto deletada com sucesso."));
         }
 
         @PreAuthorize("hasAuthority('ROLE_ADMIN')")
@@ -163,10 +164,10 @@ public class MovimentacaoProdutoController {
         }
 
         @DeleteMapping("/deletarPorPedido/{id}/{idPedido}")
-        public ResponseEntity<String> deleteByIdAndPedido(
+        public ResponseEntity<RespostaApi<Void>> deleteByIdAndPedido(
                         @PathVariable Long id, @PathVariable Long idPedido) {
                 movimentacaoProdutoService.deleteByIdAndPedido(id, idPedido,
                                 usuarioLogadoService.getEmpresaIdLogada());
-                return ResponseEntity.ok("Movimentação de produto deletada com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Movimentação de produto deletada com sucesso."));
         }
 }

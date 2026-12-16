@@ -54,12 +54,12 @@ public class TestEmpresaController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idEmpresaNova = id(post("/api/empresa/salvar", empresaJson(null, pessoa.getId(), "logo-nova"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.logoMarca").value("logo-nova"))
-				.andExpect(jsonPath("$.totalCliente").value(0))
-				.andExpect(jsonPath("$.planoId").value(plano.getId()))
-				.andExpect(jsonPath("$.planoNome").value(plano.getNome()))
-				.andExpect(jsonPath("$.pessoaId").value(pessoa.getId()))
-				.andExpect(jsonPath("$.pessoaNome").value(pessoa.getNome())));
+				.andExpect(jsonPath("$.data.logoMarca").value("logo-nova"))
+				.andExpect(jsonPath("$.data.totalCliente").value(0))
+				.andExpect(jsonPath("$.data.planoId").value(plano.getId()))
+				.andExpect(jsonPath("$.data.planoNome").value(plano.getNome()))
+				.andExpect(jsonPath("$.data.pessoaId").value(pessoa.getId()))
+				.andExpect(jsonPath("$.data.pessoaNome").value(pessoa.getNome())));
 	}
 
 	@Test
@@ -75,17 +75,17 @@ public class TestEmpresaController extends TestContextoApi {
 	public void testAtualizar() throws Exception {
 		post("/api/empresa/atualizar", empresaJson(idEmpresaNova, pessoa.getId(), "logo-editada"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idEmpresaNova))
-				.andExpect(jsonPath("$.logoMarca").value("logo-editada"))
-				.andExpect(jsonPath("$.pessoaId").value(pessoa.getId()));
+				.andExpect(jsonPath("$.data.id").value(idEmpresaNova))
+				.andExpect(jsonPath("$.data.logoMarca").value("logo-editada"))
+				.andExpect(jsonPath("$.data.pessoaId").value(pessoa.getId()));
 	}
 
 	@Test
 	@Order(5)
 	public void testBuscarPorId() throws Exception {
 		get("/api/empresa/buscarPorId/{id}", idEmpresaNova).andExpect(status().isOk())
-				.andExpect(jsonPath("$.pessoaNome").value(pessoa.getNome()))
-				.andExpect(jsonPath("$.vigenciaPlano").value(LocalDate.now().plusYears(1).toString()));
+				.andExpect(jsonPath("$.data.pessoaNome").value(pessoa.getNome()))
+				.andExpect(jsonPath("$.data.vigenciaPlano").value(LocalDate.now().plusYears(1).toString()));
 		get("/api/empresa/buscarPorId/0").andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Empresa com id: 0 não foi encontrada."));
 	}
@@ -93,19 +93,19 @@ public class TestEmpresaController extends TestContextoApi {
 	@Test
 	@Order(6)
 	public void testListarEBuscas() throws Exception {
-		get("/api/empresa/listar").andExpect(status().isOk()).andExpect(jsonPath("$[*].id", hasItem(idEmpresaNova.intValue())));
+		get("/api/empresa/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data[*].id", hasItem(idEmpresaNova.intValue())));
 		get("/api/empresa/buscaPorNome/{nome}", pessoa.getNome()).andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].id").value(idEmpresaNova));
-		get("/api/empresa/existePorNome/{nome}", pessoa.getNome()).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data[0].id").value(idEmpresaNova));
+		get("/api/empresa/existePorNome/{nome}", pessoa.getNome()).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/empresa/existePorNomeDiferenteId/{id}/{nome}", idEmpresaNova, pessoa.getNome()).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(false));
+				.andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(7)
 	public void testDeletar() throws Exception {
 		delete("/api/empresa/deletar/" + idEmpresaNova).andExpect(status().isOk())
-				.andExpect(content().string("Empresa deletada com sucesso."));
+				.andExpect(jsonPath("$.message").value("Empresa deletada com sucesso."));
 		delete("/api/empresa/deletar/" + idEmpresaNova).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Empresa não encontrada ou já foi deletada."));
 	}
@@ -139,7 +139,7 @@ public class TestEmpresaController extends TestContextoApi {
 
 		/* bloqueio nulo vira false */
 		bloqueio.put("bloqueio", null);
-		post("/api/empresa/atualizar", bloqueio).andExpect(status().isOk()).andExpect(jsonPath("$.bloqueio").value(false));
+		post("/api/empresa/atualizar", bloqueio).andExpect(status().isOk()).andExpect(jsonPath("$.data.bloqueio").value(false));
 		assertEquals(Boolean.FALSE, jdbcTemplate.queryForObject("select bloqueio from empresa where id = ?", Boolean.class, empresaId));
 	}
 

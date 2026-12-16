@@ -1,6 +1,9 @@
 package br.com.jdeverp.pro.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,7 +26,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -180,27 +186,29 @@ public class TestGlobalExceptionHandler {
 				HttpStatus.INTERNAL_SERVER_ERROR);
 
 		assertEquals("Erro geral ocorrido no sistema.", corpo.getError());
-		assertEquals("Falha inesperada", corpo.getMessage());
+				assertFalse(corpo.getMessage().contains("Falha inesperada"), "a exceção técnica não vai para o cliente");
+		assertEquals("Ocorreu um erro inesperado ao processar a requisição. Tente novamente; se persistir, informe o suporte.",
+				corpo.getMessage());
 	}
 
-	@Test
-	public void testErroGeralRuntimeRecursoEstaticoInexistente() {
-		ResponseApi corpo = conferir(handler.erroGeralRuntime(new RuntimeException("No static resource api/nada."), request),
-				HttpStatus.INTERNAL_SERVER_ERROR);
+		@Test
+	public void testRecursoNaoEncontradoResponde404() {
+		ResponseApi corpo = conferir(handler.recursoNaoEncontrado(
+				new NoResourceFoundException(HttpMethod.GET, "api/nada", "No static resource api/nada."), request), HttpStatus.NOT_FOUND);
 
-		assertEquals("URl ou caminho não existe no Controller. No static resource api/nada.", corpo.getMessage());
+		assertEquals("URL Inválida", corpo.getError());
+		assertEquals("Endpoint não encontrado ou parâmetro obrigatório não informado.", corpo.getMessage());
 	}
 
-	/** Comportamento atual: violação de Bean Validation fora do @Valid responde 500 (dívida registrada em analise-projeto.md §10). */
+		/** Violação de Bean Validation fora do @Valid é dado inválido do cliente: responde 400. */
 	@Test
 	public void testErroGeralConstrainBv() {
 		Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 		Set<ConstraintViolation<Categoria>> violacoes = validator.validate(new Categoria());
 
-		ResponseApi corpo = conferir(handler.erroGeralConstrainBv(new ConstraintViolationException(violacoes), request),
-				HttpStatus.INTERNAL_SERVER_ERROR);
-
-		assertEquals("Mensagem do sistema.", corpo.getError());
+				ResponseApi corpo = conferir(handler.erroGeralConstrainBv(new ConstraintViolationException(violacoes), request),
+				HttpStatus.BAD_REQUEST);
+		assertEquals("Valores não passaram nas validações do sistema.", corpo.getError());
 		assertTrue(!corpo.getMessage().isBlank(), "mensagens de validação da Categoria");
 	}
 
@@ -215,7 +223,26 @@ public class TestGlobalExceptionHandler {
 				request), HttpStatus.BAD_REQUEST);
 
 		assertEquals("Valores não correspodem e não passaram nas validações do sistema.", corpo.getError());
-		assertEquals("Nome da categoria deve ser informado, Empresa deve ser informada", corpo.getMessage());
+				assertEquals("Nome da categoria deve ser informado, Empresa deve ser informada", corpo.getMessage());
+	}
+
+	@Test
+	public void testMethodArgumentNotValidExceptionIdentificaOCampo() throws Exception {
+		BeanPropertyBindingResult resultado = new BeanPropertyBindingResult(new Categoria(), "categoria");
+		resultado.addError(new FieldError("categoria", "nome", "Nome da categoria deve ser informado"));
+		MethodParameter parametro = new MethodParameter(Object.class.getMethod("equals", Object.class), 0);
+
+		ResponseApi corpo = conferir(handler.methodArgumentNotValidException(new MethodArgumentNotValidException(parametro, resultado),
+				request), HttpStatus.BAD_REQUEST);
+
+						assertEquals("Nome da categoria deve ser informado", corpo.getMessage());
+		/* Envelope de erro: sucesso falso, sem dados, com data de quando ocorreu */
+		assertFalse(corpo.isSuccess());
+		assertNull(corpo.getData());
+		assertNotNull(corpo.getTimestamp());
+		assertEquals(1, corpo.getErrors().size());
+		assertEquals("nome", corpo.getErrors().get(0).getField());
+		assertEquals("Nome da categoria deve ser informado", corpo.getErrors().get(0).getMessage());
 	}
 
 }

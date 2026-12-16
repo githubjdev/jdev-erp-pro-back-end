@@ -19,6 +19,7 @@ import br.com.jdeverp.pro.model.Produto;
 import br.com.jdeverp.pro.repository.CategoriaRepository;
 import br.com.jdeverp.pro.repository.ProdutoRepository;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 
 /*O QUE É O SERVICE
@@ -65,6 +66,9 @@ public class ProdutoService {
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		Produto existente = produtoRepository.buscarPorId(produto.getId(), empresaId)
 				.orElseThrow(() -> new MsgApiException("Produto não encontrado para a empresa logada."));
+		/*Trava o produto e relê o estoque do banco: uma baixa ou movimentação concorrente não é sobrescrita pelo valor lido antes*/
+		entityManager.lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		entityManager.refresh(existente);
 
 		if (produtoRepository.existePorNomeDiferenteId(produto.getId(), produto.getNome(), empresaId)) {
 			throw new MsgApiException("Já existe outro produto com o mesmo nome para a empresa logada.");

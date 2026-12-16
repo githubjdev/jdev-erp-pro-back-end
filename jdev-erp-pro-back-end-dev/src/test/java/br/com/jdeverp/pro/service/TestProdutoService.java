@@ -25,6 +25,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 
 import br.com.jdeverp.pro.dto.ProdutoDTO;
 import br.com.jdeverp.pro.enums.UnidadeMedida;
@@ -47,8 +49,11 @@ public class TestProdutoService {
 	@Mock
 	private CategoriaRepository categoriaRepository;
 
-	@Mock
+		@Mock
 	private UsuarioLogadoService usuarioLogadoService;
+
+	@Mock
+	private EntityManager entityManager;
 
 	@InjectMocks
 	private ProdutoService produtoService;
@@ -164,7 +169,11 @@ public class TestProdutoService {
 
 		Produto alteracao = produto(1L, "Mouse", 4L);
 		alteracao.setEstoque(999.0);
-		ProdutoDTO dto = produtoService.atualizar(alteracao);
+				ProdutoDTO dto = produtoService.atualizar(alteracao);
+
+		/* Trava e relê o produto antes de gravar, para não sobrescrever estoque concorrente */
+		verify(entityManager).lock(antigo, LockModeType.PESSIMISTIC_WRITE);
+		verify(entityManager).refresh(antigo);
 
 		/* Estoque do cadastro é ignorado: mantém o do banco */
 		assertEquals(7.0, dto.getEstoque());

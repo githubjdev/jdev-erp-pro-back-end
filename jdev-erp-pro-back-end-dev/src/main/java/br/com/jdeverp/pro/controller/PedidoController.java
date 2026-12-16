@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -167,9 +168,9 @@ public class PedidoController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 pedidoService.deleteById(id, usuarioLogadoService.getEmpresaIdLogada());
-                return ResponseEntity.ok("Pedido deletado com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Pedido deletado com sucesso."));
         }
 
         @PreAuthorize("hasAuthority('ROLE_ADMIN')")

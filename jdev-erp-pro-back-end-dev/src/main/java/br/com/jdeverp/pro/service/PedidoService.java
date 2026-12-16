@@ -112,7 +112,10 @@ public class PedidoService {
 
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		Pedido existente = pedidoRepository.buscarPorId(pedido.getId(), empresaId)
-				.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
+.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
+		/*Trava antes de checar se é editável: sem isso, uma aprovação concorrente deixaria mudar itens já movimentados no estoque*/
+		entityManager.lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		entityManager.refresh(existente);
 
 		if (pedidoRepository.existePorNumeroPedidoDiferenteId(pedido.getId(), pedido.getNumeroPedido(), empresaId)) {
 			throw new MsgApiException("Já existe outro pedido com o mesmo número para a empresa logada.");
@@ -174,7 +177,10 @@ public class PedidoService {
 
 		Long empresaId = usuarioLogadoService.getEmpresaIdLogada();
 		Pedido pedido = pedidoRepository.buscarPorId(dto.getId(), empresaId)
-				.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
+.orElseThrow(() -> new MsgApiException("Pedido não encontrado para a empresa logada."));
+		/*Trava antes de checar se é editável (mesmo motivo de atualizar)*/
+		entityManager.lock(pedido, LockModeType.PESSIMISTIC_WRITE);
+		entityManager.refresh(pedido);
 
 		if (pedidoRepository.existePorNumeroPedidoDiferenteId(dto.getId(), dto.getNumeroPedido(), empresaId)) {
 			throw new MsgApiException("Já existe outro pedido com o mesmo número para a empresa logada.");

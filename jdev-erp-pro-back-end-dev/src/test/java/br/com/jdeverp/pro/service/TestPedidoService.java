@@ -1,6 +1,11 @@
 package br.com.jdeverp.pro.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import jakarta.persistence.EntityManager;
+import br.com.jdeverp.pro.dto.ItemPedidoEntradaDTO;
+import br.com.jdeverp.pro.dto.PedidoComItensDTO;
+import br.com.jdeverp.pro.model.Produto;
+import jakarta.persistence.LockModeType;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -75,8 +80,11 @@ public class TestPedidoService {
 	@Mock
 	private PedidoStatusHistoricoRepository pedidoStatusHistoricoRepository;
 
+	@Mock
+private EntityManager entityManager;
+
 	@InjectMocks
-	private PedidoService pedidoService;
+private PedidoService pedidoService;
 
 	private Empresa empresa;
 
@@ -226,6 +234,9 @@ public class TestPedidoService {
 		alteracao.setTotal(new BigDecimal("50.00"));
 
 		PedidoDTO dto = pedidoService.atualizar(alteracao);
+		/* Trava e relê o pedido antes de checar se é editável */
+		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		verify(entityManager).refresh(existente);
 
 		assertEquals("PED-2", dto.getNumeroPedido());
 		/* Status, datas e totais não vêm do cliente */
@@ -278,6 +289,129 @@ public class TestPedidoService {
 
 		assertEquals("Usuário relacionado não encontrado para a empresa logada.", erro.getMessage());
 		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+public void testAtualizarPedidoAprovadoNaoEdita() {
+		Pedido existente = salvo(5L, "PED-1");
+		existente.setStatusPedido(StatusPedido.PAGAMENTO_APROVADO);
+		when(pedidoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
+
+		assertThrows(MsgApiException.class, () -> pedidoService.atualizar(pedido(5L, "PED-2")));
+
+		/* Trava antes de checar o status, e não grava nada */
+		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		verify(entityManager).refresh(existente);
+		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+public void testAtualizarComItensSemId() {
+		PedidoComItensDTO dto = new PedidoComItensDTO();
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> pedidoService.atualizarComItens(dto));
+
+		assertEquals("Id do pedido não informado para atualizar.", erro.getMessage());
+		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testAtualizarComItensPedidoAprovadoNaoEdita() {
+		Pedido existente = salvo(5L, "PED-1");
+		existente.setStatusPedido(StatusPedido.PAGAMENTO_APROVADO);
+		when(pedidoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
+
+		assertThrows(MsgApiException.class, () -> pedidoService.atualizarComItens(dtoComItens(5L, "PED-2", 7L, 1.0)));
+
+		/* Trava antes de checar o status: nada é apagado nem gravado */
+		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		verify(entityManager).refresh(existente);
+		verify(pedidoRepository, never()).saveAndFlush(any());
+		verifyNoInteractions(itemPedidoRepository);
+	}
+
+	@Test
+	public void testAtualizarComItensSemItens() {
+		when(pedidoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(salvo(5L, "PED-1")));
+		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
+		PedidoComItensDTO dto = dtoComItens(5L, "PED-2", 7L, 1.0);
+		dto.setItens(null);
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> pedidoService.atualizarComItens(dto));
+
+		assertEquals("O pedido deve ter pelo menos um item.", erro.getMessage());
+		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testAtualizarComItensProdutoRepetido() {
+		when(pedidoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(salvo(5L, "PED-1")));
+		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
+		PedidoComItensDTO dto = dtoComItens(5L, "PED-2", 7L, 1.0);
+		dto.getItens().add(itemEntrada(7L, 2.0));
+
+		MsgApiException erro = assertThrows(MsgApiException.class, () -> pedidoService.atualizarComItens(dto));
+
+		assertEquals("O produto 7 foi informado mais de uma vez no pedido.", erro.getMessage());
+		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testAtualizarComItensProdutoDeOutraEmpresa() {
+		when(pedidoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(salvo(5L, "PED-1")));
+		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
+		when(produtoRepository.buscarPorIds(any(), any())).thenReturn(List.of());
+
+		MsgApiException erro = assertThrows(MsgApiException.class,
+				() -> pedidoService.atualizarComItens(dtoComItens(5L, "PED-2", 7L, 1.0)));
+
+		assertEquals("Produto 7 não encontrado para a empresa logada.", erro.getMessage());
+		verify(pedidoRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
+	public void testAtualizarComItensSubstituiItensETotais() {
+		Pedido existente = salvo(5L, "PED-1");
+		existente.setEmpresa(empresa);
+		when(pedidoRepository.buscarPorId(5L, EMPRESA_ID)).thenReturn(Optional.of(existente));
+		when(pedidoRepository.existePorNumeroPedidoDiferenteId(5L, "PED-2", EMPRESA_ID)).thenReturn(false);
+		Produto produto = new Produto();
+		produto.setId(7L);
+		produto.setNome("Mouse");
+		produto.setPreco(10.0);
+		when(produtoRepository.buscarPorIds(any(), any())).thenReturn(List.of(produto));
+		when(pedidoRepository.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
+
+		PedidoDTO dto = pedidoService.atualizarComItens(dtoComItens(5L, "PED-2", 7L, 2.0));
+
+		/* Itens antigos saem e os novos entram; o total vem do servidor (preço do produto x quantidade) */
+		verify(entityManager).lock(existente, LockModeType.PESSIMISTIC_WRITE);
+		verify(itemPedidoRepository).saveAllAndFlush(any());
+		assertEquals("PED-2", dto.getNumeroPedido());
+		assertEquals(1, dto.getItens().size());
+		assertEquals(0, new BigDecimal("20.00").compareTo(dto.getItens().get(0).getSubTotal()));
+		assertEquals(7L, dto.getItens().get(0).getProdutoId());
+	}
+
+	private static ItemPedidoEntradaDTO itemEntrada(Long produtoId, Double quantidade) {
+		ItemPedidoEntradaDTO item = new ItemPedidoEntradaDTO();
+		item.setProdutoId(produtoId);
+		item.setQuantidade(quantidade);
+		return item;
+	}
+
+	private static PedidoComItensDTO dtoComItens(Long id, String numero, Long produtoId, Double quantidade) {
+		PedidoComItensDTO dto = new PedidoComItensDTO();
+		dto.setId(id);
+		dto.setNumeroPedido(numero);
+		dto.setFormaPagamento(FormaPagamento.PIX);
+		dto.setTipoPedido(TipoPedido.VENDA);
+		dto.setVendedorId(1L);
+		dto.setClienteId(2L);
+		dto.setItens(new java.util.ArrayList<>(List.of(itemEntrada(produtoId, quantidade))));
+		return dto;
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package br.com.jdeverp.pro.controller;
 
+import br.com.jdeverp.pro.dto.RespostaApi;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,16 +74,16 @@ public class RoleUsuarioController {
         }
 
         @DeleteMapping("/deletar/{id}")
-        public ResponseEntity<String> deleteById(@PathVariable Long id) {
+        public ResponseEntity<RespostaApi<Void>> deleteById(@PathVariable Long id) {
                 roleUsuarioService.deleteById(id);
-                return ResponseEntity.ok("Role do usuário deletado com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Role do usuário deletado com sucesso."));
         }
 
         @DeleteMapping("/deletarPorUsuarioERole/{idUsuario}/{idRole}")
-        public ResponseEntity<String> deleteByUsuarioAndRole(
+        public ResponseEntity<RespostaApi<Void>> deleteByUsuarioAndRole(
                         @PathVariable Long idUsuario, @PathVariable Long idRole) {
                 roleUsuarioService.deleteByUsuarioAndRole(idUsuario, idRole,
                                 usuarioLogadoService.getEmpresaIdLogada());
-                return ResponseEntity.ok("Role do usuário deletado com sucesso.");
+                return ResponseEntity.ok(RespostaApi.mensagem("Role do usuário deletado com sucesso."));
         }
 }

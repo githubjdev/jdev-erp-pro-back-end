@@ -50,10 +50,10 @@ public class TestRoleUsuarioController extends TestContextoApi {
 	public void testSalvar() throws Exception {
 		idRoleUsuario = id(post("/api/roleUsuario/salvar", roleUsuarioJson(null, roleAdmin.getId(), operador.usuarioId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.acessoId").value(roleAdmin.getId()))
-				.andExpect(jsonPath("$.acessoNome").value("ROLE_ADMIN"))
-				.andExpect(jsonPath("$.usuarioId").value(operador.usuarioId()))
-				.andExpect(jsonPath("$.usuarioNome").value(operador.nome())));
+				.andExpect(jsonPath("$.data.acessoId").value(roleAdmin.getId()))
+				.andExpect(jsonPath("$.data.acessoNome").value("ROLE_ADMIN"))
+				.andExpect(jsonPath("$.data.usuarioId").value(operador.usuarioId()))
+				.andExpect(jsonPath("$.data.usuarioNome").value(operador.nome())));
 	}
 
 	@Test
@@ -90,9 +90,9 @@ public class TestRoleUsuarioController extends TestContextoApi {
 	public void testAtualizar() throws Exception {
 		post("/api/roleUsuario/atualizar", roleUsuarioJson(idRoleUsuario, roleTeste.getId(), operador.usuarioId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idRoleUsuario))
-				.andExpect(jsonPath("$.acessoNome").value(roleTeste.getAcesso()))
-				.andExpect(jsonPath("$.usuarioNome").value(operador.nome()));
+				.andExpect(jsonPath("$.data.id").value(idRoleUsuario))
+				.andExpect(jsonPath("$.data.acessoNome").value(roleTeste.getAcesso()))
+				.andExpect(jsonPath("$.data.usuarioNome").value(operador.nome()));
 	}
 
 	@Test
@@ -111,16 +111,16 @@ public class TestRoleUsuarioController extends TestContextoApi {
 	@Order(7)
 	public void testListarEBuscas() throws Exception {
 		get("/api/roleUsuario/listar").andExpect(status().isOk())
-				.andExpect(jsonPath("$[*].id", hasItem(idRoleUsuario.intValue())));
+				.andExpect(jsonPath("$.data[*].id", hasItem(idRoleUsuario.intValue())));
 		get("/api/roleUsuario/buscarPorId/{id}", idRoleUsuario).andExpect(status().isOk())
-				.andExpect(jsonPath("$.usuarioNome").value(operador.nome()));
+				.andExpect(jsonPath("$.data.usuarioNome").value(operador.nome()));
 		get("/api/roleUsuario/buscarPorId/0").andExpect(status().isNotFound());
 		get("/api/roleUsuario/listarPorUsuario/{id}", operador.usuarioId()).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(2)));
+				.andExpect(jsonPath("$.data", hasSize(2)));
 		get("/api/roleUsuario/listarPorRole/{id}", roleTeste.getId()).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].id").value(idRoleUsuario));
+				.andExpect(jsonPath("$.data", hasSize(1))).andExpect(jsonPath("$.data[0].id").value(idRoleUsuario));
 		get("/api/roleUsuario/existePorUsuarioERole/{u}/{r}", operador.usuarioId(), roleTeste.getId())
-				.andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
@@ -128,16 +128,16 @@ public class TestRoleUsuarioController extends TestContextoApi {
 	public void testDeletarPorUsuarioERole() throws Exception {
 		delete("/api/roleUsuario/deletarPorUsuarioERole/" + operador.usuarioId() + "/" + roleUser.getId())
 				.andExpect(status().isOk())
-				.andExpect(content().string("Role do usuário deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Role do usuário deletado com sucesso."));
 		get("/api/roleUsuario/existePorUsuarioERole/{u}/{r}", operador.usuarioId(), roleUser.getId())
-				.andExpect(jsonPath("$").value(false));
+				.andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(9)
 	public void testDeletar() throws Exception {
 		delete("/api/roleUsuario/deletar/" + idRoleUsuario).andExpect(status().isOk())
-				.andExpect(content().string("Role do usuário deletado com sucesso."));
+				.andExpect(jsonPath("$.message").value("Role do usuário deletado com sucesso."));
 		delete("/api/roleUsuario/deletar/" + idRoleUsuario).andExpect(status().isBadRequest());
 	}
 
@@ -157,7 +157,7 @@ public class TestRoleUsuarioController extends TestContextoApi {
 
 		/* Continua com a ROLE_ADMIN e com acesso à área de administração */
 		get("/api/roleUsuario/existePorUsuarioERole/{u}/{r}", admin.usuarioId(), roleAdmin.getId())
-				.andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data").value(true));
 		get("/api/role/listar").andExpect(status().isOk());
 	}
 

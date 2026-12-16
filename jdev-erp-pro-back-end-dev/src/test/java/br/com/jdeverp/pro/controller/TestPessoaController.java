@@ -38,11 +38,11 @@ public class TestPessoaController extends TestContextoApi {
 		json.put("dataCadastro", "2000-01-01");
 		idPessoa = id(post("/api/pessoa/salvar", json)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome))
-				.andExpect(jsonPath("$.cpf").value(json.get("cpf")))
-				.andExpect(jsonPath("$.tipoPessoa").value("FISICA"))
-				.andExpect(jsonPath("$.dataCadastro").value(LocalDate.now().toString()))
-				.andExpect(jsonPath("$.empresaId").value(empresaId)));
+				.andExpect(jsonPath("$.data.nome").value(nome))
+				.andExpect(jsonPath("$.data.cpf").value(json.get("cpf")))
+				.andExpect(jsonPath("$.data.tipoPessoa").value("FISICA"))
+				.andExpect(jsonPath("$.data.dataCadastro").value(LocalDate.now().toString()))
+				.andExpect(jsonPath("$.data.empresaId").value(empresaId)));
 
 		Map<String, Object> json2 = pessoaJson("Cadastro Secundario");
 		nome2 = (String) json2.get("nome");
@@ -66,10 +66,10 @@ public class TestPessoaController extends TestContextoApi {
 		json.put("cidade", "Curitiba");
 		post("/api/pessoa/atualizar", json)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(idPessoa))
-				.andExpect(jsonPath("$.cidade").value("Curitiba"))
+				.andExpect(jsonPath("$.data.id").value(idPessoa))
+				.andExpect(jsonPath("$.data.cidade").value("Curitiba"))
 				/* A edição mantém a data do cadastro, mesmo com outra data no request */
-				.andExpect(jsonPath("$.dataCadastro").value(LocalDate.now().toString()));
+				.andExpect(jsonPath("$.data.dataCadastro").value(LocalDate.now().toString()));
 
 		/* Na edição vale a mesma regra: passar para jurídica exige CNPJ */
 		Map<String, Object> juridicaSemCnpj = new LinkedHashMap<>(json);
@@ -115,8 +115,8 @@ public class TestPessoaController extends TestContextoApi {
 		fisica.put("cnpj", "");
 		Long idFisica = id(post("/api/pessoa/salvar", fisica)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.cpf").value(fisica.get("cpf")))
-				.andExpect(jsonPath("$.cnpj").value(nullValue())));
+				.andExpect(jsonPath("$.data.cpf").value(fisica.get("cpf")))
+				.andExpect(jsonPath("$.data.cnpj").value(nullValue())));
 		/* Em branco é gravado como NULL, senão a próxima pessoa física sem CNPJ bateria na unique_cnpj */
 		assertNull(jdbcTemplate.queryForObject("select cnpj from pessoa where id = ?", String.class, idFisica));
 
@@ -129,9 +129,9 @@ public class TestPessoaController extends TestContextoApi {
 		juridica.remove("cpf");
 		post("/api/pessoa/salvar", juridica)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.tipoPessoa").value("JURIDICA"))
-				.andExpect(jsonPath("$.cnpj").value(juridica.get("cnpj")))
-				.andExpect(jsonPath("$.cpf").value(nullValue()));
+				.andExpect(jsonPath("$.data.tipoPessoa").value("JURIDICA"))
+				.andExpect(jsonPath("$.data.cnpj").value(juridica.get("cnpj")))
+				.andExpect(jsonPath("$.data.cpf").value(nullValue()));
 	}
 
 	@Test
@@ -147,52 +147,52 @@ public class TestPessoaController extends TestContextoApi {
 	@Test
 	@Order(5)
 	public void testListar() throws Exception {
-		get("/api/pessoa/listar").andExpect(status().isOk()).andExpect(jsonPath("$", hasSize((int) totalNoBanco())));
-		get("/api/pessoa/listarTodos").andExpect(status().isOk()).andExpect(jsonPath("$[*].id", hasItem(idPessoa.intValue())));
+		get("/api/pessoa/listar").andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize((int) totalNoBanco())));
+		get("/api/pessoa/listarTodos").andExpect(status().isOk()).andExpect(jsonPath("$.data[*].id", hasItem(idPessoa.intValue())));
 	}
 
 	@Test
 	@Order(6)
 	public void testBuscaPorNome() throws Exception {
 		get("/api/pessoa/buscaPorNome/{nome}", nome2).andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].id").value(idPessoa2));
-		get("/api/pessoa/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+				.andExpect(jsonPath("$.data", hasSize(1))).andExpect(jsonPath("$.data[0].id").value(idPessoa2));
+		get("/api/pessoa/existePorNome/{nome}", nome).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 		get("/api/pessoa/existePorNomeDiferenteId/{id}/{nome}", idPessoa, nome).andExpect(status().isOk())
-				.andExpect(jsonPath("$").value(false));
+				.andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(7)
 	public void testBuscarPorId() throws Exception {
 		get("/api/pessoa/buscarPorId/{id}", idPessoa).andExpect(status().isOk())
-				.andExpect(jsonPath("$.nome").value(nome)).andExpect(jsonPath("$.cidade").value("Curitiba"));
+				.andExpect(jsonPath("$.data.nome").value(nome)).andExpect(jsonPath("$.data.cidade").value("Curitiba"));
 		get("/api/pessoa/buscarPorId/0").andExpect(status().isNotFound());
-		get("/api/pessoa/existePorId/{id}", idPessoa).andExpect(status().isOk()).andExpect(jsonPath("$").value(true));
+		get("/api/pessoa/existePorId/{id}", idPessoa).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
 	}
 
 	@Test
 	@Order(8)
 	public void testBuscarPorIdsTotalEPaginado() throws Exception {
-		post("/api/pessoa/buscarPorIds", ids(idPessoa, idPessoa2)).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
-		get("/api/pessoa/total").andExpect(status().isOk()).andExpect(jsonPath("$").value(totalNoBanco()));
+		post("/api/pessoa/buscarPorIds", ids(idPessoa, idPessoa2)).andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(2)));
+		get("/api/pessoa/total").andExpect(status().isOk()).andExpect(jsonPath("$.data").value(totalNoBanco()));
 		/* A pessoa mais nova da empresa, que pode ser de outro teste da classe */
 		Long maiorId = jdbcTemplate.queryForObject("select max(id) from pessoa where empresa_id = ?", Long.class, empresaId);
 		get("/api/pessoa/paginado?page=0&size=1&sort=id&direction=desc").andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].id").value(maiorId));
+				.andExpect(jsonPath("$.data.content[0].id").value(maiorId));
 	}
 
 	@Test
 	@Order(9)
 	public void testDeletarTodosPorIds() throws Exception {
 		delete("/api/pessoa/deletarTodosPorIds", ids(idPessoa2)).andExpect(status().isNoContent());
-		get("/api/pessoa/existePorId/{id}", idPessoa2).andExpect(jsonPath("$").value(false));
+		get("/api/pessoa/existePorId/{id}", idPessoa2).andExpect(jsonPath("$.data").value(false));
 	}
 
 	@Test
 	@Order(10)
 	public void testDeletar() throws Exception {
 		delete("/api/pessoa/deletar/" + idPessoa).andExpect(status().isOk())
-				.andExpect(content().string("Pessoa deletada com sucesso."));
+				.andExpect(jsonPath("$.message").value("Pessoa deletada com sucesso."));
 		delete("/api/pessoa/deletar/" + idPessoa).andExpect(status().isBadRequest());
 	}
 
@@ -202,7 +202,7 @@ public class TestPessoaController extends TestContextoApi {
 		/* A pessoa da empresa e a do administrador estão em uso: o banco recusa e nada é apagado */
 		long antes = totalNoBanco();
 		delete("/api/pessoa/deletarTodos").andExpect(status().isBadRequest());
-		get("/api/pessoa/total").andExpect(jsonPath("$").value(antes));
+		get("/api/pessoa/total").andExpect(jsonPath("$.data").value(antes));
 	}
 
 
